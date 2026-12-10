@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useNow } from '../hooks';
-import type { LoginResult } from '../lib/session';
+import { LOGIN_HREF, type LoginResult } from '../lib/session';
 import { formatClock } from '../lib/time';
 
 type Props = { onLogin: (password: string) => Promise<LoginResult> };
@@ -102,6 +102,9 @@ export function Login({ onLogin }: Props) {
         <button type="submit" className="login-submit" disabled={busy || !password}>
           {busy ? 'Åpner …' : 'Logg inn'}
         </button>
+        <a className="login-email" href={LOGIN_HREF}>
+          Logg inn med e-post
+        </a>
         <p className="login-note muted">Du logger inn én gang per enhet.</p>
       </form>
     </main>
