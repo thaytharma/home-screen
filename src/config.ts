@@ -6,7 +6,11 @@ export type BoardConfig = {
   title: string;
   stopPlaceId: string;
   departures: number;
+  /** Show only these quays (one side of the street). Default: the whole stop. */
+  quayIds?: string[];
   hiddenLines?: string[];
+  /** Walking time from home, shown in the heading. */
+  walkMinutes?: number;
 };
 
 export type HomeConfig = {
@@ -22,7 +26,12 @@ export function isHomeConfig(value: unknown): value is HomeConfig {
     typeof c.home?.lat === 'number' &&
     typeof c.home.lon === 'number' &&
     Array.isArray(c.boards) &&
-    c.boards.every((b) => typeof b?.stopPlaceId === 'string' && typeof b.departures === 'number')
+    c.boards.every(
+      (b) =>
+        typeof b?.stopPlaceId === 'string' &&
+        typeof b.departures === 'number' &&
+        (b.quayIds === undefined || (Array.isArray(b.quayIds) && b.quayIds.every((q) => typeof q === 'string'))),
+    )
   );
 }
 

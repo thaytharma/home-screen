@@ -2,14 +2,19 @@ import { useCallback } from 'react';
 import type { BoardConfig } from '../config';
 import { refresh } from '../config';
 import { fetchDepartures } from '../lib/entur';
-import { delayMinutes, formatDeparture } from '../lib/time';
+import { delayMinutes, formatClock, formatDeparture } from '../lib/time';
 import { usePolling } from '../hooks';
 
 type Props = { board: BoardConfig; now: Date };
 
 export function Board({ board, now }: Props) {
   const load = useCallback(
-    (signal: AbortSignal) => fetchDepartures(board.stopPlaceId, board.departures, board.hiddenLines, signal),
+    (signal: AbortSignal) =>
+      fetchDepartures(board.stopPlaceId, board.departures, {
+        hidden: board.hiddenLines,
+        quayIds: board.quayIds,
+        signal,
+      }),
     [board],
   );
   // The list shows as many rows as fit on the screen (see styles.css).
@@ -26,7 +31,17 @@ export function Board({ board, now }: Props) {
             Ikke oppdatert
           </span>
         )}
+        {!error && board.walkMinutes !== undefined && (
+          <span className="walk" title="Gåtid hjemmefra">
+            <span aria-hidden>🚶</span> {board.walkMinutes} min
+          </span>
+        )}
       </header>
+      <div className="departures-head" aria-hidden>
+        <span>Linje</span>
+        <span>Destinasjon</span>
+        <span>Avgang</span>
+      </div>
       {!data && !error && <p className="muted">Henter avganger …</p>}
       {data && departures.length === 0 && <p className="muted">Ingen avganger</p>}
       <ol className="departures">
@@ -41,11 +56,13 @@ export function Board({ board, now }: Props) {
                 {d.line}
               </span>
               <span className="destination">{d.destination}</span>
-              {d.platform && <span className="platform">{d.platform}</span>}
               <span className="time">
-                {d.cancelled ? 'Innstilt' : formatDeparture(d.expected, now)}
-                {!d.cancelled && delay >= 2 && <small className="delay">+{delay}</small>}
-                {!d.realtime && !d.cancelled && <small className="planned">ca.</small>}
+                <span>
+                  {d.cancelled ? 'Innstilt' : formatDeparture(d.expected, now)}
+                  {!d.realtime && !d.cancelled && <small className="planned">ca.</small>}
+                </span>
+                {/* The planned time, struck out, when the bus is late or early. */}
+                {!d.cancelled && Math.abs(delay) >= 1 && <s className="aimed">{formatClock(d.aimed)}</s>}
               </span>
             </li>
           );

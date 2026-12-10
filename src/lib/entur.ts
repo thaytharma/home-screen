@@ -40,6 +40,28 @@ type RawCall = {
   situations: { summary: { value: string; language: string | null }[] }[];
 };
 
+const CALL_FIELDS = `
+      aimedDepartureTime
+      expectedDepartureTime
+      realtime
+      cancellation
+      destinationDisplay { frontText }
+      quay { id publicCode }
+      serviceJourney {
+        id
+        line { publicCode transportMode presentation { colour textColour } }
+      }
+      situations { summary { value language } }`;
+
+// One side of the street: ask the quays, not the whole stop.
+const QUAY_QUERY = `query ($ids: [String]!, $n: Int!) {
+  quays(ids: $ids) {
+    stopPlace { name }
+    estimatedCalls(numberOfDepartures: $n, timeRange: 72000) {${CALL_FIELDS}
+    }
+  }
+}`;
+
 const QUERY = `query ($id: String!, $n: Int!) {
   stopPlace(id: $id) {
     name
@@ -95,26 +117,45 @@ function situationText(calls: RawCall[]): string[] {
   return [...texts];
 }
 
-export async function fetchDepartures(
-  stopPlaceId: string,
-  count: number,
-  hidden: string[] = [],
-  signal?: AbortSignal,
-): Promise<StopDepartures> {
-  // Ask for extra so the list stays full after hidden lines are removed.
+async function post(query: string, variables: object, signal?: AbortSignal) {
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'ET-Client-Name': CLIENT_NAME },
-    body: JSON.stringify({ query: QUERY, variables: { id: stopPlaceId, n: count + hidden.length * 4 } }),
+    body: JSON.stringify({ query, variables }),
     signal,
   });
   if (!res.ok) throw new Error(`Entur ${res.status}`);
-  const json = await res.json();
-  const stop = json.data?.stopPlace;
-  if (!stop) throw new Error('Fant ikke holdeplassen');
-  const calls: RawCall[] = stop.estimatedCalls;
+  return res.json();
+}
+
+type Options = { hidden?: string[]; quayIds?: string[]; signal?: AbortSignal };
+
+export async function fetchDepartures(
+  stopPlaceId: string,
+  count: number,
+  { hidden = [], quayIds, signal }: Options = {},
+): Promise<StopDepartures> {
+  // Ask for extra so the list stays full after hidden lines are removed.
+  const n = count + hidden.length * 4;
+  let name: string;
+  let calls: RawCall[];
+  if (quayIds?.length) {
+    const json = await post(QUAY_QUERY, { ids: quayIds, n }, signal);
+    const quays: { stopPlace: { name: string } | null; estimatedCalls: RawCall[] }[] = json.data?.quays ?? [];
+    if (quays.length === 0) throw new Error('Fant ikke holdeplassen');
+    name = quays[0].stopPlace?.name ?? '';
+    calls = quays
+      .flatMap((q) => q.estimatedCalls)
+      .sort((a, b) => a.expectedDepartureTime.localeCompare(b.expectedDepartureTime));
+  } else {
+    const json = await post(QUERY, { id: stopPlaceId, n }, signal);
+    const stop = json.data?.stopPlace;
+    if (!stop) throw new Error('Fant ikke holdeplassen');
+    name = stop.name;
+    calls = stop.estimatedCalls;
+  }
   return {
-    name: stop.name,
+    name,
     departures: parseCalls(calls, hidden).slice(0, count),
     situations: situationText(calls),
   };

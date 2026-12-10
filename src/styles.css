@@ -116,7 +116,7 @@ ul {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   flex: none;
 }
 
@@ -136,14 +136,10 @@ ul {
   color: var(--muted);
 }
 
-/* Portrait iPad: two boards side by side, the third under them. */
-@media (orientation: portrait) and (min-width: 600px) {
+/* iPad: four boards in a 2 × 2 grid, in both orientations. */
+@media (min-width: 600px) {
   .boards {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .boards > :nth-child(3):last-child {
-    grid-column: 1 / -1;
   }
 }
 
@@ -232,14 +228,31 @@ ul {
   width: 100%;
 }
 
+.departures-head,
 .departures li {
   display: grid;
-  grid-template-columns: 3.2em 1fr auto auto;
+  grid-template-columns: 3.4em 1fr auto;
   align-items: center;
   gap: 10px;
-  padding: 7px 0;
+}
+
+.departures-head {
+  flex: none;
+  padding: 0 0 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.departures-head span:last-child {
+  text-align: right;
+}
+
+.departures li {
+  min-height: 2em;
+  padding: 2px 0;
   border-top: 1px solid var(--line);
-  font-size: clamp(1rem, 1.9vw, 1.25rem);
+  font-size: clamp(1rem, 1.9vw, 1.2rem);
 }
 
 .departures li:first-child {
@@ -275,25 +288,32 @@ ul {
   white-space: nowrap;
 }
 
-.platform {
-  font-size: 0.8rem;
+.walk {
+  flex: none;
   color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   font-weight: 600;
-  text-align: right;
+  line-height: 1;
   white-space: nowrap;
+}
+
+.aimed {
+  color: var(--muted);
+  font-size: 0.6em;
+  font-weight: 500;
 }
 
 .time small {
   margin-left: 4px;
   font-size: 0.7rem;
   font-weight: 400;
-}
-
-.delay {
-  color: var(--warn);
 }
 
 .planned {

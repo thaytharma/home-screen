@@ -1,4 +1,4 @@
-import { lineKey, parseCalls } from './entur';
+import { fetchDepartures, lineKey, parseCalls } from './entur';
 
 const call = (line: string, destination: string, quay = 'NSR:Quay:1') => ({
   aimedDepartureTime: '2026-12-10T12:00:00+01:00',
@@ -31,5 +31,34 @@ describe('parseCalls', () => {
     expect(lineKey({ quayId: 'NSR:Quay:11528', line: '21', destination: 'Helsfyr ' })).toBe(
       'NSR:Quay:11528-21-Helsfyr',
     );
+  });
+});
+
+describe('fetchDepartures', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('asks the quays for one side of the street and merges them by time', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            data: {
+              quays: [
+                {
+                  stopPlace: { name: 'Alexander Kiellands plass' },
+                  estimatedCalls: [{ ...call('54', 'B'), expectedDepartureTime: '2026-12-10T12:05:00+01:00' }],
+                },
+                { stopPlace: { name: 'Alexander Kiellands plass' }, estimatedCalls: [call('34', 'A')] },
+              ],
+            },
+          }),
+        ),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await fetchDepartures('NSR:StopPlace:6288', 5, { quayIds: ['q1', 'q2'] });
+    expect(result.departures.map((d) => d.line)).toEqual(['34', '54']);
+    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(body.variables.ids).toEqual(['q1', 'q2']);
   });
 });
