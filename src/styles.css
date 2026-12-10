@@ -721,7 +721,7 @@ ul {
 }
 
 .overlay-actions .legend {
-  margin-right: 16px;
+  margin-right: 8px;
 }
 
 .pill {
@@ -791,15 +791,43 @@ ul {
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
+  gap: 4px 6px;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.legend li {
+/* Each name is a filter button: tap to show only that person, tap again for all. */
+.legend button {
   display: flex;
   align-items: center;
   gap: 7px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.legend button[aria-pressed="true"] {
+  background: var(--line);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.legend button.off {
+  opacity: 0.4;
+}
+
+@media (hover: hover) {
+  .legend button:hover {
+    background: var(--line);
+  }
 }
 
 .legend i {
@@ -1286,10 +1314,10 @@ ul {
 }
 
 .no-flex-gap .legend > * {
-  margin: 0 18px 6px 0;
+  margin: 0 6px 4px 0;
 }
 
-.no-flex-gap .legend li > * + * {
+.no-flex-gap .legend button > * + * {
   margin-left: 7px;
 }
 

@@ -83,7 +83,13 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
     };
   }, [onClose, touched]);
 
-  const events = data?.events ?? [];
+  // A tap on a name in the legend shows only that person's events; a second tap shows all again.
+  const [only, setOnly] = useState<Who | null>(null);
+  const allEvents = data?.events ?? [];
+  const events = useMemo(
+    () => (only ? allEvents.filter((e) => whoOf(e.title).who === only) : allEvents),
+    [allEvents, only],
+  );
   const people = useMemo(() => peopleByDay(events), [events]);
   const weeks = useMemo(() => monthGrid(month), [month]);
   const dayEvents = eventsOnDay(events, selected);
@@ -138,14 +144,20 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
           <span className="calendar-date">{capitalFirst(todayTitle.format(now))}</span>
         </button>
         <div className="overlay-actions">
-          <ul className="legend" aria-label="Forklaring">
+          <div className="legend" role="group" aria-label="Vis bare">
             {PEOPLE.map((w) => (
-              <li key={w} className={`who-${w}`}>
+              <button
+                type="button"
+                key={w}
+                className={`who-${w}${only && only !== w ? ' off' : ''}`}
+                aria-pressed={only === w}
+                onClick={() => setOnly((o) => (o === w ? null : w))}
+              >
                 <i aria-hidden />
                 {WHO_LABEL[w]}
-              </li>
+              </button>
             ))}
-          </ul>
+          </div>
           <button type="button" className="pill subtle" onClick={onLogout}>
             Logg ut
           </button>
