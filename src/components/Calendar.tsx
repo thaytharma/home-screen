@@ -214,7 +214,7 @@ function whenText(e: CalendarEvent, day: string, heading: string | null): string
 
 type RowProps = { event: CalendarEvent; day: string; past: boolean; onOpen: () => void };
 
-// A row of the day list. With a place it gets a small map, and the row opens the details.
+// A row of the day list. With a place it gets a map under the text, and the row opens the details.
 function EventRow({ event: e, day, past, onOpen }: RowProps) {
   const { who, title } = whoOf(e.title);
   const { badge, end } = rowTimes(e, day);
@@ -233,16 +233,10 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
             {e.location && placeName(e.location)}
           </span>
         )}
+        {/* The map under the title and place, as wide as the text. */}
+        {e.location &&
+          (point ? <PlaceMap point={point} className="thumb" /> : <span className="place-map thumb empty" />)}
       </span>
-      {e.location ? (
-        point ? (
-          <PlaceMap point={point} className="thumb" />
-        ) : (
-          <span className="place-map thumb empty" />
-        )
-      ) : (
-        <span />
-      )}
       <span className="time">
         <span className="event-end">{end}</span>
       </span>

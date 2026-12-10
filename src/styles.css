@@ -728,16 +728,23 @@ ul {
 .agenda .departures-head,
 .agenda .departures li,
 .agenda .event-open {
-  grid-template-columns: 4.4em minmax(0, 1fr) auto auto;
+  grid-template-columns: 4.4em minmax(0, 1fr) auto;
 }
 
-.agenda .departures-head span:nth-child(3) {
-  grid-column: 4;
+/* A row with a map: badge and end time stay on the title line. */
+.agenda li.has-place .event-open {
+  align-items: start;
+  padding: 6px 0 10px;
 }
 
 .agenda .events {
   flex-wrap: nowrap;
   overflow-y: auto;
+}
+
+/* The list scrolls, so rows keep their full height (a map row is tall). */
+.agenda .events > li {
+  flex: none;
 }
 
 /* The time badge takes the colour of who the event is for, like a line colour. */
@@ -1102,9 +1109,11 @@ ul {
 }
 
 .place-map.thumb {
-  width: 5.5em;
-  height: 2.6em;
-  border-radius: 6px;
+  width: 100%;
+  max-width: 22em;
+  height: 5.5em;
+  margin-top: 8px;
+  border-radius: 8px;
 }
 
 .place-map.big {
@@ -1131,13 +1140,6 @@ ul {
   border-radius: 50%;
   background: var(--who, var(--thay));
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35);
-}
-
-.place-map.thumb .place-pin {
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-width: 2px;
 }
 
 .place-credit {
@@ -1270,10 +1272,6 @@ ul {
 
   .event-detail-side {
     width: auto;
-  }
-
-  .place-map.thumb {
-    display: none;
   }
 }
 
