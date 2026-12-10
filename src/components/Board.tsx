@@ -4,6 +4,7 @@ import { refresh } from '../config';
 import { type Departure, fetchDepartures } from '../lib/entur';
 import { formatDeparture } from '../lib/time';
 import { useFlip, usePolling } from '../hooks';
+import { SkeletonCard, SkeletonRows } from './Skeleton';
 
 type Props = { board: BoardConfig; now: Date; airportBus?: boolean; onOpen?: () => void };
 
@@ -70,9 +71,15 @@ export function Board({ board, now, airportBus = false, onOpen }: Props) {
         <span>Destinasjon</span>
         <span>Avgang</span>
       </div>
-      {!data && !error && <p className="muted">Henter avganger …</p>}
-      {data && departures.length === 0 && <p className="muted">Ingen avganger</p>}
-      <DepartureRows departures={departures} now={now} showsAirport={showsAirport} />
+      {/* The placeholder takes the place of the list, so it gets the full height. */}
+      {!data && !error ? (
+        <SkeletonRows label={`Henter avganger fra ${board.title}`} />
+      ) : (
+        <>
+          {data && departures.length === 0 && <p className="muted">Ingen avganger</p>}
+          <DepartureRows departures={departures} now={now} showsAirport={showsAirport} />
+        </>
+      )}
       {/* Always there, empty or not, so every card has the same room for rows. */}
       <p className="card-foot situations">{data ? data.situations.join(' · ') : ''}</p>
     </section>
@@ -202,10 +209,19 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
         </button>
       </header>
       <div className="boards stop-boards">
-        {sides.length === 0 && (
+        {!data &&
+          !error &&
+          [0, 1].map((i) => (
+            <SkeletonCard
+              key={i}
+              labels={['Linje', 'Destinasjon', 'Avgang']}
+              label={`Henter avganger fra ${board.title}`}
+            />
+          ))}
+        {(data || error) && sides.length === 0 && (
           <section className="card board">
             {head(board.title)}
-            <p className="muted">{data ? 'Ingen avganger' : 'Henter avganger …'}</p>
+            <p className="muted">{error ? 'Fikk ikke hentet avganger' : 'Ingen avganger'}</p>
             <p className="card-foot situations" />
           </section>
         )}

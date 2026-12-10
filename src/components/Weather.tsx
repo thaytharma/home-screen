@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { type Polled, useFlip } from '../hooks';
+import { SkeletonRows, SkeletonWeatherFull } from './Skeleton';
 import {
   daySummary,
   type Forecast,
@@ -47,7 +48,7 @@ export function WeatherFull({ weather, onClose }: FullProps) {
           Lukk
         </button>
       </header>
-      {!data && <p className="muted">Henter været …</p>}
+      {!data && <SkeletonWeatherFull />}
       {data && (
         <>
           <section className="full-now">
@@ -133,8 +134,15 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
       <section className="card board weather-panel" aria-label={`Været på ${place}`}>
         <header className="card-head">
           <h2>{place}</h2>
+          {error && <span className="stale">Ingen værdata</span>}
         </header>
-        <p className="muted">{error ? 'Ingen værdata' : 'Henter været …'}</p>
+        <div className="departures-head" aria-hidden>
+          <span>Tid</span>
+          <span>Vær</span>
+          <span>Temp</span>
+        </div>
+        {error ? <p className="muted">Fikk ikke hentet været</p> : <SkeletonRows badge="hour" label="Henter været" />}
+        <p className="card-foot situations" />
       </section>
     );
   }

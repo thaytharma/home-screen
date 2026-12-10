@@ -4,6 +4,7 @@ import { useFlip, useNow, usePolling } from '../hooks';
 import { placeName } from '../lib/places';
 import { EventDetail } from './EventDetail';
 import { PlaceMap, usePlace } from './PlaceMap';
+import { SkeletonRows } from './Skeleton';
 import {
   addDays,
   type CalendarData,
@@ -175,7 +176,7 @@ export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
             <span>Avtale</span>
             <span>Slutt</span>
           </div>
-          {!data && !error && <p className="muted">Henter kalenderen …</p>}
+          {!data && !error && <SkeletonRows count={6} badge="time" label="Henter kalenderen" />}
           {error === NOT_SET_UP && !data && <p className="muted">Kalenderen er ikke satt opp ennå.</p>}
           {error && error !== NOT_SET_UP && !data && <p className="stale">Fikk ikke hentet kalenderen.</p>}
           {data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}

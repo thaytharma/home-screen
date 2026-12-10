@@ -1468,3 +1468,149 @@ ul {
     animation: none;
   }
 }
+
+/* Loading skeletons (Skeleton.tsx): grey bars in the real layout. */
+.sk {
+  display: block;
+  height: 0.9em;
+  border-radius: 6px;
+  background: var(--line);
+}
+
+.skeleton > li {
+  animation: sk-pulse 1.6s ease-in-out infinite;
+}
+
+.card-head .sk,
+.top .sk {
+  animation: sk-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sk-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.sk-badge {
+  height: 1.35em;
+}
+
+.sk-line {
+  width: 100%;
+  background: rgba(230, 0, 0, 0.25);
+}
+
+.sk-hour,
+.sk-time {
+  width: 100%;
+}
+
+.sk-value {
+  justify-self: end;
+  width: 3.2em;
+}
+
+.sk-title {
+  width: 9em;
+  height: 1em;
+}
+
+.sk-meta {
+  width: 3.5em;
+  height: 0.8em;
+}
+
+.sk-clock {
+  width: 3.2em;
+  height: max(1.8rem, min(4vw, 2.6rem));
+}
+
+.sk-date {
+  width: 5em;
+  height: 0.8em;
+  margin-top: 4px;
+}
+
+.sk-date.short {
+  width: 6.5em;
+}
+
+.sk-static {
+  cursor: default;
+}
+
+/* The calendar list: the time badge has the calendar's width. */
+.agenda .skeleton li {
+  grid-template-columns: 4.4em minmax(0, 1fr) auto;
+}
+
+.skeleton-weather {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.skeleton-weather .full-now > .sk,
+.skeleton-weather .sk-facts .sk {
+  animation: sk-pulse 1.6s ease-in-out infinite;
+}
+
+.sk-icon {
+  width: 3.5em;
+  height: 3.5em;
+  border-radius: 50%;
+}
+
+.sk-temp {
+  width: 3em;
+  height: 2.6em;
+}
+
+.sk-facts {
+  display: flex;
+  flex-direction: column;
+}
+
+.sk-fact {
+  width: 7em;
+  margin: 4px 0;
+}
+
+.sk-small {
+  width: 2em;
+  height: 0.8em;
+}
+
+.sk-hour-icon {
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+}
+
+.sk-day-icon {
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  justify-self: center;
+}
+
+.no-flex-gap .skeleton-weather > * + * {
+  margin-top: var(--gap);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton > li,
+  .card-head .sk,
+  .top .sk,
+  .skeleton-weather .full-now > .sk,
+  .skeleton-weather .sk-facts .sk {
+    animation: none;
+  }
+}

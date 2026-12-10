@@ -3,6 +3,7 @@ import { Board, StopFull } from './components/Board';
 import { Calendar } from './components/Calendar';
 import { Login } from './components/Login';
 import { Precipitation } from './components/Precipitation';
+import { SkeletonDashboard } from './components/Skeleton';
 import { WeatherFull, WeatherPanel } from './components/Weather';
 import { type HomeConfig, refresh } from './config';
 import { useNow, usePolling } from './hooks';
@@ -110,7 +111,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
 
 export function App({ loadVault = loadVaultFile }: { loadVault?: LoadVault }) {
   const { config, key, state, login, logout } = useSession(loadVault);
-  if (state === 'checking') return <main className="login muted">Åpner …</main>;
+  if (state === 'checking') return <SkeletonDashboard />;
   if (!config || !key) return <Login onLogin={login} />;
   return <Dashboard config={config} dataKey={key} onLogout={logout} />;
 }
