@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import type { BoardConfig } from '../config';
 import { refresh } from '../config';
 import { type Departure, fetchDepartures } from '../lib/entur';
-import { delayMinutes, formatClock, formatDeparture } from '../lib/time';
+import { formatDeparture } from '../lib/time';
 import { usePolling } from '../hooks';
 
 type Props = { board: BoardConfig; now: Date; airportBus?: boolean };
@@ -60,7 +60,6 @@ export function Board({ board, now, airportBus = false }: Props) {
       {data && departures.length === 0 && <p className="muted">Ingen avganger</p>}
       <ol className="departures">
         {departures.map((d) => {
-          const delay = delayMinutes(d.aimed, d.expected);
           return (
             <li
               key={d.id}
@@ -78,8 +77,6 @@ export function Board({ board, now, airportBus = false }: Props) {
                   {d.cancelled ? 'Innstilt' : formatDeparture(d.expected, now)}
                   {!d.realtime && !d.cancelled && <small className="planned">ca.</small>}
                 </span>
-                {/* The planned time, struck out, when the bus is late or early. */}
-                {!d.cancelled && Math.abs(delay) >= 1 && <s className="aimed">{formatClock(d.aimed)}</s>}
               </span>
             </li>
           );
