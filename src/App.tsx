@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Board } from './components/Board';
+import { Board, StopFull } from './components/Board';
 import { Calendar } from './components/Calendar';
 import { Login } from './components/Login';
 import { Precipitation } from './components/Precipitation';
@@ -48,6 +48,9 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const [weatherOpen, setWeatherOpen] = useState(false);
   const closeWeather = useCallback(() => setWeatherOpen(false), []);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [openStop, setOpenStop] = useState<string | null>(null);
+  const closeStop = useCallback(() => setOpenStop(null), []);
+  const stop = config.boards.find((b) => b.title === openStop);
   const closeCalendar = useCallback(() => setCalendarOpen(false), []);
   const [wakeUntil, setWakeUntil] = useState(0);
   useStayFresh();
@@ -92,7 +95,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
       <Precipitation now={nowcast.data ? precipitationNow(nowcast.data, now) : null} />
       <div className="boards">
         {config.boards.map((b) => (
-          <Board key={b.title} board={b} now={now} airportBus={airportBus} />
+          <Board key={b.title} board={b} now={now} airportBus={airportBus} onOpen={() => setOpenStop(b.title)} />
         ))}
         <WeatherPanel
           weather={weather}
@@ -103,6 +106,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
         />
       </div>
       {weatherOpen && <WeatherFull weather={weather} onClose={closeWeather} />}
+      {stop && <StopFull board={stop} now={now} airportBus={airportBus} onClose={closeStop} />}
       {calendarOpen && <Calendar dataKey={dataKey} onClose={closeCalendar} onLogout={onLogout} />}
     </main>
   );

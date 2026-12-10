@@ -1,40 +1,54 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import type { BoardConfig } from '../config';
 import { refresh } from '../config';
 import { type Departure, fetchDepartures } from '../lib/entur';
 import { formatDeparture } from '../lib/time';
 import { usePolling } from '../hooks';
 
-type Props = { board: BoardConfig; now: Date; airportBus?: boolean };
+type Props = { board: BoardConfig; now: Date; airportBus?: boolean; onOpen?: () => void };
+
+// The full view of one stop closes by itself, so the iPad goes back to the boards.
+export const STOP_AUTO_CLOSE_MS = 2 * 60_000;
+// How many departures the full view asks for.
+export const STOP_FULL_COUNT = 40;
 
 // Hidden Flybussen lines (such as "…-FB5-Oslo lufthavn") show again when the
 // calendar has a Flybussen trip.
 const isAirportLine = (key: string) => /-FB\d*-/.test(key);
 
-export function Board({ board, now, airportBus = false }: Props) {
+function useStop(board: BoardConfig, now: Date, airportBus: boolean, count: number) {
   const hidden = useMemo(
     () => (airportBus ? board.hiddenLines?.filter((h) => !isAirportLine(h)) : board.hiddenLines),
     [board.hiddenLines, airportBus],
   );
   const showsAirport = airportBus && (board.hiddenLines ?? []).some(isAirportLine);
   const load = useCallback(
-    (signal: AbortSignal) =>
-      fetchDepartures(board.stopPlaceId, board.departures, {
-        hidden,
-        quayIds: board.quayIds,
-        signal,
-      }),
-    [board.stopPlaceId, board.departures, board.quayIds, hidden],
+    (signal: AbortSignal) => fetchDepartures(board.stopPlaceId, count, { hidden, quayIds: board.quayIds, signal }),
+    [board.stopPlaceId, count, board.quayIds, hidden],
   );
-  // The list shows as many rows as fit on the screen (see styles.css).
   const { data, error } = usePolling(load, refresh.departuresMs);
   // Drop departures that have left since the last fetch.
   const upcoming = data?.departures.filter((d) => d.expected.getTime() > now.getTime() - 30_000) ?? [];
   // On a Flybussen day the next two airport buses go first, so they never fall off the list.
   const departures = showsAirport ? pinAirport(upcoming) : upcoming;
+  return { data, error, departures, showsAirport };
+}
+
+export function Board({ board, now, airportBus = false, onOpen }: Props) {
+  // The list shows as many rows as fit on the screen (see styles.css).
+  const { data, error, departures, showsAirport } = useStop(board, now, airportBus, board.departures);
 
   return (
-    <section className="card board" aria-label={board.title}>
+    <section className="card board tappable" aria-label={board.title}>
+      {/* One button over the whole card: tap anywhere for all departures from the stop. */}
+      {onOpen && (
+        <button
+          type="button"
+          className="wp-open"
+          onClick={onOpen}
+          aria-label={`Vis alle avganger fra ${board.title}`}
+        />
+      )}
       <header className="card-head">
         <h2>
           {board.title}
@@ -58,30 +72,7 @@ export function Board({ board, now, airportBus = false }: Props) {
       </div>
       {!data && !error && <p className="muted">Henter avganger …</p>}
       {data && departures.length === 0 && <p className="muted">Ingen avganger</p>}
-      <ol className="departures">
-        {departures.map((d) => {
-          return (
-            <li
-              key={d.id}
-              className={[d.cancelled ? 'cancelled' : '', showsAirport && isAirportBus(d) ? 'airport' : ''].join(' ')}
-            >
-              <span
-                className={`line mode-${d.mode}`}
-                style={d.colour ? { background: `#${d.colour}`, color: `#${d.textColour ?? 'FFFFFF'}` } : undefined}
-              >
-                {d.line}
-              </span>
-              <span className="destination">{d.destination}</span>
-              <span className="time">
-                <span>
-                  {d.cancelled ? 'Innstilt' : formatDeparture(d.expected, now)}
-                  {!d.realtime && !d.cancelled && <small className="planned">ca.</small>}
-                </span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      <DepartureRows departures={departures} now={now} showsAirport={showsAirport} />
       {data && data.situations.length > 0 && (
         <ul className="situations">
           {data.situations.map((s) => (
@@ -90,6 +81,99 @@ export function Board({ board, now, airportBus = false }: Props) {
         </ul>
       )}
     </section>
+  );
+}
+
+function DepartureRows({
+  departures,
+  now,
+  showsAirport,
+}: {
+  departures: Departure[];
+  now: Date;
+  showsAirport: boolean;
+}) {
+  return (
+    <ol className="departures">
+      {departures.map((d) => {
+        return (
+          <li
+            key={d.id}
+            className={[d.cancelled ? 'cancelled' : '', showsAirport && isAirportBus(d) ? 'airport' : ''].join(' ')}
+          >
+            <span
+              className={`line mode-${d.mode}`}
+              style={d.colour ? { background: `#${d.colour}`, color: `#${d.textColour ?? 'FFFFFF'}` } : undefined}
+            >
+              {d.line}
+            </span>
+            <span className="destination">{d.destination}</span>
+            <span className="time">
+              <span>
+                {d.cancelled ? 'Innstilt' : formatDeparture(d.expected, now)}
+                {!d.realtime && !d.cancelled && <small className="planned">ca.</small>}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+type FullProps = { board: BoardConfig; now: Date; airportBus?: boolean; onClose: () => void };
+
+/** All departures from one stop, full screen, in as many columns as fit. */
+export function StopFull({ board, now, airportBus = false, onClose }: FullProps) {
+  const { data, error, departures, showsAirport } = useStop(board, now, airportBus, STOP_FULL_COUNT);
+
+  useEffect(() => {
+    const id = setTimeout(onClose, STOP_AUTO_CLOSE_MS);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <div className="overlay stop-full" role="dialog" aria-modal="true" aria-label={board.title}>
+      <header className="overlay-head">
+        <h1>
+          {board.title}
+          {showsAirport && <span className="airport-tag">Flybussen</span>}
+        </h1>
+        <div className="overlay-actions">
+          {error ? (
+            <span className="stale" title={error}>
+              Ikke oppdatert
+            </span>
+          ) : (
+            board.walkMinutes !== undefined && (
+              <span className="walk" title="Gåtid hjemmefra">
+                <WalkIcon /> {board.walkMinutes} min
+              </span>
+            )
+          )}
+          <button type="button" className="pill" onClick={onClose}>
+            Lukk
+          </button>
+        </div>
+      </header>
+      <section className="card board stop-full-card">
+        {!data && !error && <p className="muted">Henter avganger …</p>}
+        {data && departures.length === 0 && <p className="muted">Ingen avganger</p>}
+        <DepartureRows departures={departures} now={now} showsAirport={showsAirport} />
+        {data && data.situations.length > 0 && (
+          <ul className="situations">
+            {data.situations.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }
 

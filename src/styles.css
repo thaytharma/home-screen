@@ -1015,7 +1015,8 @@ ul {
 
 /* Weather card on the main screen: the same rows as a departure board. */
 
-.weather-panel {
+.weather-panel,
+.board.tappable {
   position: relative;
 }
 
@@ -1163,4 +1164,46 @@ ul {
   .precipitation {
     display: none;
   }
+}
+
+/* All departures from one stop: the rows wrap into columns across the screen. */
+.stop-full-card {
+  flex: 1;
+}
+
+.stop-full .departures {
+  column-gap: calc(var(--gap) * 2);
+}
+
+.stop-full .departures li {
+  width: calc((100% - var(--gap) * 4) / 3);
+}
+
+@media (max-width: 900px) {
+  .stop-full .departures li {
+    width: calc((100% - var(--gap) * 2) / 2);
+  }
+}
+
+/* Phone: one column that scrolls. */
+@media (max-width: 599px) {
+  .stop-full .departures {
+    flex-wrap: nowrap;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .stop-full .departures li {
+    flex: none;
+    width: 100%;
+  }
+}
+
+.stop-full .departures li:nth-child(n) {
+  border-top: 1px solid var(--line);
+}
+
+.stop-full .overlay-actions {
+  align-items: center;
+  gap: 16px;
 }
