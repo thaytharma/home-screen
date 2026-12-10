@@ -81,6 +81,12 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
             <span className="date">{date.format(now)}</span>
           </button>
         </div>
+        {/* In the top row, not a footer, so the boards get the height for one more row. */}
+        <p className="credit">
+          Avganger fra Entur
+          <br />
+          Vær fra MET Norge
+        </p>
       </header>
       <div className="boards">
         {config.boards.map((b) => (
@@ -94,7 +100,6 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
           onOpen={() => setWeatherOpen(true)}
         />
       </div>
-      <footer className="credit">Avganger fra Entur · Vær fra MET Norge</footer>
       {weatherOpen && <WeatherFull weather={weather} onClose={closeWeather} />}
       {calendarOpen && <Calendar dataKey={dataKey} onClose={closeCalendar} onLogout={onLogout} />}
     </main>
