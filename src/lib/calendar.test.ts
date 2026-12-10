@@ -1,0 +1,131 @@
+import {
+  addDays,
+  type CalendarEvent,
+  coveredDays,
+  eventsOnDay,
+  monthGrid,
+  shiftMonth,
+  span,
+  timeLabel,
+} from './calendar';
+import { parseIcs } from './ics';
+import { encrypt, seal, unlock, unseal } from './vault';
+
+const timed = (start: string, end: string, title = 'Møte'): CalendarEvent => ({
+  id: title,
+  title,
+  start,
+  end,
+  allDay: false,
+});
+
+describe('calendar dates', () => {
+  it('moves days and months across year ends', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+    expect(shiftMonth('2027-01', -1)).toBe('2026-12');
+  });
+
+  it('builds the month Monday first', () => {
+    const weeks = monthGrid('2026-12');
+    expect(weeks[0][0]).toEqual({ key: '2026-11-30', inMonth: false });
+    expect(weeks[0][1]).toEqual({ key: '2026-12-01', inMonth: true });
+    expect(weeks.flat().filter((d) => d.inMonth)).toHaveLength(31);
+  });
+
+  it('places events on Oslo days, all-day end dates excluded', () => {
+    const allDay: CalendarEvent = { id: 'a', title: 'Ferie', start: '2026-12-24', end: '2026-12-27', allDay: true };
+    expect(span(allDay)).toEqual(['2026-12-24', '2026-12-26']);
+    // 23:30 UTC is 00:30 the next day in Oslo.
+    expect(span(timed('2026-12-10T23:30:00Z', '2026-12-11T00:30:00Z'))).toEqual(['2026-12-11', '2026-12-11']);
+    expect([...coveredDays([allDay])]).toEqual(['2026-12-24', '2026-12-25', '2026-12-26']);
+  });
+
+  it('sorts all-day first and labels times', () => {
+    const late = timed('2026-12-10T21:00:00Z', '2026-12-11T01:00:00Z', 'Fest');
+    const day: CalendarEvent = { id: 'd', title: 'Bursdag', start: '2026-12-10', end: '2026-12-11', allDay: true };
+    expect(eventsOnDay([late, day], '2026-12-10').map((e) => e.title)).toEqual(['Bursdag', 'Fest']);
+    expect(timeLabel(late, '2026-12-10')).toBe('22:00 →');
+    expect(timeLabel(late, '2026-12-11')).toBe('→ 02:00');
+    expect(timeLabel(timed('2026-12-10T08:00:00Z', '2026-12-10T09:00:00Z'), '2026-12-10')).toBe('09:00–10:00');
+  });
+});
+
+const ICS = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Apple Inc.//iCloud//EN
+BEGIN:VTIMEZONE
+TZID:Europe/Oslo
+BEGIN:STANDARD
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:weekly
+SUMMARY:Trening
+LOCATION:SATS
+DTSTART;TZID=Europe/Oslo:20261201T180000
+DTEND;TZID=Europe/Oslo:20261201T190000
+RRULE:FREQ=WEEKLY;COUNT=4
+EXDATE;TZID=Europe/Oslo:20261208T180000
+END:VEVENT
+BEGIN:VEVENT
+UID:weekly
+RECURRENCE-ID;TZID=Europe/Oslo:20261215T180000
+SUMMARY:Trening (flyttet)
+DTSTART;TZID=Europe/Oslo:20261215T200000
+DTEND;TZID=Europe/Oslo:20261215T210000
+END:VEVENT
+BEGIN:VEVENT
+UID:xmas
+SUMMARY:Julaften
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261225
+END:VEVENT
+BEGIN:VEVENT
+UID:old
+SUMMARY:Gammel
+DTSTART:20250101T100000Z
+DTEND:20250101T110000Z
+END:VEVENT
+END:VCALENDAR`;
+
+describe('parseIcs', () => {
+  const events = parseIcs(ICS, new Date('2026-11-30T00:00:00Z'), new Date('2027-01-31T00:00:00Z'));
+
+  it('expands repeats, skips removed dates and uses moved ones', () => {
+    const training = events.filter((e) => e.title.startsWith('Trening'));
+    expect(training.map((e) => [e.title, e.start])).toEqual([
+      ['Trening', '2026-12-01T17:00:00.000Z'],
+      ['Trening (flyttet)', '2026-12-15T19:00:00.000Z'],
+      ['Trening', '2026-12-22T17:00:00.000Z'],
+    ]);
+    expect(training[0].location).toBe('SATS');
+  });
+
+  it('keeps all-day events as dates and drops events outside the window', () => {
+    expect(events.find((e) => e.title === 'Julaften')).toMatchObject({
+      start: '2026-12-24',
+      end: '2026-12-25',
+      allDay: true,
+    });
+    expect(events.some((e) => e.title === 'Gammel')).toBe(false);
+  });
+});
+
+it('seals data with the key from the login', async () => {
+  const vault = await encrypt({ x: 1 }, ['pw'], { iterations: 1000 });
+  const { key } = await unlock(vault, 'pw');
+  const sealed = await seal({ events: ['secret'] }, key);
+  expect(JSON.stringify(sealed)).not.toContain('secret');
+  expect(await unseal(sealed, key)).toEqual({ events: ['secret'] });
+});

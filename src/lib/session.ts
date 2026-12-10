@@ -28,6 +28,8 @@ async function open(file: VaultFile, key: string): Promise<HomeConfig> {
 // opens straight to the board after a reload or a restart.
 export function useSession(loadVault: LoadVault = loadVaultFile) {
   const [config, setConfig] = useState<HomeConfig | null>(null);
+  // The data key also opens the calendar file.
+  const [key, setKey] = useState<string | null>(null);
   const [state, setState] = useState<SessionState>(() => (readItem(KEY) ? 'checking' : 'out'));
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export function useSession(loadVault: LoadVault = loadVaultFile) {
       .then((value) => {
         if (!active) return;
         setConfig(value);
+        setKey(key);
         setState('in');
       })
       .catch((e: unknown) => {
@@ -66,6 +69,7 @@ export function useSession(loadVault: LoadVault = loadVaultFile) {
         const value = await open(file, key);
         writeItem(KEY, key);
         setConfig(value);
+        setKey(key);
         setState('in');
         return 'ok';
       } catch {
@@ -78,8 +82,9 @@ export function useSession(loadVault: LoadVault = loadVaultFile) {
   const logout = useCallback(() => {
     writeItem(KEY, null);
     setConfig(null);
+    setKey(null);
     setState('out');
   }, []);
 
-  return { config, state, login, logout };
+  return { config, key, state, login, logout };
 }

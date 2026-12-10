@@ -1,0 +1,109 @@
+import { formatClock } from './time';
+import { isSealedFile, type StoredKey, unseal } from './vault';
+
+// Timed events have ISO times. All-day events have dates (YYYY-MM-DD) and an
+// end date that is not part of the event, as in iCalendar.
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  allDay: boolean;
+  location?: string;
+};
+
+export type CalendarData = { updated: string; events: CalendarEvent[] };
+
+// The calendar job (.github/workflows/calendar.yml) pushes this file to the
+// calendar branch. GitHub serves raw files with CORS open, at no cost.
+export const CALENDAR_URL = 'https://raw.githubusercontent.com/thaytharma/home-screen/calendar/calendar.enc.json';
+export const NOT_SET_UP = 'not-set-up';
+
+export async function fetchCalendar(key: StoredKey, signal?: AbortSignal): Promise<CalendarData> {
+  const res = await fetch(CALENDAR_URL, { cache: 'no-cache', signal });
+  if (res.status === 404) throw new Error(NOT_SET_UP);
+  if (!res.ok) throw new Error(`Kalender: HTTP ${res.status}`);
+  const file: unknown = await res.json();
+  if (!isSealedFile(file)) throw new Error('calendar.enc.json has the wrong format');
+  return unseal<CalendarData>(file, key);
+}
+
+const osloDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' });
+
+/** The Oslo date of a moment, as YYYY-MM-DD. */
+export const dayKey = (d: Date) => osloDay.format(d);
+
+function utc(key: string): Date {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+export function addDays(key: string, n: number): string {
+  const d = utc(key);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Month as YYYY-MM, moved n months. */
+export function shiftMonth(month: string, n: number): string {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+}
+
+/** First and last Oslo day that the event covers. */
+export function span(e: CalendarEvent): [string, string] {
+  if (e.allDay) return [e.start, addDays(e.end, -1) < e.start ? e.start : addDays(e.end, -1)];
+  const start = new Date(e.start).getTime();
+  const last = Math.max(start, new Date(e.end).getTime() - 1);
+  return [dayKey(new Date(start)), dayKey(new Date(last))];
+}
+
+export function eventsOnDay(events: CalendarEvent[], key: string): CalendarEvent[] {
+  return events
+    .filter((e) => {
+      const [first, last] = span(e);
+      return first <= key && key <= last;
+    })
+    .sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start.localeCompare(b.start));
+}
+
+/** Every day that has an event, for the dots in the month. */
+export function coveredDays(events: CalendarEvent[]): Set<string> {
+  const days = new Set<string>();
+  for (const e of events) {
+    const [first, last] = span(e);
+    for (let key = first, i = 0; key <= last && i < 62; key = addDays(key, 1), i++) days.add(key);
+  }
+  return days;
+}
+
+export type GridDay = { key: string; inMonth: boolean };
+
+/** The weeks of a month, Monday first, with the days of the months around it. */
+export function monthGrid(month: string): GridDay[][] {
+  const first = `${month}-01`;
+  const offset = (utc(first).getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
+  const weeks = Math.ceil((offset + daysInMonth) / 7);
+  const start = addDays(first, -offset);
+  return Array.from({ length: weeks }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => {
+      const key = addDays(start, w * 7 + d);
+      return { key, inMonth: key.startsWith(month) };
+    }),
+  );
+}
+
+/** Time of an event on one day: "09:00–10:00", "22:00 →", "→ 01:00" or "Hele dagen". */
+export function timeLabel(e: CalendarEvent, key: string): string {
+  if (e.allDay) return 'Hele dagen';
+  const start = new Date(e.start);
+  const end = new Date(e.end);
+  const [first, last] = span(e);
+  const startsToday = first === key;
+  const endsToday = last === key;
+  if (startsToday && endsToday) return end > start ? `${formatClock(start)}–${formatClock(end)}` : formatClock(start);
+  if (startsToday) return `${formatClock(start)} →`;
+  if (endsToday) return `→ ${formatClock(end)}`;
+  return 'Hele dagen';
+}

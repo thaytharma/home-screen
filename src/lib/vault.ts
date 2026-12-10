@@ -119,3 +119,38 @@ export function isVaultFile(value: unknown): value is VaultFile {
     typeof file.data === 'string'
   );
 }
+
+/**
+ * Data sealed straight with the data key, with no password slots. The
+ * calendar job in CI has the key as a secret; the browser has it from login.
+ */
+export interface SealedFile {
+  v: 'key';
+  iv: string;
+  data: string;
+}
+
+export async function seal(value: unknown, stored: StoredKey): Promise<SealedFile> {
+  const iv = randomBytes(12);
+  const plain = new TextEncoder().encode(JSON.stringify(value));
+  const key = await dataKey(fromBase64(stored));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+  return { v: 'key', iv: toBase64(iv), data: toBase64(data) };
+}
+
+export async function unseal<T>(file: SealedFile, stored: StoredKey): Promise<T> {
+  const key = await dataKey(fromBase64(stored));
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(file.iv) }, key, fromBase64(file.data));
+  return JSON.parse(new TextDecoder().decode(plain)) as T;
+}
+
+export function isSealedFile(value: unknown): value is SealedFile {
+  const file = value as Partial<SealedFile> | null;
+  return (
+    typeof file === 'object' &&
+    file !== null &&
+    file.v === 'key' &&
+    typeof file.iv === 'string' &&
+    typeof file.data === 'string'
+  );
+}
