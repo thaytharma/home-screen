@@ -67,8 +67,13 @@ export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
   const people = useMemo(() => peopleByDay(events), [events]);
   const weeks = useMemo(() => monthGrid(month), [month]);
   const dayEvents = eventsOnDay(events, selected);
-  const tomorrow = addDays(today, 1);
-  const heading = selected === today ? 'I dag' : selected === tomorrow ? 'I morgen' : null;
+  // Near days get a word as the title, with the date to the right.
+  const near: Record<string, string> = {
+    [addDays(today, -1)]: 'I går',
+    [today]: 'I dag',
+    [addDays(today, 1)]: 'I morgen',
+  };
+  const heading = near[selected] ?? null;
   const onToday = selected === today && month === today.slice(0, 7);
 
   const pick = (key: string) => {
