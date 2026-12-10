@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm biome ci .
+      - run: pnpm test
+      - run: pnpm build
+
+  # On main, once tests pass, tell thay-web to rebuild and deploy the site
+  # (which pulls this repo, builds it, and publishes it under /buss).
+  trigger-deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger thay-web deploy
+        env:
+          DISPATCH_TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "::error title=Not deployed::DEPLOY_DISPATCH_TOKEN is not set, so thay-web was NOT deployed."
+            exit 1
+          fi
+          status=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/thaytharma/thay-web/dispatches \
+            -d '{"event_type":"home-screen-updated"}')
+          if [ "$status" != "204" ]; then
+            echo "::error title=Deploy trigger failed::HTTP $status from thay-web dispatch."
+            exit 1
+          fi
+          echo "Triggered thay-web deploy."

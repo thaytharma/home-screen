@@ -1,0 +1,11 @@
+{
+  "name": "Hjem",
+  "short_name": "Hjem",
+  "start_url": "/buss/",
+  "scope": "/buss/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "icons": [{ "src": "/buss/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
