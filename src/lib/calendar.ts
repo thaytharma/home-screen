@@ -12,6 +12,28 @@ export type CalendarEvent = {
   location?: string;
   /** From the calendar app, when the place was picked on a map. */
   geo?: { lat: number; lon: number };
+  /** The address the calendar app has for a picked place. */
+  address?: string;
+  notes?: string;
+  url?: string;
+  /** Not confirmed yet in the calendar app. */
+  tentative?: true;
+  /** Shown as free, not busy. */
+  free?: true;
+  private?: true;
+  categories?: string[];
+  organizer?: string;
+  /** Status: accepted, declined, tentative or needs-action. */
+  attendees?: { name: string; status: string }[];
+  /** Minutes before the start, or an exact ISO time. */
+  alarms?: (number | string)[];
+  travelMinutes?: number;
+  /** How it repeats, in Norwegian ("Hver uke på fredag"). */
+  repeat?: string;
+  /** Only when it is not Oslo time. */
+  timeZone?: string;
+  created?: string;
+  modified?: string;
 };
 
 export type CalendarData = { updated: string; events: CalendarEvent[] };
@@ -187,4 +209,61 @@ export function isMaybe(title: string): boolean {
 export function isPast(e: CalendarEvent, now: Date): boolean {
   if (e.allDay) return e.end.slice(0, 10) <= dayKey(now);
   return new Date(e.end).getTime() <= now.getTime();
+}
+
+/** "45 min", "1 t", "1 t 30 min". */
+export function minutesText(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (!h) return `${m} min`;
+  return m ? `${h} t ${m} min` : `${h} t`;
+}
+
+/** How long the event is: "1 t 30 min", or "3 dager" for all-day events. */
+export function durationText(e: CalendarEvent): string {
+  if (e.allDay) {
+    const days = Math.round(
+      (Date.parse(`${e.end.slice(0, 10)}T00:00:00Z`) - Date.parse(`${e.start.slice(0, 10)}T00:00:00Z`)) / 86_400_000,
+    );
+    return days === 1 ? '1 dag' : `${days} dager`;
+  }
+  return minutesText(Math.round((Date.parse(e.end) - Date.parse(e.start)) / 60_000));
+}
+
+const alarmTime = new Intl.DateTimeFormat('nb-NO', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Oslo',
+});
+
+/** One alarm: "15 min før", "1 dag før", "Når den starter", or an exact time. */
+export function alarmText(alarm: number | string): string {
+  if (typeof alarm === 'string') return alarmTime.format(new Date(alarm));
+  if (alarm === 0) return 'Når den starter';
+  const min = Math.abs(alarm);
+  const text = min % 1440 === 0 ? (min === 1440 ? '1 dag' : `${min / 1440} dager`) : minutesText(min);
+  return alarm > 0 ? `${text} før` : `${text} etter start`;
+}
+
+export const ATTENDEE_STATUS: Record<string, string> = {
+  accepted: 'kommer',
+  declined: 'kommer ikke',
+  tentative: 'kanskje',
+  'needs-action': 'ikke svart',
+  delegated: 'videresendt',
+};
+
+const shortDate = new Intl.DateTimeFormat('nb-NO', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Europe/Oslo',
+});
+
+/** "9. des. 2026". */
+export function dateText(iso: string): string {
+  return shortDate.format(new Date(iso));
 }

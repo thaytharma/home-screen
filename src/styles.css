@@ -1070,8 +1070,8 @@ ul {
   }
 }
 
-/* Calendar places: a small map in the row, a big one in the details. */
-.agenda .departures li.has-place {
+/* Every calendar row is a button that opens the details. */
+.agenda .events > li {
   display: block;
   padding: 0;
 }
@@ -1409,4 +1409,75 @@ ul {
 .day-min {
   color: var(--muted);
   font-weight: 500;
+}
+
+/* Event details: notes, link, people and the other facts from the calendar app. */
+.event-detail-side {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.event-detail-only {
+  flex: 1;
+  margin-left: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.event-notes {
+  margin: 12px 0 0;
+  white-space: pre-line;
+  line-height: 1.4;
+}
+
+.event-link {
+  display: block;
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--thay);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-people {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-people li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.event-people li > span + span {
+  margin-left: 12px;
+}
+
+.event-people .att-declined > span:first-child {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.event-facts {
+  margin: 12px 0 0;
+}
+
+.event-facts > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.event-facts dt {
+  flex: none;
+  color: var(--muted);
+}
+
+.event-facts dd {
+  margin: 0 0 0 12px;
+  text-align: right;
 }

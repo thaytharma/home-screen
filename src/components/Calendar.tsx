@@ -219,7 +219,7 @@ function whenText(e: CalendarEvent, day: string, heading: string | null): string
 
 type RowProps = { event: CalendarEvent; day: string; past: boolean; onOpen: () => void };
 
-// A row of the day list. With a place it gets a map under the text, and the row opens the details.
+// A row of the day list. It opens the details; with a place it also gets a map under the text.
 function EventRow({ event: e, day, past, onOpen }: RowProps) {
   const { who, title } = whoOf(e.title);
   const { badge, end } = rowTimes(e, day);
@@ -252,13 +252,14 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
       data-key={`${e.id}-${day}`}
       className={`who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${past ? ' past' : ''}${e.location ? ' has-place' : ''}`}
     >
-      {e.location ? (
-        <button type="button" className="event-open" onClick={onOpen} aria-label={`${title}, vis kart`}>
-          {content}
-        </button>
-      ) : (
-        content
-      )}
+      <button
+        type="button"
+        className="event-open"
+        onClick={onOpen}
+        aria-label={`${title}, vis ${e.location ? 'kart og detaljer' : 'detaljer'}`}
+      >
+        {content}
+      </button>
     </li>
   );
 }

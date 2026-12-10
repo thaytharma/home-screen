@@ -1,5 +1,7 @@
 import {
   addDays,
+  alarmText,
+  durationText,
   airportBusActive,
   coveredDays,
   eventsOnDay,
@@ -253,5 +255,75 @@ describe('isPast', () => {
     const allDay = (start: string, end: string): CalendarEvent => ({ id: 'a', title: 'Fri', start, end, allDay: true });
     expect(isPast(allDay('2026-12-11', '2026-12-12'), now)).toBe(false);
     expect(isPast(allDay('2026-12-10', '2026-12-11'), now)).toBe(true);
+  });
+});
+
+describe('parseIcs metadata', () => {
+  const ics = `BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+UID:meta
+SUMMARY:T&G: Middag
+DTSTART;TZID=Europe/Oslo:20261211T180000
+DTEND;TZID=Europe/Oslo:20261211T193000
+RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=FR;UNTIL=20270301T000000Z
+DESCRIPTION:Ta med vin\\nRing på
+URL;VALUE=URI:https://example.com/booking
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CLASS:PRIVATE
+CATEGORIES:Mat,Venner
+ORGANIZER;CN=Thay:mailto:t@example.com
+ATTENDEE;CN=Gabbie;PARTSTAT=ACCEPTED:mailto:g@example.com
+ATTENDEE;PARTSTAT=DECLINED:mailto:bianca@example.com
+CREATED:20261201T100000Z
+LAST-MODIFIED:20261209T100000Z
+X-APPLE-TRAVEL-DURATION;VALUE=DURATION:PT20M
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Pilestredet 1\\, Oslo;X-TITLE=Encore:geo:59.9,10.7
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+END:VALARM
+END:VEVENT
+END:VCALENDAR`;
+
+  it('keeps everything the calendar app knows, without e-mails', () => {
+    const [e] = parseIcs(ics, new Date('2026-12-01T00:00:00Z'), new Date('2026-12-20T00:00:00Z'));
+    expect(e).toMatchObject({
+      notes: 'Ta med vin\nRing på',
+      url: 'https://example.com/booking',
+      tentative: true,
+      free: true,
+      private: true,
+      categories: ['Mat', 'Venner'],
+      organizer: 'Thay',
+      attendees: [
+        { name: 'Gabbie', status: 'accepted' },
+        { name: 'bianca', status: 'declined' },
+      ],
+      alarms: [15, 1440],
+      travelMinutes: 20,
+      address: 'Pilestredet 1, Oslo',
+      repeat: 'Annenhver uke på fredag til 1. mars 2027',
+      created: '2026-12-01T10:00:00.000Z',
+      modified: '2026-12-09T10:00:00.000Z',
+    });
+    expect(e.timeZone).toBeUndefined();
+    expect(JSON.stringify(e)).not.toContain('@');
+    expect(durationText(e)).toBe('1 t 30 min');
+    expect(e.alarms?.map(alarmText)).toEqual(['15 min før', '1 dag før']);
+  });
+
+  it('leaves out what is not there', () => {
+    const [e] = parseIcs(
+      `BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:x\nSUMMARY:Lunsj\nDTSTART:20261211T110000Z\nDTEND:20261211T120000Z\nEND:VEVENT\nEND:VCALENDAR`,
+      new Date('2026-12-01T00:00:00Z'),
+      new Date('2026-12-20T00:00:00Z'),
+    );
+    expect(Object.keys(e).sort()).toEqual(['allDay', 'end', 'id', 'start', 'title']);
   });
 });
