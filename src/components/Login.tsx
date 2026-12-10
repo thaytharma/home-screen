@@ -17,6 +17,13 @@ export function Login() {
   const now = useNow();
   return (
     <main className="login">
+      {/* The same photo as the shared login. iOS 12 (the wall iPad) has no WebP and gets the JPEG. */}
+      <div className="login-backdrop" aria-hidden="true">
+        <picture>
+          <source srcSet={`${import.meta.env.BASE_URL}login-bg.webp`} type="image/webp" />
+          <img src={`${import.meta.env.BASE_URL}login-bg.jpg`} alt="" decoding="async" />
+        </picture>
+      </div>
       <header className="login-when">
         <time className="login-clock" dateTime={now.toISOString()}>
           {formatClock(now)}
