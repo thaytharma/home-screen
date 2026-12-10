@@ -106,12 +106,12 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
                       {symbolIcon(data.now.symbol)}
                     </span>
                     {capital(symbolWord(data.now.symbol) ?? '')}
+                    {data.now.precipitation > 0 && <span className="aimed rain"> {data.now.precipitation} mm</span>}
                   </span>
                   <span className="time">
                     <span key={temp(data.now.temperature)} className="tick">
                       {temp(data.now.temperature)}
                     </span>
-                    {data.now.precipitation > 0 && <span className="aimed rain">{data.now.precipitation} mm</span>}
                   </span>
                 </li>
                 {hours.map((h) => (
@@ -122,12 +122,12 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
                         {symbolIcon(h.symbol)}
                       </span>
                       {capital(symbolWord(h.symbol) ?? '')}
+                      {h.precipitation > 0 && <span className="aimed rain"> {h.precipitation} mm</span>}
                     </span>
                     <span className="time">
                       <span key={temp(h.temperature)} className="tick">
                         {temp(h.temperature)}
                       </span>
-                      {h.precipitation > 0 && <span className="aimed rain">{h.precipitation} mm</span>}
                     </span>
                   </li>
                 ))}
@@ -151,12 +151,12 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
                         {symbolIcon(d.symbol)}
                       </span>
                       {capital(symbolWord(d.symbol) ?? '')}
+                      {d.precipitation > 0 && <span className="aimed rain"> {d.precipitation} mm</span>}
                     </span>
                     <span className="time">
                       <span key={`${temp(d.max)}${temp(d.min)}`} className="tick">
                         {temp(d.max)} <span className="day-min">{temp(d.min)}</span>
                       </span>
-                      {d.precipitation > 0 && <span className="aimed rain">{d.precipitation} mm</span>}
                     </span>
                   </li>
                 ))}
@@ -263,12 +263,12 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
                 {symbolIcon(h.symbol)}
               </span>
               {capital(symbolWord(h.symbol) ?? '')}
+              {h.precipitation > 0 && <span className="aimed rain"> {h.precipitation} mm</span>}
             </span>
             <span className="time">
               <span key={temp(h.temperature)} className="tick">
                 {temp(h.temperature)}
               </span>
-              {h.precipitation > 0 && <span className="aimed rain">{h.precipitation} mm</span>}
             </span>
           </li>
         ))}
