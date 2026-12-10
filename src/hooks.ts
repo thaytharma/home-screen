@@ -110,3 +110,57 @@ export function usePlace(event: CalendarEvent): { point: Point | null; done: boo
   }, [geo, location]);
   return state;
 }
+
+// Skeleton timing. Below about 300 ms a load feels instant, so an opened view
+// waits that long before it shows bars. A skeleton that shows stays at least
+// 500 ms, so it never flashes. A first load with an empty screen shows it at once.
+export const SKELETON_DELAY_MS = 300;
+export const SKELETON_MIN_MS = 500;
+/** The main screen waits for all sections, but never longer than this. */
+export const SKELETON_MAX_MS = 5000;
+
+/** 'wait': frames only, no bars yet. 'show': the skeleton. 'done': the content. */
+export type SkeletonPhase = 'wait' | 'show' | 'done';
+
+type SkeletonTiming = { delay?: number; minMs?: number; maxMs?: number };
+
+/** Only for the first load: after 'done' it never goes back, refreshes keep the old data. */
+export function useSkeleton(
+  loading: boolean,
+  { delay = 0, minMs = SKELETON_MIN_MS, maxMs }: SkeletonTiming = {},
+): SkeletonPhase {
+  const [phase, setPhase] = useState<SkeletonPhase>(() => (!loading ? 'done' : delay > 0 ? 'wait' : 'show'));
+  const shownAt = useRef(phase === 'show' ? Date.now() : 0);
+
+  useEffect(() => {
+    if (phase === 'done') return;
+    if (phase === 'wait') {
+      if (!loading) {
+        setPhase('done');
+        return;
+      }
+      const id = setTimeout(() => {
+        shownAt.current = Date.now();
+        setPhase('show');
+      }, delay);
+      return () => clearTimeout(id);
+    }
+    if (loading) return;
+    const left = shownAt.current + minMs - Date.now();
+    if (left <= 0) {
+      setPhase('done');
+      return;
+    }
+    const id = setTimeout(() => setPhase('done'), left);
+    return () => clearTimeout(id);
+  }, [phase, loading, delay, minMs]);
+
+  useEffect(() => {
+    if (maxMs === undefined) return;
+    const id = setTimeout(() => setPhase('done'), maxMs);
+    return () => clearTimeout(id);
+  }, [maxMs]);
+
+  // Loaded within the delay: straight to the content, without one frame of skeleton.
+  return phase === 'wait' && !loading ? 'done' : phase;
+}

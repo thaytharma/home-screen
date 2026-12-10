@@ -5,12 +5,12 @@
 // Varied widths, so the rows look like text and not like a grid.
 const WIDTHS = [62, 48, 70, 55, 66, 44, 58, 72, 50, 64, 46, 60, 68];
 
-type RowsProps = { count?: number; badge?: 'line' | 'hour' | 'time'; label: string };
+type RowsProps = { count?: number; badge?: 'line' | 'hour' | 'time'; label: string; hold?: boolean };
 
 /** Departure-board rows: badge | text | right value. Cut like real rows by the card. */
-export function SkeletonRows({ count = 13, badge = 'line', label }: RowsProps) {
+export function SkeletonRows({ count = 13, badge = 'line', label, hold = false }: RowsProps) {
   return (
-    <ol className="departures skeleton" aria-busy="true" aria-label={label}>
+    <ol className={hold ? 'departures skeleton hold' : 'departures skeleton'} aria-busy="true" aria-label={label}>
       {Array.from({ length: count }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: fixed placeholders
         <li key={i} style={{ animationDelay: `${(i % 6) * 0.12}s` }}>
@@ -23,17 +23,17 @@ export function SkeletonRows({ count = 13, badge = 'line', label }: RowsProps) {
   );
 }
 
-type CardProps = { title?: string; badge?: 'line' | 'hour' | 'time'; label: string };
+type CardProps = { title?: string; badge?: 'line' | 'hour' | 'time'; label: string; hold?: boolean };
 
 /** A whole board card while it loads: the real title when known. */
-export function SkeletonCard({ title, badge, label }: CardProps) {
+export function SkeletonCard({ title, badge, label, hold = false }: CardProps) {
   return (
-    <section className="card board" aria-label={title ?? label}>
+    <section className={hold ? 'card board skeleton hold' : 'card board'} aria-label={title ?? label}>
       <header className="card-head">
         {title ? <h2>{title}</h2> : <span className="sk sk-title" />}
         <span className="sk sk-meta" />
       </header>
-      <SkeletonRows badge={badge} label={label} />
+      <SkeletonRows badge={badge} label={label} hold={hold} />
       <p className="card-foot situations" />
     </section>
   );

@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react';
-import { type Polled, useFlip } from '../hooks';
+import { type Polled, SKELETON_DELAY_MS, useFlip, useSkeleton } from '../hooks';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
 import {
   daySummary,
@@ -63,6 +63,7 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
   const today = data?.days.find((d) => d.date === todayKey);
   // Only hours still to come, like the weather card, so the list moves on each hour.
   const hours = data ? data.hours.filter((h) => h.time > now).slice(0, 24) : [];
+  const phase = useSkeleton(!data, { delay: SKELETON_DELAY_MS });
   // The same slide and fade as the boards when the hour or the forecast changes.
   const hoursList = useRef<HTMLOListElement>(null);
   const daysList = useRef<HTMLOListElement>(null);
@@ -83,13 +84,13 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
         </button>
       </header>
       <div className="boards stop-boards">
-        {!data && (
+        {phase !== 'done' && (
           <>
-            <SkeletonCard title="Neste timer" badge="hour" label="Henter været" />
-            <SkeletonCard title="Neste dager" badge="hour" label="Henter været" />
+            <SkeletonCard title="Neste timer" badge="hour" label="Henter været" hold={phase === 'wait'} />
+            <SkeletonCard title="Neste dager" badge="hour" label="Henter været" hold={phase === 'wait'} />
           </>
         )}
-        {data && (
+        {phase === 'done' && data && (
           <>
             <section className="card board weather-panel" aria-label="Neste timer">
               <BoardHead title="Neste timer">
@@ -185,24 +186,27 @@ type PanelProps = {
   /** The place the weather is for, as the card title. */
   place: string;
   onOpen: () => void;
+  /** The main screen keeps every card on the skeleton until all sections have loaded. */
+  skeleton?: boolean;
 };
 
 // The weather card on the main screen, built like a departure board: one row
 // for now, then one row per hour. Tap it for the full forecast.
-export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProps) {
+export function WeatherPanel({ weather, nowcast, now, place, onOpen, skeleton = false }: PanelProps) {
   const { data, error } = weather;
   const nc = nowcast.data;
   const list = useRef<HTMLOListElement>(null);
   useFlip(list);
   const stale = Boolean(error || nowcast.error);
-  if (!data) {
+  if (!data || skeleton) {
+    const failed = Boolean(error) && !data && !skeleton;
     return (
       <section className="card board weather-panel" aria-label={`Været på ${place}`}>
         <header className="card-head">
           <h2>{place}</h2>
-          {error && <span className="stale">Ingen værdata</span>}
+          {failed ? <span className="stale">Ingen værdata</span> : <span className="sk sk-meta" />}
         </header>
-        {error ? <p className="muted">Fikk ikke hentet været</p> : <SkeletonRows badge="hour" label="Henter været" />}
+        {failed ? <p className="muted">Fikk ikke hentet været</p> : <SkeletonRows badge="hour" label="Henter været" />}
         <p className="card-foot situations" />
       </section>
     );

@@ -3,11 +3,20 @@ import type { BoardConfig } from '../config';
 import { refresh } from '../config';
 import { type Departure, fetchDepartures } from '../lib/entur';
 import { formatDeparture } from '../lib/time';
-import { useFlip, usePolling } from '../hooks';
+import { SKELETON_DELAY_MS, useFlip, usePolling, useSkeleton } from '../hooks';
 import { isAirportBus, pinAirport, STOP_AUTO_CLOSE_MS, STOP_FULL_COUNT, splitSides } from '../lib/departures';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
 
-type Props = { board: BoardConfig; now: Date; airportBus?: boolean; onOpen?: () => void };
+type Props = {
+  board: BoardConfig;
+  now: Date;
+  airportBus?: boolean;
+  onOpen?: () => void;
+  /** The main screen keeps every card on the skeleton until all sections have loaded. */
+  skeleton?: boolean;
+  /** Called once the first load has data or an error. */
+  onSettled?: () => void;
+};
 
 // Hidden Flybussen lines (such as "…-FB5-Oslo lufthavn") show again when the
 // calendar has a Flybussen trip.
@@ -31,9 +40,14 @@ function useStop(board: BoardConfig, now: Date, airportBus: boolean, count: numb
   return { data, error, departures, showsAirport };
 }
 
-export function Board({ board, now, airportBus = false, onOpen }: Props) {
+export function Board({ board, now, airportBus = false, onOpen, skeleton = false, onSettled }: Props) {
   // The list shows as many rows as fit on the screen (see styles.css).
   const { data, error, departures, showsAirport } = useStop(board, now, airportBus, board.departures);
+  const settled = Boolean(data || error);
+  useEffect(() => {
+    if (settled) onSettled?.();
+  }, [settled, onSettled]);
+  const loading = skeleton || !settled;
 
   return (
     <section className="card board tappable" aria-label={board.title}>
@@ -51,19 +65,19 @@ export function Board({ board, now, airportBus = false, onOpen }: Props) {
           {board.title}
           {showsAirport && <span className="airport-tag">Flybussen</span>}
         </h2>
-        {error && (
+        {!loading && error && (
           <span className="stale" title={error}>
             Ikke oppdatert
           </span>
         )}
-        {!error && board.walkMinutes !== undefined && (
+        {(loading || !error) && board.walkMinutes !== undefined && (
           <span className="walk" title="Gåtid hjemmefra">
             <WalkIcon /> {board.walkMinutes} min
           </span>
         )}
       </header>
       {/* The placeholder takes the place of the list, so it gets the full height. */}
-      {!data && !error ? (
+      {loading ? (
         <SkeletonRows label={`Henter avganger fra ${board.title}`} />
       ) : (
         <>
@@ -72,7 +86,7 @@ export function Board({ board, now, airportBus = false, onOpen }: Props) {
         </>
       )}
       {/* Always there, empty or not, so every card has the same room for rows. */}
-      <p className="card-foot situations">{data ? data.situations.join(' · ') : ''}</p>
+      <p className="card-foot situations">{data && !loading ? data.situations.join(' · ') : ''}</p>
     </section>
   );
 }
@@ -125,6 +139,7 @@ type FullProps = { board: BoardConfig; now: Date; airportBus?: boolean; onClose:
 export function StopFull({ board, now, airportBus = false, onClose }: FullProps) {
   const { data, error, departures, showsAirport } = useStop(board, now, airportBus, STOP_FULL_COUNT);
   const sides = splitSides(departures);
+  const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
 
   useEffect(() => {
     const id = setTimeout(onClose, STOP_AUTO_CLOSE_MS);
@@ -170,21 +185,25 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
         </button>
       </header>
       <div className="boards stop-boards">
-        {!data && !error && [0, 1].map((i) => <SkeletonCard key={i} label={`Henter avganger fra ${board.title}`} />)}
-        {(data || error) && sides.length === 0 && (
+        {phase !== 'done' &&
+          [0, 1].map((i) => (
+            <SkeletonCard key={i} hold={phase === 'wait'} label={`Henter avganger fra ${board.title}`} />
+          ))}
+        {phase === 'done' && sides.length === 0 && (
           <section className="card board">
             {head(board.title)}
             <p className="muted">{error ? 'Fikk ikke hentet avganger' : 'Ingen avganger'}</p>
             <p className="card-foot situations" />
           </section>
         )}
-        {sides.map((side) => (
-          <section key={side.key} className="card board" aria-label={side.title}>
-            {head(side.title)}
-            <DepartureRows departures={side.departures} now={now} showsAirport={showsAirport} />
-            <p className="card-foot situations">{data ? data.situations.join(' · ') : ''}</p>
-          </section>
-        ))}
+        {phase === 'done' &&
+          sides.map((side) => (
+            <section key={side.key} className="card board" aria-label={side.title}>
+              {head(side.title)}
+              <DepartureRows departures={side.departures} now={now} showsAirport={showsAirport} />
+              <p className="card-foot situations">{data ? data.situations.join(' · ') : ''}</p>
+            </section>
+          ))}
       </div>
       <p className="credit">Avganger fra Entur</p>
     </div>

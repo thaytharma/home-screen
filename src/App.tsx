@@ -6,7 +6,7 @@ import { Precipitation } from './components/Precipitation';
 import { SkeletonDashboard } from './components/Skeleton';
 import { WeatherFull, WeatherPanel } from './components/Weather';
 import { type HomeConfig, refresh } from './config';
-import { useNow, usePolling } from './hooks';
+import { SKELETON_MAX_MS, useNow, usePolling, useSkeleton } from './hooks';
 import { useStayFresh, useWakeLock } from './lib/freshness';
 import { type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock } from './lib/time';
@@ -39,6 +39,16 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const openCalendar = () =>
     go({ view: 'calendar', day: lastCalendarDay(CALENDAR_AUTO_CLOSE_MS) ?? dayKey(new Date()) });
   const [wakeUntil, setWakeUntil] = useState(0);
+  // One skeleton for the whole screen: every card waits until all boards and the
+  // weather have loaded (or failed), so they do not fill in one by one.
+  const [settledBoards, setSettledBoards] = useState<string[]>([]);
+  const boardSettled = useCallback(
+    (title: string) => setSettledBoards((s) => (s.includes(title) ? s : [...s, title])),
+    [],
+  );
+  const weatherSettled = Boolean(weather.data || weather.error) && Boolean(nowcast.data || nowcast.error);
+  const allSettled = weatherSettled && config.boards.every((b) => settledBoards.includes(b.title));
+  const skeleton = useSkeleton(!allSettled, { maxMs: SKELETON_MAX_MS }) !== 'done';
   useStayFresh();
   useWakeLock();
   const night = isNight(now);
@@ -85,6 +95,8 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
             now={now}
             airportBus={airportBus}
             onOpen={() => go({ view: 'stop', stop: slug(b.title) })}
+            skeleton={skeleton}
+            onSettled={() => boardSettled(b.title)}
           />
         ))}
         <WeatherPanel
@@ -93,6 +105,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
           now={now}
           place={config.home.name}
           onOpen={() => go({ view: 'weather' })}
+          skeleton={skeleton}
         />
       </div>
       {route.view === 'weather' && <WeatherFull weather={weather} now={now} onClose={home} />}

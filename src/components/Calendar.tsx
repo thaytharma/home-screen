@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFlip, useNow, usePlace, usePolling } from '../hooks';
+import { SKELETON_DELAY_MS, useFlip, useNow, usePlace, usePolling, useSkeleton } from '../hooks';
 import { placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
 import { formatClock } from '../lib/time';
@@ -69,6 +69,7 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
   const [week, setWeek] = useState(() => weekStart(selected));
   const load = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
   const { data, error } = usePolling<CalendarData>(load, REFRESH_MS);
+  const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
 
   // Any tap restarts the timer, so it does not close while you look around.
   const [touched, setTouched] = useState(0);
@@ -253,10 +254,16 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
             <h2>{heading ?? capitalFirst(dayTitle.format(asDate(selected)))}</h2>
             {heading && <span className="walk">{capitalFirst(dayTitle.format(asDate(selected)))}</span>}
           </header>
-          {!data && !error && <SkeletonRows count={6} badge="time" label="Henter kalenderen" />}
-          {error === NOT_SET_UP && !data && <p className="muted">Kalenderen er ikke satt opp ennå.</p>}
-          {error && error !== NOT_SET_UP && !data && <p className="stale">Fikk ikke hentet kalenderen.</p>}
-          {data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
+          {phase !== 'done' && (
+            <SkeletonRows count={6} badge="time" label="Henter kalenderen" hold={phase === 'wait'} />
+          )}
+          {phase === 'done' && error === NOT_SET_UP && !data && (
+            <p className="muted">Kalenderen er ikke satt opp ennå.</p>
+          )}
+          {phase === 'done' && error && error !== NOT_SET_UP && !data && (
+            <p className="stale">Fikk ikke hentet kalenderen.</p>
+          )}
+          {phase === 'done' && data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
           <ol className="departures events" ref={list}>
             {dayEvents.map((e) => (
               <EventRow

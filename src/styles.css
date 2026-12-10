@@ -1865,6 +1865,15 @@ a.place-map {
   animation: sk-pulse 1.6s ease-in-out infinite;
 }
 
+/* The first 300 ms of an opened view: the cards and rows hold their place, the bars stay hidden. */
+.hold .sk {
+  visibility: hidden;
+}
+
+.skeleton.hold > li {
+  animation: none;
+}
+
 .card-head .sk,
 .top .sk {
   animation: sk-pulse 1.6s ease-in-out infinite;
