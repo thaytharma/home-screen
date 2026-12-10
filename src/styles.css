@@ -639,7 +639,11 @@ ul {
 
 .overlay {
   position: fixed;
-  inset: 0;
+  /* No inset: iOS 12 does not know it. */
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -685,6 +689,7 @@ ul {
   display: inline;
   margin: 0;
   padding: 0;
+  word-break: break-word;
   overflow-wrap: anywhere;
 }
 
@@ -990,6 +995,7 @@ ul {
 .calendar-title {
   flex: 1 1 auto;
   min-width: 0;
+  word-break: break-word;
   overflow-wrap: anywhere;
 }
 
@@ -1688,6 +1694,7 @@ a.place-map {
 }
 
 .event-detail-title h1 {
+  word-break: break-word;
   overflow-wrap: anywhere;
 }
 
