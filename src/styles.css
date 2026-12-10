@@ -505,6 +505,25 @@ ul {
   font-weight: 500;
 }
 
+.pill {
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+/* Hover only with a mouse, so a tap on the iPad does not leave it lit. */
+@media (hover: hover) {
+  .pill:hover:not(:disabled) {
+    background: var(--line);
+    cursor: pointer;
+  }
+
+  .pill.subtle:hover:not(:disabled) {
+    background: var(--card);
+    color: var(--text);
+  }
+}
+
 /* Calendar */
 
 :root {
