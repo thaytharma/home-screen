@@ -55,7 +55,8 @@ type Props = {
   day: string;
   onDay: (day: string) => void;
   onClose: () => void;
-  onLogout: () => void;
+  /** Only in local dev. In prod, log out on the shared login page (/login?logout=1). */
+  onLogout?: () => void;
 };
 
 export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: Props) {
@@ -159,9 +160,11 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
               </button>
             ))}
           </div>
-          <button type="button" className="pill subtle" onClick={onLogout}>
-            Logg ut
-          </button>
+          {onLogout && (
+            <button type="button" className="pill subtle" onClick={onLogout}>
+              Logg ut
+            </button>
+          )}
           <button type="button" className="pill" onClick={onClose}>
             Lukk
           </button>

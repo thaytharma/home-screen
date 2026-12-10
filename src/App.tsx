@@ -116,7 +116,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
           day={calendarDay ?? dayKey(now)}
           onDay={pickDay}
           onClose={home}
-          onLogout={onLogout}
+          onLogout={import.meta.env.DEV ? onLogout : undefined}
         />
       )}
     </main>
