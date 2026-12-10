@@ -256,6 +256,15 @@ ul {
   width: 100%;
 }
 
+/* The rows that fit share the space left over, so a card has no empty band at
+   the bottom. With column wrap the rows that do not fit go to a hidden second
+   column, and only the first column grows. */
+.departures > li {
+  flex: 1 0 auto;
+  /* A board with only a few departures keeps normal rows. */
+  max-height: 2.6em;
+}
+
 .departures-head,
 .departures li {
   display: grid;
