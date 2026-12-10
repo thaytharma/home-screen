@@ -20,10 +20,10 @@ const date = new Intl.DateTimeFormat('nb-NO', {
 
 const osloHour = new Intl.DateTimeFormat('nb-NO', { hour: 'numeric', hour12: false, timeZone: 'Europe/Oslo' });
 
-// Night mode: almost black from 22 to 07, so the iPad does not light up the
-// hallway. Safari cannot change the backlight, so a black layer covers the page.
-export const NIGHT = { from: 22, to: 7 };
-// A tap at night shows the board this long.
+// Night mode from 22 to 08: a black layer dims the page 95%, so the iPad does
+// not light up the hallway. Safari cannot change the backlight itself.
+export const NIGHT = { from: 22, to: 8 };
+// A tap dims it only 50% for this long. The page stays the same under it.
 export const NIGHT_WAKE_MS = 60_000;
 
 export function isNight(now: Date): boolean {
@@ -51,15 +51,18 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const [wakeUntil, setWakeUntil] = useState(0);
   useStayFresh();
   useWakeLock();
-  const dark = isNight(now) && Date.now() > wakeUntil;
+  const night = isNight(now);
+  const awake = Date.now() < wakeUntil;
   return (
     <main className="screen">
-      {dark && (
-        // The first tap only wakes the screen, so it does not open anything by mistake.
+      {night && (
+        // Dark: the first tap only brightens, so it does not open anything by mistake.
+        // Brightened: taps go through to the page (the calendar, the weather).
         <button
           type="button"
-          className="night-cover"
-          aria-label="Nattmodus. Trykk for å vise avgangene."
+          className={awake ? 'night-cover awake' : 'night-cover'}
+          aria-label="Nattmodus. Trykk for å lysne skjermen."
+          tabIndex={awake ? -1 : 0}
           onClick={() => setWakeUntil(Date.now() + NIGHT_WAKE_MS)}
         />
       )}

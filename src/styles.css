@@ -67,10 +67,17 @@ ul {
   padding: 0;
   border: 0;
   background: #000;
-  opacity: 0.93;
+  opacity: 0.95;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.4s ease;
+}
+
+/* After a tap: half as dark, and taps go through to the page. */
+.night-cover.awake {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .top {
