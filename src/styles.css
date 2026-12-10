@@ -680,18 +680,16 @@ ul {
   touch-action: manipulation;
 }
 
-/* One line, like the plain title was; a very long name ends in "…". */
+/* The full title always shows; a long name wraps to a second line. */
 .overlay-head h1 .title-button {
-  display: inline-block;
-  /* The padding sits in the negative margin, so allow it past the h1 width. */
-  max-width: calc(100% + 20px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: top;
+  display: inline;
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
 }
 
 .overlay-head h1 {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -701,16 +699,9 @@ ul {
 }
 
 .event-detail-title .title-button {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (hover: hover) {
-  .title-button:hover {
-    background: var(--line);
-  }
+  display: inline;
+  margin: 0;
+  padding: 0;
 }
 
 .overlay-actions {
@@ -999,12 +990,11 @@ ul {
   white-space: nowrap;
 }
 
-/* A long title is cut off ("…"), so it never pushes the buttons out of the card. */
+/* A long title wraps, so it never pushes the buttons out of the card. */
 .calendar-title {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .month-nav {
@@ -1702,9 +1692,7 @@ a.place-map {
 }
 
 .event-detail-title h1 {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .event-detail-title p {
