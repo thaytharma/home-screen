@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Board, StopFull } from './components/Board';
-import { Calendar } from './components/Calendar';
+import { CALENDAR_AUTO_CLOSE_MS, Calendar } from './components/Calendar';
 import { Login } from './components/Login';
 import { Precipitation } from './components/Precipitation';
 import { SkeletonDashboard } from './components/Skeleton';
@@ -10,7 +10,8 @@ import { useNow, usePolling } from './hooks';
 import { useStayFresh, useWakeLock } from './lib/freshness';
 import { type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock } from './lib/time';
-import { airportBusActive, fetchCalendar } from './lib/calendar';
+import { airportBusActive, dayKey, fetchCalendar } from './lib/calendar';
+import { lastCalendarDay, slug, useRoute } from './lib/route';
 import { fetchForecast, fetchNowcast, precipitationNow } from './lib/weather';
 
 const weekday = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', timeZone: 'Europe/Oslo' });
@@ -42,13 +43,13 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const loadCalendar = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
   const calendar = usePolling(loadCalendar, refresh.calendarMs);
   const airportBus = airportBusActive(calendar.data?.events ?? [], now);
-  const [weatherOpen, setWeatherOpen] = useState(false);
-  const closeWeather = useCallback(() => setWeatherOpen(false), []);
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const [openStop, setOpenStop] = useState<string | null>(null);
-  const closeStop = useCallback(() => setOpenStop(null), []);
-  const stop = config.boards.find((b) => b.title === openStop);
-  const closeCalendar = useCallback(() => setCalendarOpen(false), []);
+  // The open view comes from the URL (see lib/route.ts).
+  const { route, go, home } = useRoute();
+  const stop = route.view === 'stop' ? config.boards.find((b) => slug(b.title) === route.stop) : undefined;
+  const calendarDay = route.view === 'calendar' ? route.day : undefined;
+  const pickDay = useCallback((day: string) => go({ view: 'calendar', day }, true), [go]);
+  const openCalendar = () =>
+    go({ view: 'calendar', day: lastCalendarDay(CALENDAR_AUTO_CLOSE_MS) ?? dayKey(new Date()) });
   const [wakeUntil, setWakeUntil] = useState(0);
   useStayFresh();
   useWakeLock();
@@ -70,12 +71,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
       <header className="top">
         <div className="when">
           {/* Tap the clock to open the calendar. */}
-          <button
-            type="button"
-            className="clock-button"
-            onClick={() => setCalendarOpen(true)}
-            aria-label="Vis kalender"
-          >
+          <button type="button" className="clock-button" onClick={openCalendar} aria-label="Vis kalender">
             <time className="clock" dateTime={now.toISOString()}>
               {formatClock(now)}
             </time>
@@ -90,20 +86,33 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
       <Precipitation now={nowcast.data ? precipitationNow(nowcast.data, now) : null} />
       <div className="boards">
         {config.boards.map((b) => (
-          <Board key={b.title} board={b} now={now} airportBus={airportBus} onOpen={() => setOpenStop(b.title)} />
+          <Board
+            key={b.title}
+            board={b}
+            now={now}
+            airportBus={airportBus}
+            onOpen={() => go({ view: 'stop', stop: slug(b.title) })}
+          />
         ))}
         <WeatherPanel
           weather={weather}
           nowcast={nowcast}
           now={now}
           place={config.home.name}
-          onOpen={() => setWeatherOpen(true)}
+          onOpen={() => go({ view: 'weather' })}
         />
       </div>
-      {weatherOpen && <WeatherFull weather={weather} now={now} onClose={closeWeather} />}
-      {stop && <StopFull board={stop} now={now} airportBus={airportBus} onClose={closeStop} />}
-      {calendarOpen && (
-        <Calendar dataKey={dataKey} phones={config.phones} onClose={closeCalendar} onLogout={onLogout} />
+      {route.view === 'weather' && <WeatherFull weather={weather} now={now} onClose={home} />}
+      {stop && <StopFull board={stop} now={now} airportBus={airportBus} onClose={home} />}
+      {route.view === 'calendar' && (
+        <Calendar
+          dataKey={dataKey}
+          phones={config.phones}
+          day={calendarDay ?? dayKey(now)}
+          onDay={pickDay}
+          onClose={home}
+          onLogout={onLogout}
+        />
       )}
     </main>
   );

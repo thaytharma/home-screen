@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Phones } from '../config';
 import { useFlip, useNow, usePolling } from '../hooks';
 import { placeName } from '../lib/places';
+import { rememberCalendarDay } from '../lib/route';
 import { formatClock } from '../lib/time';
 import { EventDetail } from './EventDetail';
 import { PlaceMap, usePlace } from './PlaceMap';
@@ -44,16 +45,23 @@ const PEOPLE: Who[] = ['thay', 'both', 'gabbie'];
 const asDate = (key: string) => new Date(`${key}T12:00:00Z`);
 const capitalFirst = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
-type Props = { dataKey: string; phones?: Phones; onClose: () => void; onLogout: () => void };
+type Props = {
+  dataKey: string;
+  phones?: Phones;
+  /** The picked day, from the URL. */
+  day: string;
+  onDay: (day: string) => void;
+  onClose: () => void;
+  onLogout: () => void;
+};
 
-export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
+export function Calendar({ dataKey, phones = {}, day: selected, onDay, onClose, onLogout }: Props) {
   const today = dayKey(new Date());
-  const [selected, setSelected] = useState(today);
   const [opened, setOpened] = useState<CalendarEvent | null>(null);
   const now = useNow();
   const list = useRef<HTMLOListElement>(null);
   useFlip(list);
-  const [month, setMonth] = useState(today.slice(0, 7));
+  const [month, setMonth] = useState(selected.slice(0, 7));
   const load = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
   const { data, error } = usePolling<CalendarData>(load, REFRESH_MS);
 
@@ -83,8 +91,11 @@ export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
   const heading = near[selected] ?? null;
   const onToday = selected === today && month === today.slice(0, 7);
 
+  // The day is kept in the URL and in this tab, so a reload or a quick reopen keeps it.
+  useEffect(() => rememberCalendarDay(selected), [selected]);
+
   const pick = (key: string) => {
-    setSelected(key);
+    onDay(key);
     setOpened(null);
     if (!key.startsWith(month)) setMonth(key.slice(0, 7));
   };
