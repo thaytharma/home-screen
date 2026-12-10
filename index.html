@@ -10,7 +10,8 @@
     <meta name="apple-mobile-web-app-title" content="Hjem" />
     <link rel="manifest" href="/hjem/manifest.webmanifest" />
     <link rel="icon" href="/hjem/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/hjem/icon.svg" />
+    <!-- iOS needs a PNG for the home screen icon; it rounds the corners itself. -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/hjem/icon-180.png" />
     <title>Hjem</title>
     <!-- Plain ES5 on purpose: it must run on the wall iPad (iOS 12) even if the app does not. -->
     <script>
