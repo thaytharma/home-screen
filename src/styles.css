@@ -159,11 +159,6 @@ ul {
   color: var(--muted);
 }
 
-.top .credit {
-  line-height: 1.4;
-  text-align: right;
-}
-
 /* iPad: four boards in a 2 × 2 grid, in both orientations. */
 @media (min-width: 600px) {
   .boards {

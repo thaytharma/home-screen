@@ -173,6 +173,7 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
           </ul>
         )}
       </section>
+      <p className="credit">Avganger fra Entur</p>
     </div>
   );
 }

@@ -85,12 +85,6 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
             <span className="date">{date.format(now)}</span>
           </button>
         </div>
-        {/* In the top row, not a footer, so the boards get the height for one more row. */}
-        <p className="credit">
-          Avganger fra Entur
-          <br />
-          Vær fra MET Norge
-        </p>
       </header>
       <Precipitation now={nowcast.data ? precipitationNow(nowcast.data, now) : null} />
       <div className="boards">
