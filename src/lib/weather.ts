@@ -6,6 +6,7 @@ export type WeatherPoint = {
   time: Date;
   temperature: number;
   wind: number;
+  windFrom: number | null;
   symbol: string | null;
   precipitation: number;
 };
@@ -27,7 +28,15 @@ export type Forecast = {
 type RawStep = {
   time: string;
   data: {
-    instant: { details: { air_temperature: number; wind_speed: number } };
+    instant: {
+      details: {
+        air_temperature: number;
+        wind_speed: number;
+        wind_from_direction?: number;
+        apparent_air_temperature?: number;
+        precipitation_rate?: number;
+      };
+    };
     next_1_hours?: { summary: { symbol_code: string }; details: { precipitation_amount: number } };
     next_6_hours?: { summary: { symbol_code: string }; details: { precipitation_amount: number } };
   };
@@ -42,6 +51,7 @@ function toPoint(s: RawStep): WeatherPoint {
     time: new Date(s.time),
     temperature: s.data.instant.details.air_temperature,
     wind: s.data.instant.details.wind_speed,
+    windFrom: s.data.instant.details.wind_from_direction ?? null,
     symbol: next?.summary.symbol_code ?? null,
     precipitation: next?.details.precipitation_amount ?? 0,
   };
@@ -78,7 +88,7 @@ export function parseForecast(steps: RawStep[], now: Date, dayCount = 5): Foreca
     };
   });
 
-  return { now: points[0], hours: hourly.slice(1, 13), days };
+  return { now: points[0], hours: hourly.slice(1, 37), days };
 }
 
 export async function fetchForecast(lat: number, lon: number, signal?: AbortSignal): Promise<Forecast> {
@@ -109,4 +119,161 @@ const ICONS: [RegExp, string][] = [
 export function symbolIcon(symbol: string | null): string {
   if (!symbol) return '·';
   return ICONS.find(([re]) => re.test(symbol))?.[1] ?? '·';
+}
+
+// Nowcast: radar based, every 5 minutes for about two hours. Norway only.
+const NOWCAST = 'https://api.met.no/weatherapi/nowcast/2.0/complete';
+
+export type Nowcast = {
+  temperature: number;
+  feelsLike: number | null;
+  wind: number;
+  windFrom: number | null;
+  symbol: string | null;
+  /** Precipitation in mm/h, every 5 minutes. Empty without radar cover. */
+  rates: { time: Date; rate: number }[];
+};
+
+export function parseNowcast(json: {
+  properties: { meta?: { radar_coverage?: string }; timeseries: RawStep[] };
+}): Nowcast {
+  const steps = json.properties.timeseries;
+  const first = steps[0];
+  const d = first.data.instant.details;
+  const radar = json.properties.meta?.radar_coverage === 'ok';
+  return {
+    temperature: d.air_temperature,
+    feelsLike: d.apparent_air_temperature ?? null,
+    wind: d.wind_speed,
+    windFrom: d.wind_from_direction ?? null,
+    symbol: first.data.next_1_hours?.summary.symbol_code ?? null,
+    rates: radar
+      ? steps
+          .filter((s) => s.data.instant.details.precipitation_rate !== undefined)
+          .map((s) => ({ time: new Date(s.time), rate: s.data.instant.details.precipitation_rate ?? 0 }))
+      : [],
+  };
+}
+
+export async function fetchNowcast(lat: number, lon: number, signal?: AbortSignal): Promise<Nowcast> {
+  const res = await fetch(`${NOWCAST}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`, { signal });
+  if (!res.ok) throw new Error(`MET ${res.status}`);
+  return parseNowcast(await res.json());
+}
+
+// Below this, Yr says it stays dry.
+const WET = 0.1;
+
+/** A short line like Yr: "Opphold neste 90 min", "Regn om 20 min". */
+export function precipitationText(rates: { time: Date; rate: number }[], now: Date): string | null {
+  const ahead = rates.filter((r) => r.time.getTime() >= now.getTime() - 5 * 60_000);
+  if (ahead.length < 2) return null;
+  const minutesTo = (t: Date) => Math.max(5, Math.round((t.getTime() - now.getTime()) / 60_000 / 5) * 5);
+  const span = minutesTo(ahead[ahead.length - 1].time);
+  const wetNow = ahead[0].rate >= WET;
+  const change = ahead.find((r) => r.rate >= WET !== wetNow);
+  if (wetNow) return change ? `Opphold om ${minutesTo(change.time)} min` : `Nedbør neste ${span} min`;
+  return change ? `Nedbør om ${minutesTo(change.time)} min` : `Opphold neste ${span} min`;
+}
+
+const BEAUFORT: [number, string][] = [
+  [0.3, 'Stille'],
+  [1.6, 'Flau vind'],
+  [3.4, 'Svak vind'],
+  [5.5, 'Lett bris'],
+  [8, 'Laber bris'],
+  [10.8, 'Frisk bris'],
+  [13.9, 'Liten kuling'],
+  [17.2, 'Stiv kuling'],
+  [20.8, 'Sterk kuling'],
+  [24.5, 'Liten storm'],
+  [28.5, 'Full storm'],
+  [32.7, 'Sterk storm'],
+];
+
+export function windName(speed: number): string {
+  return BEAUFORT.find(([max]) => speed < max)?.[1] ?? 'Orkan';
+}
+
+const DIRECTIONS = ['nord', 'nordøst', 'øst', 'sørøst', 'sør', 'sørvest', 'vest', 'nordvest'];
+
+/** "fra sør" for a wind from 180°. */
+export function windFromText(degrees: number | null): string {
+  if (degrees === null) return '';
+  return `fra ${DIRECTIONS[Math.round((((degrees % 360) + 360) % 360) / 45) % 8]}`;
+}
+
+const WORDS: [RegExp, string][] = [
+  [/thunder/, 'torden'],
+  [/heavysleet/, 'kraftig sludd'],
+  [/lightsleet/, 'lett sludd'],
+  [/sleet/, 'sludd'],
+  [/heavysnow/, 'kraftig snø'],
+  [/lightsnow/, 'lett snø'],
+  [/snow/, 'snø'],
+  [/heavyrain/, 'kraftig regn'],
+  [/lightrain/, 'lett regn'],
+  [/rainshowers/, 'regnbyger'],
+  [/rain/, 'regn'],
+  [/fog/, 'tåke'],
+  [/^cloudy/, 'skyet'],
+  [/partlycloudy/, 'delvis skyet'],
+  [/fair/, 'lettskyet'],
+  [/clearsky/, 'klarvær'],
+];
+
+export function symbolWord(symbol: string | null): string | null {
+  if (!symbol) return null;
+  return WORDS.find(([re]) => re.test(symbol))?.[1] ?? null;
+}
+
+const PERIODS: [number, number, string][] = [
+  [6, 12, 'i formiddag'],
+  [12, 18, 'i ettermiddag'],
+  [18, 24, 'i kveld'],
+];
+
+function osloHourOf(t: Date): number {
+  return Number(hour.format(t)) % 24;
+}
+
+/** Like Yr: "Klarvær nå og delvis skyet i kveld." From the hours left today. */
+export function daySummary(nowSymbol: string | null, hours: WeatherPoint[], now: Date): string | null {
+  const first = symbolWord(nowSymbol);
+  if (!first) return null;
+  const today = day.format(now);
+  const later = hours.filter((h) => h.time > now && day.format(h.time) === today);
+  const parts: string[] = [];
+  let last = first;
+  for (const [from, to, phrase] of PERIODS) {
+    const inPeriod = later.filter((h) => osloHourOf(h.time) >= from && osloHourOf(h.time) < to);
+    if (inPeriod.length === 0) continue;
+    // The most common word in the period.
+    const counts = new Map<string, number>();
+    for (const h of inPeriod) {
+      const w = symbolWord(h.symbol);
+      if (w) counts.set(w, (counts.get(w) ?? 0) + 1);
+    }
+    const top = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (top && top !== last) {
+      parts.push(`${top} ${phrase}`);
+      last = top;
+    }
+  }
+  const text =
+    parts.length === 0
+      ? `${first} resten av dagen`
+      : `${first} nå${parts.length > 1 ? ', ' : ' og '}${parts.slice(0, -1).join(', ')}${parts.length > 1 ? ' og ' : ''}${parts[parts.length - 1]}`;
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+}
+
+/** The hours for the strip: the rest of today, or the next six late at night. At most 8. */
+export function restOfDay(hours: WeatherPoint[], now: Date, max = 8): WeatherPoint[] {
+  const today = day.format(now);
+  const ahead = hours.filter((h) => h.time > now);
+  let list = ahead.filter((h) => day.format(h.time) === today);
+  if (list.length < 4) list = ahead.slice(0, 6);
+  if (list.length <= max) return list;
+  const step = Math.ceil(list.length / max);
+  return list.filter((_, i) => i % step === 0).slice(0, max);
 }

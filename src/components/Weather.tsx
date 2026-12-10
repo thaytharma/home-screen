@@ -1,6 +1,14 @@
 import { useEffect } from 'react';
 import type { Polled } from '../hooks';
-import { type Forecast, symbolIcon } from '../lib/weather';
+import {
+  daySummary,
+  type Forecast,
+  type Nowcast,
+  precipitationText,
+  symbolIcon,
+  symbolWord,
+  windFromText,
+} from '../lib/weather';
 
 const hour = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', timeZone: 'Europe/Oslo' });
 const weekday = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', timeZone: 'Europe/Oslo' });
@@ -11,23 +19,6 @@ export const AUTO_CLOSE_MS = 60_000;
 
 function temp(t: number): string {
   return `${Math.round(t)}°`;
-}
-
-type ButtonProps = { weather: Polled<Forecast>; onOpen: () => void };
-
-// One small item on the main screen. Tap it to see the full forecast.
-export function WeatherButton({ weather, onOpen }: ButtonProps) {
-  const { data, error } = weather;
-  if (!data) return <span className="weather-button muted">{error ? 'Ingen værdata' : '…'}</span>;
-  return (
-    <button type="button" className="weather-button" onClick={onOpen} aria-label="Vis været">
-      <span className="weather-icon" aria-hidden>
-        {symbolIcon(data.now.symbol)}
-      </span>
-      <span className="weather-temp">{temp(data.now.temperature)}</span>
-      {error && <span className="stale">gammel</span>}
-    </button>
-  );
 }
 
 type FullProps = { weather: Polled<Forecast>; onClose: () => void };
@@ -84,7 +75,7 @@ export function WeatherFull({ weather, onClose }: FullProps) {
             </dl>
           </section>
           <ol className="full-hours" aria-label="Neste timer">
-            {data.hours.map((h) => (
+            {data.hours.slice(0, 12).map((h) => (
               <li key={h.time.toISOString()}>
                 <span className="muted">{hour.format(h.time)}</span>
                 <span className="full-hour-icon" aria-hidden>
@@ -115,5 +106,117 @@ export function WeatherFull({ weather, onClose }: FullProps) {
         </>
       )}
     </div>
+  );
+}
+
+type PanelProps = {
+  weather: Polled<Forecast>;
+  nowcast: Polled<Nowcast>;
+  now: Date;
+  onOpen: () => void;
+};
+
+const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+// The weather card on the main screen, built like a departure board: one row
+// for now, then one row per hour. Tap it for the full forecast.
+export function WeatherPanel({ weather, nowcast, now, onOpen }: PanelProps) {
+  const { data, error } = weather;
+  const nc = nowcast.data;
+  const stale = Boolean(error || nowcast.error);
+  if (!data) {
+    return (
+      <section className="card board weather-panel" aria-label="Været">
+        <header className="card-head">
+          <h2>Været</h2>
+        </header>
+        <p className="muted">{error ? 'Ingen værdata' : 'Henter været …'}</p>
+      </section>
+    );
+  }
+  const temperature = nc?.temperature ?? data.now.temperature;
+  const wind = nc?.wind ?? data.now.wind;
+  const windFrom = nc ? nc.windFrom : data.now.windFrom;
+  const symbol = nc?.symbol ?? data.now.symbol;
+  const summary = daySummary(symbol, data.hours, now);
+  const rain = nc ? precipitationText(nc.rates, now) : null;
+  const rainSoon = rain !== null && !rain.startsWith('Opphold neste');
+  const hours = data.hours.filter((h) => h.time > now).slice(0, 14);
+
+  return (
+    <section className="card board weather-panel" aria-label="Været">
+      {/* One button over the whole card: tap anywhere to see the full forecast. */}
+      <button type="button" className="wp-open" onClick={onOpen} aria-label="Vis hele værvarselet" />
+      <header className="card-head">
+        <h2>Været</h2>
+        {stale ? (
+          <span className="stale">Ikke oppdatert</span>
+        ) : (
+          <span className="walk" title="Vind">
+            <WindIcon from={windFrom} /> {Math.round(wind)} m/s {windFromText(windFrom)}
+          </span>
+        )}
+      </header>
+      <div className="departures-head" aria-hidden>
+        <span>Tid</span>
+        <span>Vær</span>
+        <span>Temp</span>
+      </div>
+      <ol className="departures">
+        <li className="weather-now">
+          <span className="line hour">Nå</span>
+          <span className="destination">
+            <span className="row-icon" aria-hidden>
+              {symbolIcon(symbol)}
+            </span>
+            {capital(symbolWord(symbol) ?? '')}
+          </span>
+          <span className="time">
+            <span>{temp(temperature)}</span>
+            {nc?.feelsLike !== null &&
+              nc?.feelsLike !== undefined &&
+              Math.round(nc.feelsLike) !== Math.round(temperature) && (
+                <span className="aimed">føles {temp(nc.feelsLike)}</span>
+              )}
+          </span>
+        </li>
+        {hours.map((h) => (
+          <li key={h.time.toISOString()}>
+            <span className="line hour">{hour.format(h.time)}</span>
+            <span className="destination">
+              <span className="row-icon" aria-hidden>
+                {symbolIcon(h.symbol)}
+              </span>
+              {capital(symbolWord(h.symbol) ?? '')}
+            </span>
+            <span className="time">
+              <span>{temp(h.temperature)}</span>
+              {h.precipitation > 0 && <span className="aimed rain">{h.precipitation} mm</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {(rain || summary) && (
+        <ul className="situations weather-notes">
+          {rain && <li className={rainSoon ? undefined : 'muted'}>{rain}</li>}
+          {summary && <li className="muted">{summary}</li>}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// A small arrow in the text colour that points where the wind blows to.
+function WindIcon({ from }: { from: number | null }) {
+  return (
+    <svg
+      className="walk-icon wind-icon"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      style={from === null ? undefined : { transform: `rotate(${from + 180}deg)` }}
+    >
+      <path d="M12 3v18M12 3 7 8M12 3l5 5" />
+    </svg>
   );
 }

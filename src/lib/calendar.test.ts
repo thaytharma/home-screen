@@ -1,5 +1,6 @@
 import {
   addDays,
+  airportBusActive,
   type CalendarEvent,
   coveredDays,
   eventsOnDay,
@@ -149,5 +150,39 @@ describe('whoOf', () => {
       timed('2026-12-10T12:00:00Z', '2026-12-10T13:00:00Z', 'T: Lunsj'),
     ]);
     expect(map.get('2026-12-10')).toEqual(['thay', 'gabbie']);
+  });
+});
+
+describe('airportBusActive', () => {
+  const at = (iso: string) => new Date(iso);
+  const bus = timed('2026-12-12T09:00:00Z', '2026-12-12T09:30:00Z', 'T&G: Flybussen');
+
+  it('turns on three hours before a Flybussen event and off after it', () => {
+    expect(airportBusActive([bus], at('2026-12-12T05:59:00Z'))).toBe(false);
+    expect(airportBusActive([bus], at('2026-12-12T06:00:00Z'))).toBe(true);
+    expect(airportBusActive([bus], at('2026-12-12T09:30:00Z'))).toBe(true);
+    expect(airportBusActive([bus], at('2026-12-12T09:31:00Z'))).toBe(false);
+  });
+
+  it('is on all day for an all-day event, and reads the place too', () => {
+    const allDay: CalendarEvent = {
+      id: 'a',
+      title: 'Til Bergen',
+      start: '2026-12-12',
+      end: '2026-12-13',
+      allDay: true,
+      location: 'Flybuss fra Falck Ytters plass',
+    };
+    expect(airportBusActive([allDay], at('2026-12-12T22:00:00Z'))).toBe(true);
+    expect(airportBusActive([allDay], at('2026-12-13T23:30:00Z'))).toBe(false);
+  });
+
+  it('ignores other events', () => {
+    expect(
+      airportBusActive(
+        [timed('2026-12-12T09:00:00Z', '2026-12-12T10:00:00Z', 'Fly til Bergen')],
+        at('2026-12-12T09:00:00Z'),
+      ),
+    ).toBe(false);
   });
 });

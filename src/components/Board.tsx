@@ -1,31 +1,45 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import type { BoardConfig } from '../config';
 import { refresh } from '../config';
-import { fetchDepartures } from '../lib/entur';
+import { type Departure, fetchDepartures } from '../lib/entur';
 import { delayMinutes, formatClock, formatDeparture } from '../lib/time';
 import { usePolling } from '../hooks';
 
-type Props = { board: BoardConfig; now: Date };
+type Props = { board: BoardConfig; now: Date; airportBus?: boolean };
 
-export function Board({ board, now }: Props) {
+// Hidden Flybussen lines (such as "…-FB5-Oslo lufthavn") show again when the
+// calendar has a Flybussen trip.
+const isAirportLine = (key: string) => /-FB\d*-/.test(key);
+
+export function Board({ board, now, airportBus = false }: Props) {
+  const hidden = useMemo(
+    () => (airportBus ? board.hiddenLines?.filter((h) => !isAirportLine(h)) : board.hiddenLines),
+    [board.hiddenLines, airportBus],
+  );
+  const showsAirport = airportBus && (board.hiddenLines ?? []).some(isAirportLine);
   const load = useCallback(
     (signal: AbortSignal) =>
       fetchDepartures(board.stopPlaceId, board.departures, {
-        hidden: board.hiddenLines,
+        hidden,
         quayIds: board.quayIds,
         signal,
       }),
-    [board],
+    [board.stopPlaceId, board.departures, board.quayIds, hidden],
   );
   // The list shows as many rows as fit on the screen (see styles.css).
   const { data, error } = usePolling(load, refresh.departuresMs);
   // Drop departures that have left since the last fetch.
-  const departures = data?.departures.filter((d) => d.expected.getTime() > now.getTime() - 30_000) ?? [];
+  const upcoming = data?.departures.filter((d) => d.expected.getTime() > now.getTime() - 30_000) ?? [];
+  // On a Flybussen day the next two airport buses go first, so they never fall off the list.
+  const departures = showsAirport ? pinAirport(upcoming) : upcoming;
 
   return (
     <section className="card board" aria-label={board.title}>
       <header className="card-head">
-        <h2>{board.title}</h2>
+        <h2>
+          {board.title}
+          {showsAirport && <span className="airport-tag">Flybussen</span>}
+        </h2>
         {error && (
           <span className="stale" title={error}>
             Ikke oppdatert
@@ -48,7 +62,10 @@ export function Board({ board, now }: Props) {
         {departures.map((d) => {
           const delay = delayMinutes(d.aimed, d.expected);
           return (
-            <li key={d.id} className={d.cancelled ? 'cancelled' : undefined}>
+            <li
+              key={d.id}
+              className={[d.cancelled ? 'cancelled' : '', showsAirport && isAirportBus(d) ? 'airport' : ''].join(' ')}
+            >
               <span
                 className={`line mode-${d.mode}`}
                 style={d.colour ? { background: `#${d.colour}`, color: `#${d.textColour ?? 'FFFFFF'}` } : undefined}
@@ -77,6 +94,13 @@ export function Board({ board, now }: Props) {
       )}
     </section>
   );
+}
+
+const isAirportBus = (d: Departure) => /^FB/i.test(d.line);
+
+export function pinAirport(list: Departure[], count = 2): Departure[] {
+  const airport = list.filter(isAirportBus).slice(0, count);
+  return [...airport, ...list.filter((d) => !airport.includes(d))];
 }
 
 // A thin line figure in the text colour, instead of the 🚶 emoji.

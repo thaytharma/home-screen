@@ -1,4 +1,13 @@
-import { parseForecast, symbolIcon } from './weather';
+import {
+  daySummary,
+  parseForecast,
+  parseNowcast,
+  precipitationText,
+  restOfDay,
+  symbolIcon,
+  windFromText,
+  windName,
+} from './weather';
 
 const step = (time: string, t: number, oneHour = true) => ({
   time,
@@ -41,4 +50,97 @@ it('maps MET symbol codes to icons', () => {
   expect(symbolIcon('lightrainshowers_night')).toBe('🌦️');
   expect(symbolIcon('clearsky_night')).toBe('🌙');
   expect(symbolIcon(null)).toBe('·');
+});
+
+describe('Yr-style texts', () => {
+  const at = (iso: string) => new Date(iso);
+  const rates = (values: number[]) =>
+    values.map((rate, i) => ({ time: new Date(Date.parse('2026-12-10T15:00:00Z') + i * 5 * 60_000), rate }));
+  const now = at('2026-12-10T15:00:00Z');
+
+  it('says when it rains or stops, from the radar', () => {
+    expect(precipitationText(rates(Array(19).fill(0)), now)).toBe('Opphold neste 90 min');
+    expect(precipitationText(rates([0, 0, 0, 0, 0.5, 1]), now)).toBe('Nedbør om 20 min');
+    expect(precipitationText(rates([1, 1, 0, 0]), now)).toBe('Opphold om 10 min');
+    expect(precipitationText(rates([1, 1, 1]), now)).toBe('Nedbør neste 10 min');
+    expect(precipitationText([], now)).toBeNull();
+  });
+
+  it('names the wind', () => {
+    expect(windName(1)).toBe('Flau vind');
+    expect(windName(9)).toBe('Frisk bris');
+    expect(windFromText(180)).toBe('fra sør');
+    expect(windFromText(350)).toBe('fra nord');
+    expect(windFromText(null)).toBe('');
+  });
+
+  it('sums up the rest of the day', () => {
+    const h = (iso: string, symbol: string) => ({
+      time: at(iso),
+      temperature: 0,
+      wind: 1,
+      windFrom: null,
+      symbol,
+      precipitation: 0,
+    });
+    const hours = [
+      h('2026-12-10T15:00:00Z', 'clearsky_night'),
+      h('2026-12-10T17:00:00Z', 'partlycloudy_night'),
+      h('2026-12-10T18:00:00Z', 'partlycloudy_night'),
+      h('2026-12-11T08:00:00Z', 'rain'),
+    ];
+    expect(daySummary('clearsky_day', hours, at('2026-12-10T14:30:00Z'))).toBe('Klarvær nå og delvis skyet i kveld.');
+    expect(daySummary('cloudy', [], now)).toBe('Skyet resten av dagen.');
+  });
+
+  it('picks the hours for the strip', () => {
+    const hours = Array.from({ length: 30 }, (_, i) => ({
+      time: new Date(Date.parse('2026-12-10T14:00:00Z') + i * 3_600_000),
+      temperature: i,
+      wind: 1,
+      windFrom: null,
+      symbol: null,
+      precipitation: 0,
+    }));
+    // 16:00 Oslo: the rest of today is 16–23, eight hours.
+    expect(restOfDay(hours, at('2026-12-10T14:30:00Z')).map((x) => x.temperature)).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].slice(0, 8),
+    );
+    // Late at night it shows the next six hours instead.
+    expect(restOfDay(hours, at('2026-12-10T22:30:00Z'))).toHaveLength(6);
+  });
+
+  it('reads the nowcast and ignores the bars without radar', () => {
+    const json = (coverage: string) => ({
+      properties: {
+        meta: { radar_coverage: coverage },
+        timeseries: [
+          {
+            time: '2026-12-10T15:55:00Z',
+            data: {
+              instant: {
+                details: {
+                  air_temperature: -4.6,
+                  apparent_air_temperature: -6,
+                  wind_speed: 1.2,
+                  wind_from_direction: 244,
+                  precipitation_rate: 0,
+                },
+              },
+              next_1_hours: { summary: { symbol_code: 'clearsky_night' }, details: { precipitation_amount: 0 } },
+            },
+          },
+        ],
+      },
+    });
+    const ok = parseNowcast(json('ok'));
+    expect([ok.temperature, ok.feelsLike, ok.windFrom, ok.symbol, ok.rates.length]).toEqual([
+      -4.6,
+      -6,
+      244,
+      'clearsky_night',
+      1,
+    ]);
+    expect(parseNowcast(json('temporarily unavailable')).rates).toEqual([]);
+  });
 });

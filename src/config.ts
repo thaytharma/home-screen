@@ -38,6 +38,9 @@ export function isHomeConfig(value: unknown): value is HomeConfig {
 export const refresh = {
   departuresMs: 30_000,
   weatherMs: 15 * 60_000,
+  // The radar nowcast changes every 5 minutes.
+  nowcastMs: 5 * 60_000,
+  calendarMs: 10 * 60_000,
   // Look for a new deploy this often, and reload once a night.
   versionMs: 10 * 60_000,
   nightlyReloadHour: 4,

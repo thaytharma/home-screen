@@ -137,3 +137,27 @@ export function peopleByDay(events: CalendarEvent[]): Map<string, (Who | 'other'
   }
   return new Map([...days].map(([key, set]) => [key, order.filter((w) => set.has(w))]));
 }
+
+// "Flybussen" (or "Flybuss") in the title or place of an event.
+const AIRPORT_BUS = /flybuss/i;
+/** Show the airport bus from this long before a timed event. */
+export const AIRPORT_BUS_BEFORE_MS = 3 * 60 * 60_000;
+
+/**
+ * True when the airport bus should show: all day for an all-day event, and
+ * for a timed event from three hours before it starts until it ends.
+ */
+export function airportBusActive(events: CalendarEvent[], now: Date): boolean {
+  const today = dayKey(now);
+  const t = now.getTime();
+  return events.some((e) => {
+    if (!AIRPORT_BUS.test(`${e.title} ${e.location ?? ''}`)) return false;
+    if (e.allDay) {
+      const [first, last] = span(e);
+      return first <= today && today <= last;
+    }
+    const start = new Date(e.start).getTime();
+    const end = Math.max(new Date(e.end).getTime(), start + 30 * 60_000);
+    return t >= start - AIRPORT_BUS_BEFORE_MS && t <= end;
+  });
+}

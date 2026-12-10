@@ -54,9 +54,23 @@ ul {
   transition: filter 2s;
 }
 
-/* At night the screen dims. Safari cannot change the iPad brightness itself. */
-.night {
-  filter: brightness(0.45);
+/* Night mode: a black layer over everything, with the page faintly behind it.
+   Safari cannot change the iPad backlight, so this is as dark as a page gets. */
+.night-cover {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #000;
+  opacity: 0.93;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .top {
@@ -70,6 +84,7 @@ ul {
 .when {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 2px;
   min-width: 0;
 }
@@ -238,11 +253,16 @@ ul {
   gap: 10px;
 }
 
+/* Same font size as the rows, so the em columns line up; only the labels are small. */
 .departures-head {
   flex: none;
   padding: 0 0 4px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
+  font-size: max(1rem, min(1.9vw, 1.2rem));
+}
+
+.departures-head span {
   font-size: 0.75rem;
 }
 
@@ -553,12 +573,17 @@ ul {
 
 /* Clock: a button that opens the calendar */
 
+/* The whole top row opens the calendar. The padding makes the tap area big;
+   the negative margin keeps the text where it was. */
 .clock-button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  padding: 0;
+  width: calc(100% + 2 * var(--gap));
+  margin: calc(-1 * var(--gap));
+  padding: var(--gap);
+  border-radius: var(--radius);
   border: 0;
   background: none;
   color: inherit;
@@ -569,7 +594,7 @@ ul {
 }
 
 .clock-button:active {
-  opacity: 0.7;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 /* Full-screen views (calendar) */
@@ -1036,4 +1061,78 @@ ul {
 
 .no-flex-gap .event-main > * + * {
   margin-top: 2px;
+}
+
+/* Weather card on the main screen: the same rows as a departure board. */
+
+.weather-panel {
+  position: relative;
+}
+
+.wp-open {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wp-open:active {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* The hour badge: the same size as a line badge, but quiet. */
+.line.hour {
+  background: var(--line);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.weather-now .line.hour {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.row-icon {
+  display: inline-block;
+  width: 1.6em;
+}
+
+.aimed.rain {
+  color: #4c9aff;
+}
+
+.wind-icon {
+  transform-origin: 50% 50%;
+}
+
+.weather-notes {
+  flex: none;
+}
+
+/* Shown in a board heading when the calendar has a Flybussen trip. */
+.airport-tag {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #e8a33d;
+  color: #0b0f14;
+  font-size: 0.7em;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* Flybussen rows on a Flybussen day: a thin amber line on the left. */
+.departures li.airport {
+  box-shadow: inset 3px 0 0 #e8a33d;
+  padding-left: 8px;
 }

@@ -38,8 +38,10 @@ describe('App', () => {
   });
 });
 
-it('dims the screen from 23 to 6 Oslo time', () => {
-  expect(isNight(new Date('2026-12-10T22:30:00Z'))).toBe(true);
-  expect(isNight(new Date('2026-12-10T05:30:00Z'))).toBe(false);
-  expect(isNight(new Date('2026-12-10T04:30:00Z'))).toBe(true);
+it('is night from 22 to 07 Oslo time', () => {
+  expect(isNight(new Date('2026-12-10T20:59:00Z'))).toBe(false); // 21:59
+  expect(isNight(new Date('2026-12-10T21:00:00Z'))).toBe(true); // 22:00
+  expect(isNight(new Date('2026-12-10T05:59:00Z'))).toBe(true); // 06:59
+  expect(isNight(new Date('2026-12-10T06:00:00Z'))).toBe(false); // 07:00
+  expect(isNight(new Date('2026-07-10T20:30:00Z'))).toBe(true); // 22:30 summer time
 });
