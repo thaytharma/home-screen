@@ -955,21 +955,17 @@ ul {
   opacity: 0.4;
 }
 
+/* Today is a white circle. Neutral, so the person colours in the dots stand out. */
 .day.today .day-number {
-  color: var(--warn);
-  font-weight: 700;
-}
-
-/* The selected day is a filled circle: same size, so the grid never shifts. */
-.day.selected .day-number {
   background: var(--text);
   color: var(--bg);
   font-weight: 700;
 }
 
-.day.today.selected .day-number {
-  background: var(--warn);
-  color: var(--bg);
+/* Another selected day is a thin white ring: same size, so the grid never shifts. */
+.day.selected:not(.today) .day-number {
+  box-shadow: inset 0 0 0 2px var(--text);
+  font-weight: 700;
 }
 
 .dots {
@@ -1093,7 +1089,7 @@ ul {
 }
 
 .week-day.today .day-number {
-  background: var(--warn);
+  background: var(--text);
   color: var(--bg);
   font-weight: 700;
 }
