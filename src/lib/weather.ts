@@ -96,7 +96,7 @@ export async function fetchForecast(lat: number, lon: number, signal?: AbortSign
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`MET ${res.status}`);
   const json = await res.json();
-  return parseForecast(json.properties.timeseries, new Date());
+  return parseForecast(json.properties.timeseries, new Date(), 10);
 }
 
 // MET symbol codes such as "partlycloudy_day" or "lightrainshowers_night".

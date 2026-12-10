@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { type Polled, useFlip } from '../hooks';
-import { SkeletonRows, SkeletonWeatherFull } from './Skeleton';
+import { SkeletonCard, SkeletonRows } from './Skeleton';
 import {
   daySummary,
   type Forecast,
@@ -12,11 +12,12 @@ import {
 } from '../lib/weather';
 
 const hour = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', timeZone: 'Europe/Oslo' });
-const weekday = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', timeZone: 'Europe/Oslo' });
 const osloDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' });
 
 // The full view closes by itself, so the iPad goes back to the departures.
 export const AUTO_CLOSE_MS = 60_000;
+
+const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 function temp(t: number): string {
   return `${Math.round(t)}°`;
@@ -24,8 +25,32 @@ function temp(t: number): string {
 
 type FullProps = { weather: Polled<Forecast>; onClose: () => void };
 
+const shortDay = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', timeZone: 'Europe/Oslo' });
+const dayBadge = (date: string) => capital(shortDay.format(new Date(`${date}T12:00:00`)).replace('.', ''));
+
+const HOUR_LABELS = ['Tid', 'Vær', 'Temp'];
+const DAY_LABELS = ['Dag', 'Vær', 'Temp'];
+
+function BoardHead({ title, labels, children }: { title: string; labels: string[]; children?: ReactNode }) {
+  return (
+    <>
+      <header className="card-head">
+        <h2>{title}</h2>
+        {children}
+      </header>
+      <div className="departures-head" aria-hidden>
+        {labels.map((l) => (
+          <span key={l}>{l}</span>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// The full forecast, built like the stop view: two boards side by side, with
+// the same rows as the weather card. Hours on the left, days on the right.
 export function WeatherFull({ weather, onClose }: FullProps) {
-  const { data } = weather;
+  const { data, error } = weather;
 
   useEffect(() => {
     const id = setTimeout(onClose, AUTO_CLOSE_MS);
@@ -41,71 +66,98 @@ export function WeatherFull({ weather, onClose }: FullProps) {
   const today = data?.days.find((d) => d.date === todayKey);
 
   return (
-    <div className="weather-full" role="dialog" aria-modal="true" aria-label="Været">
-      <header className="weather-full-head">
+    <div className="overlay stop-full" role="dialog" aria-modal="true" aria-label="Været">
+      <header className="overlay-head">
         <h1>Været</h1>
-        <button type="button" className="close" onClick={onClose}>
+        <button type="button" className="pill" onClick={onClose}>
           Lukk
         </button>
       </header>
-      {!data && <SkeletonWeatherFull />}
-      {data && (
-        <>
-          <section className="full-now">
-            <span className="full-icon" aria-hidden>
-              {symbolIcon(data.now.symbol)}
-            </span>
-            <span className="full-temp">{temp(data.now.temperature)}</span>
-            <dl className="full-facts">
-              <div>
-                <dt>Vind</dt>
-                <dd>{Math.round(data.now.wind)} m/s</dd>
-              </div>
-              <div>
-                <dt>Nedbør</dt>
-                <dd>{data.now.precipitation} mm</dd>
-              </div>
-              {today && (
-                <div>
-                  <dt>I dag</dt>
-                  <dd>
-                    {temp(today.max)} <span className="muted">{temp(today.min)}</span>
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </section>
-          <ol className="full-hours" aria-label="Neste timer">
-            {data.hours.slice(0, 12).map((h) => (
-              <li key={h.time.toISOString()}>
-                <span className="muted">{hour.format(h.time)}</span>
-                <span className="full-hour-icon" aria-hidden>
-                  {symbolIcon(h.symbol)}
-                </span>
-                <span>{temp(h.temperature)}</span>
-                <span className="muted small">{h.precipitation > 0 ? `${h.precipitation} mm` : ''}</span>
-              </li>
-            ))}
-          </ol>
-          <ol className="full-days" aria-label="Neste dager">
-            {data.days.map((d) => (
-              <li key={d.date}>
-                <span className="day-name">
-                  {d.date === todayKey ? 'I dag' : weekday.format(new Date(`${d.date}T12:00:00`))}
-                </span>
-                <span className="full-day-icon" aria-hidden>
-                  {symbolIcon(d.symbol)}
-                </span>
-                <span className="muted">{d.precipitation > 0 ? `${d.precipitation} mm` : ''}</span>
-                <span className="day-temps">
-                  {temp(d.max)} <span className="muted">{temp(d.min)}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="credit">Data fra MET Norge</p>
-        </>
-      )}
+      <div className="boards stop-boards">
+        {!data && (
+          <>
+            <SkeletonCard title="Neste timer" labels={['Tid', 'Vær', 'Temp']} badge="hour" label="Henter været" />
+            <SkeletonCard title="Neste dager" labels={['Dag', 'Vær', 'Temp']} badge="hour" label="Henter været" />
+          </>
+        )}
+        {data && (
+          <>
+            <section className="card board weather-panel" aria-label="Neste timer">
+              <BoardHead title="Neste timer" labels={HOUR_LABELS}>
+                {error ? (
+                  <span className="stale">Ikke oppdatert</span>
+                ) : (
+                  <span className="walk" title="Vind">
+                    <WindIcon from={data.now.windFrom} /> {Math.round(data.now.wind)} m/s{' '}
+                    {windFromText(data.now.windFrom)}
+                  </span>
+                )}
+              </BoardHead>
+              <ol className="departures">
+                <li className="weather-now">
+                  <span className="line hour">Nå</span>
+                  <span className="destination">
+                    <span className="row-icon" aria-hidden>
+                      {symbolIcon(data.now.symbol)}
+                    </span>
+                    {capital(symbolWord(data.now.symbol) ?? '')}
+                  </span>
+                  <span className="time">
+                    <span>{temp(data.now.temperature)}</span>
+                    {data.now.precipitation > 0 && <span className="aimed rain">{data.now.precipitation} mm</span>}
+                  </span>
+                </li>
+                {data.hours.slice(0, 24).map((h) => (
+                  <li key={h.time.toISOString()}>
+                    <span className="line hour">{hour.format(h.time)}</span>
+                    <span className="destination">
+                      <span className="row-icon" aria-hidden>
+                        {symbolIcon(h.symbol)}
+                      </span>
+                      {capital(symbolWord(h.symbol) ?? '')}
+                    </span>
+                    <span className="time">
+                      <span>{temp(h.temperature)}</span>
+                      {h.precipitation > 0 && <span className="aimed rain">{h.precipitation} mm</span>}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="card-foot situations" />
+            </section>
+            <section className="card board weather-panel" aria-label="Neste dager">
+              <BoardHead title="Neste dager" labels={DAY_LABELS}>
+                {today && (
+                  <span className="walk" title="I dag">
+                    I dag {temp(today.max)} / {temp(today.min)}
+                  </span>
+                )}
+              </BoardHead>
+              <ol className="departures">
+                {data.days.map((d) => (
+                  <li key={d.date} className={d.date === todayKey ? 'weather-now' : undefined}>
+                    <span className="line hour">{d.date === todayKey ? 'I dag' : dayBadge(d.date)}</span>
+                    <span className="destination">
+                      <span className="row-icon" aria-hidden>
+                        {symbolIcon(d.symbol)}
+                      </span>
+                      {capital(symbolWord(d.symbol) ?? '')}
+                    </span>
+                    <span className="time">
+                      <span>
+                        {temp(d.max)} <span className="day-min">{temp(d.min)}</span>
+                      </span>
+                      {d.precipitation > 0 && <span className="aimed rain">{d.precipitation} mm</span>}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="card-foot situations" />
+            </section>
+          </>
+        )}
+      </div>
+      <p className="credit">Data fra MET Norge</p>
     </div>
   );
 }
@@ -118,8 +170,6 @@ type PanelProps = {
   place: string;
   onOpen: () => void;
 };
-
-const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 // The weather card on the main screen, built like a departure board: one row
 // for now, then one row per hour. Tap it for the full forecast.

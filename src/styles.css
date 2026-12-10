@@ -424,166 +424,9 @@ ul {
   letter-spacing: -0.03em;
 }
 
-/* Full-screen weather */
-
-.weather-full {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
-  overflow: hidden;
-  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
-    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
-  background: var(--bg);
-}
-
-.weather-full-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.weather-full-head h1 {
-  margin: 0;
-  font-size: max(1.4rem, min(3vw, 2rem));
-  font-weight: 600;
-}
-
-.close {
-  padding: 10px 22px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--text);
-  font: inherit;
-  font-size: 1.1rem;
-  font-weight: 600;
-  touch-action: manipulation;
-}
-
-.full-now {
-  display: flex;
-  align-items: center;
-  gap: max(12px, min(3vw, 32px));
-}
-
-.full-icon,
-.full-temp {
-  font-size: max(4rem, min(11vw, 7.5rem));
-  line-height: 1;
-}
-
-.full-temp {
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-
-.full-facts {
-  display: flex;
-  gap: max(16px, min(3vw, 36px));
-  margin: 0 0 0 auto;
-  font-size: max(1rem, min(2vw, 1.4rem));
-}
-
-.full-facts dt {
-  color: var(--muted);
-  font-size: 0.75em;
-}
-
-.full-facts dd {
-  margin: 0;
-  font-weight: 600;
-}
-
-.full-hours {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 4px;
-  padding: 14px 8px;
-  border-radius: var(--radius);
-  background: var(--card);
-}
-
-.full-hours li {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  font-size: max(0.85rem, min(1.6vw, 1.1rem));
-}
-
-.full-hour-icon {
-  font-size: 1.6em;
-}
-
 .small {
   font-size: 0.75em;
   min-height: 1.2em;
-}
-
-.full-days {
-  flex: 1;
-  min-height: 0;
-  padding: 4px 18px;
-  border-radius: var(--radius);
-  background: var(--card);
-  overflow: hidden;
-}
-
-.full-days li {
-  display: grid;
-  grid-template-columns: 1fr 3em 5em 5.5em;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-  font-size: max(1rem, min(2vw, 1.35rem));
-}
-
-.full-days li:first-child {
-  border-top: 0;
-}
-
-.full-day-icon {
-  font-size: 1.5em;
-  text-align: center;
-}
-
-.day-name::first-letter {
-  text-transform: uppercase;
-}
-
-.day-temps {
-  font-weight: 600;
-  text-align: right;
-}
-
-/* Portrait: two rows of six hours. */
-@media (orientation: portrait) {
-  .full-hours {
-    grid-template-columns: repeat(6, 1fr);
-    row-gap: 14px;
-  }
-
-  .full-now {
-    flex-wrap: wrap;
-  }
-
-  .full-facts {
-    margin: 0;
-    width: 100%;
-  }
-}
-
-@media (max-width: 599px) {
-  .weather-full {
-    overflow-y: auto;
-  }
-
-  .full-hours {
-    grid-template-columns: repeat(4, 1fr);
-  }
 }
 
 /* Clock: a button that opens the calendar */
@@ -981,18 +824,6 @@ ul {
 
 .no-flex-gap .weather-button > * + * {
   margin-left: 8px;
-}
-
-.no-flex-gap .weather-full > * + * {
-  margin-top: var(--gap);
-}
-
-.no-flex-gap .full-now > * + * {
-  margin-left: max(12px, min(3vw, 32px));
-}
-
-.no-flex-gap .full-facts > * + * {
-  margin-left: max(16px, min(3vw, 36px));
 }
 
 .no-flex-gap .clock-button > * + * {
@@ -1549,68 +1380,16 @@ ul {
   grid-template-columns: 4.4em minmax(0, 1fr) auto;
 }
 
-.skeleton-weather {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--gap);
-  min-height: 0;
-}
-
-.skeleton-weather .full-now > .sk,
-.skeleton-weather .sk-facts .sk {
-  animation: sk-pulse 1.6s ease-in-out infinite;
-}
-
-.sk-icon {
-  width: 3.5em;
-  height: 3.5em;
-  border-radius: 50%;
-}
-
-.sk-temp {
-  width: 3em;
-  height: 2.6em;
-}
-
-.sk-facts {
-  display: flex;
-  flex-direction: column;
-}
-
-.sk-fact {
-  width: 7em;
-  margin: 4px 0;
-}
-
-.sk-small {
-  width: 2em;
-  height: 0.8em;
-}
-
-.sk-hour-icon {
-  width: 1.6em;
-  height: 1.6em;
-  border-radius: 50%;
-}
-
-.sk-day-icon {
-  width: 1.5em;
-  height: 1.5em;
-  border-radius: 50%;
-  justify-self: center;
-}
-
-.no-flex-gap .skeleton-weather > * + * {
-  margin-top: var(--gap);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .skeleton > li,
   .card-head .sk,
-  .top .sk,
-  .skeleton-weather .full-now > .sk,
-  .skeleton-weather .sk-facts .sk {
+  .top .sk {
     animation: none;
   }
+}
+
+/* Full weather: the night low after the day high, like Yr. */
+.day-min {
+  color: var(--muted);
+  font-weight: 500;
 }
