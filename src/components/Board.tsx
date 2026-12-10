@@ -62,11 +62,6 @@ export function Board({ board, now, airportBus = false, onOpen }: Props) {
           </span>
         )}
       </header>
-      <div className="departures-head" aria-hidden>
-        <span>Linje</span>
-        <span>Destinasjon</span>
-        <span>Avgang</span>
-      </div>
       {/* The placeholder takes the place of the list, so it gets the full height. */}
       {!data && !error ? (
         <SkeletonRows label={`Henter avganger fra ${board.title}`} />
@@ -157,11 +152,6 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
           )
         )}
       </header>
-      <div className="departures-head" aria-hidden>
-        <span>Linje</span>
-        <span>Destinasjon</span>
-        <span>Avgang</span>
-      </div>
     </>
   );
 
@@ -180,15 +170,7 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
         </button>
       </header>
       <div className="boards stop-boards">
-        {!data &&
-          !error &&
-          [0, 1].map((i) => (
-            <SkeletonCard
-              key={i}
-              labels={['Linje', 'Destinasjon', 'Avgang']}
-              label={`Henter avganger fra ${board.title}`}
-            />
-          ))}
+        {!data && !error && [0, 1].map((i) => <SkeletonCard key={i} label={`Henter avganger fra ${board.title}`} />)}
         {(data || error) && sides.length === 0 && (
           <section className="card board">
             {head(board.title)}

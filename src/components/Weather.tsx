@@ -26,22 +26,12 @@ type FullProps = { weather: Polled<Forecast>; now: Date; onClose: () => void };
 const shortDay = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', timeZone: 'Europe/Oslo' });
 const dayBadge = (date: string) => capital(shortDay.format(new Date(`${date}T12:00:00`)).replace('.', ''));
 
-const HOUR_LABELS = ['Tid', 'Vær', 'Temp'];
-const DAY_LABELS = ['Dag', 'Vær', 'Temp'];
-
-function BoardHead({ title, labels, children }: { title: string; labels: string[]; children?: ReactNode }) {
+function BoardHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <>
-      <header className="card-head">
-        <h2>{title}</h2>
-        {children}
-      </header>
-      <div className="departures-head" aria-hidden>
-        {labels.map((l) => (
-          <span key={l}>{l}</span>
-        ))}
-      </div>
-    </>
+    <header className="card-head">
+      <h2>{title}</h2>
+      {children}
+    </header>
   );
 }
 
@@ -86,14 +76,14 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
       <div className="boards stop-boards">
         {!data && (
           <>
-            <SkeletonCard title="Neste timer" labels={['Tid', 'Vær', 'Temp']} badge="hour" label="Henter været" />
-            <SkeletonCard title="Neste dager" labels={['Dag', 'Vær', 'Temp']} badge="hour" label="Henter været" />
+            <SkeletonCard title="Neste timer" badge="hour" label="Henter været" />
+            <SkeletonCard title="Neste dager" badge="hour" label="Henter været" />
           </>
         )}
         {data && (
           <>
             <section className="card board weather-panel" aria-label="Neste timer">
-              <BoardHead title="Neste timer" labels={HOUR_LABELS}>
+              <BoardHead title="Neste timer">
                 {error ? (
                   <span className="stale">Ikke oppdatert</span>
                 ) : (
@@ -140,7 +130,7 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
               <p className="card-foot situations" />
             </section>
             <section className="card board weather-panel" aria-label="Neste dager">
-              <BoardHead title="Neste dager" labels={DAY_LABELS}>
+              <BoardHead title="Neste dager">
                 {today && (
                   <span className="walk" title="I dag">
                     I dag {temp(today.max)} / {temp(today.min)}
@@ -200,11 +190,6 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
           <h2>{place}</h2>
           {error && <span className="stale">Ingen værdata</span>}
         </header>
-        <div className="departures-head" aria-hidden>
-          <span>Tid</span>
-          <span>Vær</span>
-          <span>Temp</span>
-        </div>
         {error ? <p className="muted">Fikk ikke hentet været</p> : <SkeletonRows badge="hour" label="Henter været" />}
         <p className="card-foot situations" />
       </section>
@@ -235,11 +220,6 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
           </span>
         )}
       </header>
-      <div className="departures-head" aria-hidden>
-        <span>Tid</span>
-        <span>Vær</span>
-        <span>Temp</span>
-      </div>
       <ol className="departures" ref={list}>
         <li className="weather-now" data-key="now">
           <span className="line hour">Nå</span>

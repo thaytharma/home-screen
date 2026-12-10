@@ -1,4 +1,4 @@
-// Loading placeholders shaped like the real views: the same cards, labels and
+// Loading placeholders shaped like the real views: the same cards and
 // row grid, with grey bars where the text will be. Only opacity pulses, so it is
 // cheap on the old iPad. Off with reduced motion.
 
@@ -23,29 +23,21 @@ export function SkeletonRows({ count = 13, badge = 'line', label }: RowsProps) {
   );
 }
 
-type CardProps = { title?: string; labels: [string, string, string]; badge?: 'line' | 'hour' | 'time'; label: string };
+type CardProps = { title?: string; badge?: 'line' | 'hour' | 'time'; label: string };
 
-/** A whole board card while it loads: the real title and labels when known. */
-export function SkeletonCard({ title, labels, badge, label }: CardProps) {
+/** A whole board card while it loads: the real title when known. */
+export function SkeletonCard({ title, badge, label }: CardProps) {
   return (
     <section className="card board" aria-label={title ?? label}>
       <header className="card-head">
         {title ? <h2>{title}</h2> : <span className="sk sk-title" />}
         <span className="sk sk-meta" />
       </header>
-      <div className="departures-head" aria-hidden>
-        {labels.map((l) => (
-          <span key={l}>{l}</span>
-        ))}
-      </div>
       <SkeletonRows badge={badge} label={label} />
       <p className="card-foot situations" />
     </section>
   );
 }
-
-const BOARD_LABELS: [string, string, string] = ['Linje', 'Destinasjon', 'Avgang'];
-const WEATHER_LABELS: [string, string, string] = ['Tid', 'Vær', 'Temp'];
 
 /** The main screen before the login check is done: clock row and four cards. */
 export function SkeletonDashboard() {
@@ -63,10 +55,10 @@ export function SkeletonDashboard() {
         </div>
       </header>
       <div className="boards">
-        <SkeletonCard labels={BOARD_LABELS} label="Henter avganger" />
-        <SkeletonCard labels={BOARD_LABELS} label="Henter avganger" />
-        <SkeletonCard labels={BOARD_LABELS} label="Henter avganger" />
-        <SkeletonCard labels={WEATHER_LABELS} badge="hour" label="Henter været" />
+        <SkeletonCard label="Henter avganger" />
+        <SkeletonCard label="Henter avganger" />
+        <SkeletonCard label="Henter avganger" />
+        <SkeletonCard badge="hour" label="Henter været" />
       </div>
     </main>
   );

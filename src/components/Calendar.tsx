@@ -248,11 +248,6 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
             <h2>{heading ?? capitalFirst(dayTitle.format(asDate(selected)))}</h2>
             {heading && <span className="walk">{capitalFirst(dayTitle.format(asDate(selected)))}</span>}
           </header>
-          <div className="departures-head" aria-hidden>
-            <span>Tid</span>
-            <span>Avtale</span>
-            <span>Slutt</span>
-          </div>
           {!data && !error && <SkeletonRows count={6} badge="time" label="Henter kalenderen" />}
           {error === NOT_SET_UP && !data && <p className="muted">Kalenderen er ikke satt opp ennå.</p>}
           {error && error !== NOT_SET_UP && !data && <p className="stale">Fikk ikke hentet kalenderen.</p>}

@@ -443,29 +443,11 @@ ul {
   max-height: 2.6em;
 }
 
-.departures-head,
 .departures li {
   display: grid;
   grid-template-columns: 3.4em 1fr auto;
   align-items: center;
   gap: 10px;
-}
-
-/* Same font size as the rows, so the em columns line up; only the labels are small. */
-.departures-head {
-  flex: none;
-  padding: 0 0 4px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-size: max(1rem, min(1.9vw, 1.2rem));
-}
-
-.departures-head span {
-  font-size: 0.75rem;
-}
-
-.departures-head span:last-child {
-  text-align: right;
 }
 
 .departures li {
@@ -1133,7 +1115,6 @@ ul {
   padding: 14px 16px;
 }
 
-.agenda .departures-head,
 .agenda .departures li,
 .agenda .event-open {
   grid-template-columns: 4.4em minmax(0, 1fr) auto;
