@@ -33,7 +33,7 @@ export function Board({ board, now }: Props) {
         )}
         {!error && board.walkMinutes !== undefined && (
           <span className="walk" title="Gåtid hjemmefra">
-            <span aria-hidden>🚶</span> {board.walkMinutes} min
+            <WalkIcon /> {board.walkMinutes} min
           </span>
         )}
       </header>
@@ -76,5 +76,15 @@ export function Board({ board, now }: Props) {
         </ul>
       )}
     </section>
+  );
+}
+
+// A thin line figure in the text colour, instead of the 🚶 emoji.
+function WalkIcon() {
+  return (
+    <svg className="walk-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="13" cy="4" r="2" />
+      <path d="M12 7.5 10.5 13M10.5 13 8.5 17.5 6 21M10.5 13l3 3 1 5M11.8 8.5 8.5 10.5 7 13M11.8 8.5l2.7 2.5 2.5 1" />
+    </svg>
   );
 }

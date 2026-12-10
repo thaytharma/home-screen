@@ -70,12 +70,12 @@ ul {
 .when {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
 }
 
 .clock {
-  font-size: max(2.4rem, min(6vw, 4rem));
+  font-size: max(1.8rem, min(4vw, 2.6rem));
   font-weight: 600;
   line-height: 0.9;
   letter-spacing: -0.04em;
@@ -84,7 +84,7 @@ ul {
 }
 
 .date {
-  font-size: max(1rem, min(2.2vw, 1.5rem));
+  font-size: max(0.85rem, min(1.5vw, 1.05rem));
   color: var(--muted);
 }
 
@@ -291,10 +291,28 @@ ul {
 }
 
 .walk {
+  display: inline-flex;
   flex: none;
+  align-items: center;
   color: var(--muted);
   font-size: 0.85rem;
   white-space: nowrap;
+}
+
+.walk-icon {
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.walk-icon circle {
+  fill: currentColor;
+  stroke: none;
 }
 
 .time {
@@ -362,11 +380,11 @@ ul {
 }
 
 .weather-icon {
-  font-size: max(1.8rem, min(4vw, 2.6rem));
+  font-size: max(1.4rem, min(3vw, 1.9rem));
 }
 
 .weather-temp {
-  font-size: max(1.8rem, min(4vw, 2.6rem));
+  font-size: max(1.4rem, min(3vw, 1.9rem));
   font-weight: 600;
   letter-spacing: -0.03em;
 }
@@ -949,7 +967,7 @@ ul {
 }
 
 .no-flex-gap .when > * + * {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .no-flex-gap .card-head > * + * {
