@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Phones } from '../config';
-import { useNow, usePolling } from '../hooks';
+import { useFlip, useNow, usePolling } from '../hooks';
 import { placeName } from '../lib/places';
 import { EventDetail } from './EventDetail';
 import { PlaceMap, usePlace } from './PlaceMap';
@@ -43,6 +43,8 @@ export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
   const [selected, setSelected] = useState(today);
   const [opened, setOpened] = useState<CalendarEvent | null>(null);
   const now = useNow(30_000);
+  const list = useRef<HTMLOListElement>(null);
+  useFlip(list);
   const [month, setMonth] = useState(today.slice(0, 7));
   const load = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
   const { data, error } = usePolling<CalendarData>(load, REFRESH_MS);
@@ -177,7 +179,7 @@ export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
           {error === NOT_SET_UP && !data && <p className="muted">Kalenderen er ikke satt opp ennå.</p>}
           {error && error !== NOT_SET_UP && !data && <p className="stale">Fikk ikke hentet kalenderen.</p>}
           {data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
-          <ol className="departures events">
+          <ol className="departures events" ref={list}>
             {dayEvents.map((e) => (
               <EventRow
                 key={`${e.id}-${selected}`}
@@ -247,6 +249,7 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
   );
   return (
     <li
+      data-key={`${e.id}-${day}`}
       className={`who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${past ? ' past' : ''}${e.location ? ' has-place' : ''}`}
     >
       {e.location ? (

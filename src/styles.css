@@ -1448,3 +1448,39 @@ ul {
   filter: grayscale(1);
   opacity: 0.5;
 }
+
+/* Smooth updates: new rows and changed times fade in (see useFlip in hooks.ts). */
+.row-enter {
+  animation: row-enter 0.5s ease both;
+}
+
+@keyframes row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tick {
+  animation: tick 0.4s ease both;
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-enter,
+  .tick {
+    animation: none;
+  }
+}

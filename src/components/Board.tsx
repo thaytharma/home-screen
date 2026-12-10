@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { BoardConfig } from '../config';
 import { refresh } from '../config';
 import { type Departure, fetchDepartures } from '../lib/entur';
 import { formatDeparture } from '../lib/time';
-import { usePolling } from '../hooks';
+import { useFlip, usePolling } from '../hooks';
 
 type Props = { board: BoardConfig; now: Date; airportBus?: boolean; onOpen?: () => void };
 
@@ -88,12 +88,16 @@ function DepartureRows({
   now: Date;
   showsAirport: boolean;
 }) {
+  const list = useRef<HTMLOListElement>(null);
+  useFlip(list);
   return (
-    <ol className="departures">
+    <ol className="departures" ref={list}>
       {departures.map((d) => {
+        const time = d.cancelled ? 'Innstilt' : formatDeparture(d.expected, now);
         return (
           <li
             key={d.id}
+            data-key={d.id}
             className={[d.cancelled ? 'cancelled' : '', showsAirport && isAirportBus(d) ? 'airport' : ''].join(' ')}
           >
             <span
@@ -104,8 +108,9 @@ function DepartureRows({
             </span>
             <span className="destination">{d.destination}</span>
             <span className="time">
-              <span>
-                {d.cancelled ? 'Innstilt' : formatDeparture(d.expected, now)}
+              {/* A new key on each change, so the new time fades in. */}
+              <span key={time} className="tick">
+                {time}
                 {!d.realtime && !d.cancelled && <small className="planned">ca.</small>}
               </span>
             </span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export function useNow(intervalMs = 10_000): Date {
   const [now, setNow] = useState(() => new Date());
@@ -40,4 +40,48 @@ export function usePolling<T>(load: (signal: AbortSignal) => Promise<T>, interva
   }, [load, intervalMs]);
 
   return state;
+}
+
+const reducedMotion = () =>
+  typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Smooth list updates: rows that stay slide to their new place, new rows fade in.
+// Rows need a data-key. offsetTop ignores transforms, so a running slide does not
+// disturb the next measure. Only transform and opacity move: cheap on the old iPad.
+export function useFlip(ref: RefObject<HTMLElement | null>): void {
+  const last = useRef<Map<string, { x: number; y: number }> | null>(null);
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+    const before = last.current;
+    const now = new Map<string, { x: number; y: number }>();
+    const animate = before !== null && !reducedMotion();
+    const rows = list.children;
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i] as HTMLElement;
+      const key = row.getAttribute('data-key');
+      if (!key) continue;
+      const pos = { x: row.offsetLeft, y: row.offsetTop };
+      now.set(key, pos);
+      if (!animate || !before) continue;
+      const old = before.get(key);
+      // New here, or moved in from the hidden overflow column: fade in.
+      if (!old || old.x !== pos.x) {
+        if (!old) {
+          row.classList.remove('row-enter');
+          void row.offsetWidth;
+          row.classList.add('row-enter');
+        }
+        continue;
+      }
+      const dy = old.y - pos.y;
+      if (dy === 0) continue;
+      row.style.transition = 'none';
+      row.style.transform = `translateY(${dy}px)`;
+      void row.offsetWidth;
+      row.style.transition = 'transform 0.5s ease';
+      row.style.transform = '';
+    }
+    last.current = now;
+  });
 }

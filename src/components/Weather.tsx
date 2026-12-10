@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import type { Polled } from '../hooks';
+import { useEffect, useRef } from 'react';
+import { type Polled, useFlip } from '../hooks';
 import {
   daySummary,
   type Forecast,
@@ -125,6 +125,8 @@ const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1
 export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProps) {
   const { data, error } = weather;
   const nc = nowcast.data;
+  const list = useRef<HTMLOListElement>(null);
+  useFlip(list);
   const stale = Boolean(error || nowcast.error);
   if (!data) {
     return (
@@ -166,8 +168,8 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
         <span>Vær</span>
         <span>Temp</span>
       </div>
-      <ol className="departures">
-        <li className="weather-now">
+      <ol className="departures" ref={list}>
+        <li className="weather-now" data-key="now">
           <span className="line hour">Nå</span>
           <span className="destination">
             <span className="row-icon" aria-hidden>
@@ -176,7 +178,9 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
             {capital(symbolWord(symbol) ?? '')}
           </span>
           <span className="time">
-            <span>{temp(temperature)}</span>
+            <span key={temp(temperature)} className="tick">
+              {temp(temperature)}
+            </span>
             {nc?.feelsLike !== null &&
               nc?.feelsLike !== undefined &&
               Math.round(nc.feelsLike) !== Math.round(temperature) && (
@@ -185,7 +189,7 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
           </span>
         </li>
         {hours.map((h) => (
-          <li key={h.time.toISOString()}>
+          <li key={h.time.toISOString()} data-key={h.time.toISOString()}>
             <span className="line hour">{hour.format(h.time)}</span>
             <span className="destination">
               <span className="row-icon" aria-hidden>
