@@ -178,7 +178,13 @@ export function Calendar({ dataKey, onClose, onLogout }: Props) {
                   </span>
                   <span className="event-main">
                     <span className="destination">{title}</span>
-                    {e.location && <span className="event-place">{e.location.split(',')[0]}</span>}
+                    {(who || e.location) && (
+                      <span className="event-place">
+                        {who && <span className="event-who">{WHO_LABEL[who]}</span>}
+                        {who && e.location && ' · '}
+                        {e.location?.split(',')[0]}
+                      </span>
+                    )}
                   </span>
                   <span className="time">
                     <span className="event-end">{end}</span>

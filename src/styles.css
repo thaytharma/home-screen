@@ -895,6 +895,12 @@ ul {
   white-space: nowrap;
 }
 
+/* Whose it is, in their colour, so the row reads without the legend. */
+.event-who {
+  color: var(--who);
+  font-weight: 600;
+}
+
 .event-end {
   color: var(--muted);
   font-weight: 500;
