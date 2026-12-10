@@ -1,9 +1,8 @@
-import qrcode from 'qrcode-generator';
-import { useMemo } from 'react';
 import { usePlace } from '../hooks';
 import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, WHO_LABEL, whoOf } from '../lib/calendar';
 import { mapsUrl, placeLines } from '../lib/places';
 import { PlaceMap } from './PlaceMap';
+import { QrCode } from './QrCode';
 
 type Props = { event: CalendarEvent; when: string; onClose: () => void };
 
@@ -13,12 +12,6 @@ export function EventDetail({ event, when, onClose }: Props) {
   const { point, done } = usePlace(event);
   const location = event.location ?? '';
   const url = mapsUrl(location);
-  const qr = useMemo(() => {
-    const code = qrcode(0, 'M');
-    code.addData(url);
-    code.make();
-    return code.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-  }, [url]);
   const facts = eventFacts(event);
   const details = (
     <>
@@ -95,8 +88,7 @@ export function EventDetail({ event, when, onClose }: Props) {
             </a>
             {details}
             <div className="event-qr">
-              {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own SVG from qrcode-generator */}
-              <span className="qr" dangerouslySetInnerHTML={{ __html: qr }} />
+              <QrCode text={url} />
               <span className="muted">Skann for å åpne på mobilen</span>
             </div>
           </aside>

@@ -1661,20 +1661,33 @@ a.place-map {
   font-size: 0.8rem;
 }
 
+/* The QR code: a soft white card with round dark dots, so it scans like a normal
+   code but matches the rounded cards. The pin in the middle has the person's colour. */
 .event-qr .qr {
   display: block;
-  width: 140px;
-  height: 140px;
-  margin-bottom: 6px;
-  padding: 6px;
-  border-radius: 8px;
-  background: #fff;
+  width: 148px;
+  height: 148px;
+  margin-bottom: 8px;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--text);
+  box-shadow: 0 0 0 4px var(--line);
 }
 
-.event-qr .qr svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.qr-ink {
+  fill: var(--bg);
+}
+
+.qr-eye {
+  stroke: var(--bg);
+}
+
+.qr-badge {
+  fill: var(--text);
+}
+
+.qr-pin {
+  fill: var(--who, var(--thay));
 }
 
 .no-flex-gap .event-detail > * + *,
