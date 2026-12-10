@@ -397,7 +397,8 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
         onClick={onOpen}
         aria-label={`${title}, vis ${e.location ? 'kart og detaljer' : 'detaljer'}`}
       >
-        {content}
+        {/* The grid sits on a span: Safari on iOS 12 ignores display: grid on a button. */}
+        <span className="event-row">{content}</span>
       </button>
     </li>
   );

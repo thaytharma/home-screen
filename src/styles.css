@@ -1153,12 +1153,12 @@ ul {
 }
 
 .agenda .departures li,
-.agenda .event-open {
+.agenda .event-row {
   grid-template-columns: 4.4em minmax(0, 1fr) auto;
 }
 
 /* A row with a map: badge and end time stay on the title line. */
-.agenda li.has-place .event-open {
+.agenda li.has-place .event-row {
   align-items: start;
   padding: 6px 0 10px;
 }
@@ -1567,12 +1567,9 @@ ul {
 }
 
 .agenda .event-open {
-  display: grid;
-  align-items: center;
-  gap: 10px;
+  display: block;
   width: 100%;
-  min-height: 1.75em;
-  padding: 4px 0;
+  padding: 0;
   border: 0;
   background: none;
   color: inherit;
@@ -1580,6 +1577,15 @@ ul {
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+/* The row layout lives here, not on the button (see Calendar.tsx). */
+.agenda .event-row {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  min-height: 1.75em;
+  padding: 4px 0;
 }
 
 .place-map {
