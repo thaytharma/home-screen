@@ -3,23 +3,28 @@ import { usePolling } from '../hooks';
 import {
   addDays,
   type CalendarData,
-  coveredDays,
   dayKey,
   eventsOnDay,
   fetchCalendar,
   monthGrid,
   NOT_SET_UP,
+  peopleByDay,
   shiftMonth,
   timeLabel,
+  WHO_LABEL,
+  type Who,
+  whoOf,
 } from '../lib/calendar';
 
 // Like the weather view: close by itself so the iPad goes back to the departures.
 export const CALENDAR_AUTO_CLOSE_MS = 2 * 60_000;
 const REFRESH_MS = 10 * 60_000;
 
-const monthName = new Intl.DateTimeFormat('nb-NO', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const monthName = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' });
+const yearName = new Intl.DateTimeFormat('nb-NO', { year: 'numeric', timeZone: 'UTC' });
 const dayTitle = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'];
+const PEOPLE: Who[] = ['thay', 'both', 'gabbie'];
 
 const asDate = (key: string) => new Date(`${key}T12:00:00Z`);
 
@@ -46,11 +51,12 @@ export function Calendar({ dataKey, onClose, onLogout }: Props) {
   }, [onClose, touched]);
 
   const events = data?.events ?? [];
-  const busy = useMemo(() => coveredDays(events), [events]);
+  const people = useMemo(() => peopleByDay(events), [events]);
   const weeks = useMemo(() => monthGrid(month), [month]);
   const dayEvents = eventsOnDay(events, selected);
   const tomorrow = addDays(today, 1);
-  const label = selected === today ? 'I dag' : selected === tomorrow ? 'I morgen' : dayTitle.format(asDate(selected));
+  const heading = selected === today ? 'I dag' : selected === tomorrow ? 'I morgen' : null;
+  const onToday = selected === today && month === today.slice(0, 7);
 
   const pick = (key: string) => {
     setSelected(key);
@@ -66,7 +72,14 @@ export function Calendar({ dataKey, onClose, onLogout }: Props) {
       onPointerDown={() => setTouched((n) => n + 1)}
     >
       <header className="overlay-head">
-        <h1>Kalender</h1>
+        <ul className="legend" aria-label="Forklaring">
+          {PEOPLE.map((w) => (
+            <li key={w} className={`who-${w}`}>
+              <i aria-hidden />
+              {WHO_LABEL[w]}
+            </li>
+          ))}
+        </ul>
         <div className="overlay-actions">
           <button type="button" className="pill subtle" onClick={onLogout}>
             Logg ut
@@ -78,25 +91,34 @@ export function Calendar({ dataKey, onClose, onLogout }: Props) {
       </header>
 
       <div className="calendar-body">
-        <section className="month" aria-label={monthName.format(asDate(`${month}-01`))}>
+        <section className="month" aria-label={`${monthName.format(asDate(`${month}-01`))} ${month.slice(0, 4)}`}>
           <div className="month-head">
-            <button
-              type="button"
-              className="pill"
-              onClick={() => setMonth(shiftMonth(month, -1))}
-              aria-label="Forrige måned"
-            >
-              ‹
-            </button>
-            <h2>{monthName.format(asDate(`${month}-01`))}</h2>
-            <button
-              type="button"
-              className="pill"
-              onClick={() => setMonth(shiftMonth(month, 1))}
-              aria-label="Neste måned"
-            >
-              ›
-            </button>
+            <h2>
+              <span className="month-name">{monthName.format(asDate(`${month}-01`))}</span>{' '}
+              <span className="muted">{yearName.format(asDate(`${month}-01`))}</span>
+            </h2>
+            <div className="month-nav">
+              {/* Always shown (only disabled), so the grid never moves when you pick a day. */}
+              <button type="button" className="pill small" onClick={() => pick(today)} disabled={onToday}>
+                I dag
+              </button>
+              <button
+                type="button"
+                className="pill icon"
+                onClick={() => setMonth(shiftMonth(month, -1))}
+                aria-label="Forrige måned"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="pill icon"
+                onClick={() => setMonth(shiftMonth(month, 1))}
+                aria-label="Neste måned"
+              >
+                ›
+              </button>
+            </div>
           </div>
           <div className="month-grid">
             {WEEKDAYS.map((d) => (
@@ -118,32 +140,40 @@ export function Calendar({ dataKey, onClose, onLogout }: Props) {
                 ].join(' ')}
                 onClick={() => pick(d.key)}
               >
-                <span>{Number(d.key.slice(8))}</span>
-                {busy.has(d.key) && <i className="dot" aria-hidden />}
+                <span className="day-number">{Number(d.key.slice(8))}</span>
+                <span className="dots" aria-hidden>
+                  {(people.get(d.key) ?? []).map((w) => (
+                    <i key={w} className={`who-${w}`} />
+                  ))}
+                </span>
               </button>
             ))}
           </div>
-          {selected !== today && (
-            <button type="button" className="pill subtle today-button" onClick={() => pick(today)}>
-              Til i dag
-            </button>
-          )}
         </section>
 
-        <section className="agenda" aria-label={label}>
-          <h2 className="agenda-title">{label}</h2>
+        <section className="agenda" aria-label={heading ?? dayTitle.format(asDate(selected))}>
+          <h2 className="agenda-title">
+            {heading && <span className="agenda-relative">{heading}</span>}
+            <span className={heading ? 'muted' : undefined}>{dayTitle.format(asDate(selected))}</span>
+          </h2>
           {!data && !error && <p className="muted">Henter kalenderen …</p>}
           {error === NOT_SET_UP && !data && <p className="muted">Kalenderen er ikke satt opp ennå.</p>}
           {error && error !== NOT_SET_UP && !data && <p className="stale">Fikk ikke hentet kalenderen.</p>}
-          {data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
+          {data && dayEvents.length === 0 && <p className="empty muted">Ingen avtaler</p>}
           <ol className="events">
-            {dayEvents.map((e) => (
-              <li key={`${e.id}-${selected}`} className={e.allDay ? 'all-day' : undefined}>
-                <span className="event-time">{timeLabel(e, selected)}</span>
-                <span className="event-title">{e.title}</span>
-                {e.location && <span className="event-place muted">{e.location}</span>}
-              </li>
-            ))}
+            {dayEvents.map((e) => {
+              const { who, title } = whoOf(e.title);
+              return (
+                <li key={`${e.id}-${selected}`} className={`event who-${who ?? 'other'}`}>
+                  <span className="event-time">{timeLabel(e, selected)}</span>
+                  <span className="event-main">
+                    <span className="event-title">{title}</span>
+                    {e.location && <span className="event-place">{e.location.split(',')[0]}</span>}
+                  </span>
+                  {who && <span className="event-who">{WHO_LABEL[who]}</span>}
+                </li>
+              );
+            })}
           </ol>
         </section>
       </div>

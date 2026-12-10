@@ -84,7 +84,8 @@ export function monthGrid(month: string): GridDay[][] {
   const first = `${month}-01`;
   const offset = (utc(first).getUTCDay() + 6) % 7;
   const daysInMonth = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
-  const weeks = Math.ceil((offset + daysInMonth) / 7);
+  // Always six weeks, so the grid keeps its height from month to month.
+  const weeks = Math.max(6, Math.ceil((offset + daysInMonth) / 7));
   const start = addDays(first, -offset);
   return Array.from({ length: weeks }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => {
@@ -106,4 +107,33 @@ export function timeLabel(e: CalendarEvent, key: string): string {
   if (startsToday) return `${formatClock(start)} →`;
   if (endsToday) return `→ ${formatClock(end)}`;
   return 'Hele dagen';
+}
+
+/** Whose event it is, from the title prefix: "T:" Thay, "G:" Gabbie, "T&G:" both. */
+export type Who = 'thay' | 'gabbie' | 'both';
+
+export const WHO_LABEL: Record<Who, string> = { thay: 'Thay', gabbie: 'Gabbie', both: 'Thay & Gabbie' };
+
+export function whoOf(title: string): { who: Who | null; title: string } {
+  const m = title.match(/^\s*(T\s*&\s*G|G\s*&\s*T|T|G)\s*:\s*/i);
+  if (!m) return { who: null, title };
+  const tag = m[1].replace(/\s/g, '').toUpperCase();
+  const who: Who = tag.length > 1 ? 'both' : tag === 'T' ? 'thay' : 'gabbie';
+  return { who, title: title.slice(m[0].length) || title };
+}
+
+/** For each day, whose events it has (for the coloured dots), in a fixed order. */
+export function peopleByDay(events: CalendarEvent[]): Map<string, (Who | 'other')[]> {
+  const order: (Who | 'other')[] = ['thay', 'both', 'gabbie', 'other'];
+  const days = new Map<string, Set<Who | 'other'>>();
+  for (const e of events) {
+    const who = whoOf(e.title).who ?? 'other';
+    const [first, last] = span(e);
+    for (let key = first, i = 0; key <= last && i < 62; key = addDays(key, 1), i++) {
+      const set = days.get(key) ?? new Set();
+      set.add(who);
+      days.set(key, set);
+    }
+  }
+  return new Map([...days].map(([key, set]) => [key, order.filter((w) => set.has(w))]));
 }

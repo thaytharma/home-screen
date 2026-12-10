@@ -4,9 +4,11 @@ import {
   coveredDays,
   eventsOnDay,
   monthGrid,
+  peopleByDay,
   shiftMonth,
   span,
   timeLabel,
+  whoOf,
 } from './calendar';
 import { parseIcs } from './ics';
 import { encrypt, seal, unlock, unseal } from './vault';
@@ -128,4 +130,24 @@ it('seals data with the key from the login', async () => {
   const sealed = await seal({ events: ['secret'] }, key);
   expect(JSON.stringify(sealed)).not.toContain('secret');
   expect(await unseal(sealed, key)).toEqual({ events: ['secret'] });
+});
+
+describe('whoOf', () => {
+  it('reads the person prefix and removes it from the title', () => {
+    expect(whoOf('T: Kontoret')).toEqual({ who: 'thay', title: 'Kontoret' });
+    expect(whoOf('G: Reformer Pilates')).toEqual({ who: 'gabbie', title: 'Reformer Pilates' });
+    expect(whoOf('T&G: Bytte strømavtale')).toEqual({ who: 'both', title: 'Bytte strømavtale' });
+    expect(whoOf('t & g:Middag')).toEqual({ who: 'both', title: 'Middag' });
+    expect(whoOf('Julaften')).toEqual({ who: null, title: 'Julaften' });
+    expect(whoOf('Tannlege: kl 9')).toEqual({ who: null, title: 'Tannlege: kl 9' });
+  });
+
+  it('lists whose events each day has', () => {
+    const map = peopleByDay([
+      timed('2026-12-10T08:00:00Z', '2026-12-10T09:00:00Z', 'G: Yoga'),
+      timed('2026-12-10T10:00:00Z', '2026-12-10T11:00:00Z', 'T: Kontoret'),
+      timed('2026-12-10T12:00:00Z', '2026-12-10T13:00:00Z', 'T: Lunsj'),
+    ]);
+    expect(map.get('2026-12-10')).toEqual(['thay', 'gabbie']);
+  });
 });
