@@ -1198,12 +1198,12 @@ ul {
   line-height: 1.2;
 }
 
+/* The full place always shows; a long name wraps to a second line. */
 .event-place {
-  overflow: hidden;
   color: var(--muted);
   font-size: 0.7em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 /* "Kanskje" in the title: faded, because it is not sure yet. */
