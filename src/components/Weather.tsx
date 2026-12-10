@@ -73,7 +73,12 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
   return (
     <div className="overlay stop-full" role="dialog" aria-modal="true" aria-label="Været">
       <header className="overlay-head">
-        <h1>Været</h1>
+        {/* The title also goes back to the main screen. */}
+        <h1>
+          <button type="button" className="title-button" onClick={onClose}>
+            Været
+          </button>
+        </h1>
         <button type="button" className="pill" onClick={onClose}>
           Lukk
         </button>

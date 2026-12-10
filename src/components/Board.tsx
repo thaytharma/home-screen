@@ -168,9 +168,12 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
   return (
     <div className="overlay stop-full" role="dialog" aria-modal="true" aria-label={board.title}>
       <header className="overlay-head">
+        {/* The title also goes back to the main screen. */}
         <h1>
-          {board.title}
-          {showsAirport && <span className="airport-tag">Flybussen</span>}
+          <button type="button" className="title-button" onClick={onClose}>
+            {board.title}
+            {showsAirport && <span className="airport-tag">Flybussen</span>}
+          </button>
         </h1>
         <button type="button" className="pill" onClick={onClose}>
           Lukk

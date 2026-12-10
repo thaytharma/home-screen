@@ -129,13 +129,14 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
       onPointerDown={() => setTouched((n) => n + 1)}
     >
       <header className="overlay-head">
-        {/* The time as the title, like the main screen, with today's date under it. */}
-        <div className="calendar-when">
+        {/* The time as the title, like the main screen, with today's date under it.
+            A tap goes back to the main screen, the same way the clock opened the calendar. */}
+        <button type="button" className="title-button calendar-when" onClick={onClose}>
           <time className="clock" dateTime={now.toISOString()}>
             {formatClock(now)}
           </time>
           <span className="calendar-date">{capitalFirst(todayTitle.format(now))}</span>
-        </div>
+        </button>
         <div className="overlay-actions">
           <ul className="legend" aria-label="Forklaring">
             {PEOPLE.map((w) => (
@@ -270,7 +271,12 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
         </section>
       </div>
       {opened && (
-        <EventDetail event={opened} when={whenText(opened, selected, heading)} onClose={() => setOpened(null)} />
+        <EventDetail
+          event={opened}
+          when={whenText(opened, selected, heading)}
+          onClose={() => setOpened(null)}
+          onHome={onClose}
+        />
       )}
     </div>
   );

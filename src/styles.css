@@ -669,6 +669,54 @@ ul {
   font-weight: 600;
 }
 
+/* A view title is also a button back to the main screen. It looks like plain text. */
+.title-button {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin: -6px -10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* One line, like the plain title was; a very long name ends in "…". */
+.overlay-head h1 .title-button {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.overlay-head h1 {
+  min-width: 0;
+}
+
+.calendar-when.title-button {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.event-detail-title .title-button {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .title-button:hover {
+    background: var(--line);
+  }
+}
+
 .overlay-actions {
   display: flex;
   align-items: center;

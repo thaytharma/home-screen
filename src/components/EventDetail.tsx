@@ -4,10 +4,17 @@ import { mapsUrl, placeLines } from '../lib/places';
 import { PlaceMap } from './PlaceMap';
 import { QrCode } from './QrCode';
 
-type Props = { event: CalendarEvent; when: string; onClose: () => void };
+type Props = {
+  event: CalendarEvent;
+  when: string;
+  /** Back to the calendar. */
+  onClose: () => void;
+  /** Straight to the main screen (a tap on the title). */
+  onHome: () => void;
+};
 
 /** One event: the details, and with a place a big map and a QR code. The map and the place open Google Maps. */
-export function EventDetail({ event, when, onClose }: Props) {
+export function EventDetail({ event, when, onClose, onHome }: Props) {
   const { who, title } = whoOf(event.title);
   const { point, done } = usePlace(event);
   const location = event.location ?? '';
@@ -46,7 +53,11 @@ export function EventDetail({ event, when, onClose }: Props) {
     <div className={`event-detail who-${who ?? 'other'}`} role="dialog" aria-modal="true" aria-label={title}>
       <header className="overlay-head">
         <div className="event-detail-title">
-          <h1>{title}</h1>
+          <h1>
+            <button type="button" className="title-button" onClick={onHome}>
+              {title}
+            </button>
+          </h1>
           <p>
             {who && <span className="event-who">{WHO_LABEL[who]}</span>}
             {who && ' · '}
