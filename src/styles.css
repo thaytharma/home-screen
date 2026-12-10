@@ -346,14 +346,12 @@ ul {
   line-height: 1.3;
 }
 
-.hours,
-.days {
+.hours {
   display: flex;
   gap: 2px;
 }
 
-.hours li,
-.days li {
+.hours li {
   display: grid;
   justify-items: center;
   gap: 2px;
@@ -361,13 +359,13 @@ ul {
   font-size: 0.85rem;
 }
 
-.days {
+.today-range {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
   padding-left: clamp(8px, 2vw, 20px);
   border-left: 1px solid var(--line);
-}
-
-.day-name::first-letter {
-  text-transform: uppercase;
+  font-size: 0.95rem;
 }
 
 /* Portrait iPad has less width: hide the hourly row. */
