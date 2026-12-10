@@ -108,7 +108,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
           skeleton={skeleton}
         />
       </div>
-      {route.view === 'weather' && <WeatherFull weather={weather} now={now} onClose={home} />}
+      {route.view === 'weather' && <WeatherFull weather={weather} now={now} place={config.home.name} onClose={home} />}
       {stop && <StopFull board={stop} now={now} airportBus={airportBus} onClose={home} />}
       {route.view === 'calendar' && (
         <Calendar

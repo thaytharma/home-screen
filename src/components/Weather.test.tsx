@@ -53,7 +53,7 @@ function Harness() {
   return (
     <>
       <WeatherPanel weather={weather} nowcast={nowcast} now={now} place="Testgata" onOpen={() => setOpen(true)} />
-      {open && <WeatherFull weather={weather} now={now} onClose={() => setOpen(false)} />}
+      {open && <WeatherFull weather={weather} now={now} place="Testgata" onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -68,7 +68,8 @@ describe('weather', () => {
     expect(screen.getByText('Opphold de neste minuttene.')).toBeInTheDocument();
     expect(screen.getByText('Klarvær nå og skyet i ettermiddag.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Vis hele værvarselet' }));
-    expect(screen.getByRole('dialog', { name: 'Været' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Været på Testgata' })).toBeInTheDocument();
+    expect(within(screen.getByRole('dialog')).getByRole('heading', { level: 1, name: 'Testgata' })).toBeInTheDocument();
     expect(within(screen.getByRole('dialog')).getByText('0.3 mm')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Lukk' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

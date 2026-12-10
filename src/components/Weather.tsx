@@ -30,7 +30,13 @@ function temp(t: number): string {
   return `${Math.round(t)}°`;
 }
 
-type FullProps = { weather: Polled<Forecast>; now: Date; onClose: () => void };
+type FullProps = {
+  weather: Polled<Forecast>;
+  now: Date;
+  /** The place the weather is for, as the title (the same as the weather card). */
+  place: string;
+  onClose: () => void;
+};
 
 const shortDay = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', timeZone: 'Europe/Oslo' });
 const dayBadge = (date: string) => capital(shortDay.format(new Date(`${date}T12:00:00`)).replace('.', ''));
@@ -46,7 +52,7 @@ function BoardHead({ title, children }: { title: string; children?: ReactNode })
 
 // The full forecast, built like the stop view: two boards side by side, with
 // the same rows as the weather card. Hours on the left, days on the right.
-export function WeatherFull({ weather, now, onClose }: FullProps) {
+export function WeatherFull({ weather, now, place, onClose }: FullProps) {
   const { data, error } = weather;
 
   useEffect(() => {
@@ -71,12 +77,12 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
   useFlip(daysList);
 
   return (
-    <div className="overlay stop-full" role="dialog" aria-modal="true" aria-label="Været">
+    <div className="overlay stop-full" role="dialog" aria-modal="true" aria-label={`Været på ${place}`}>
       <header className="overlay-head">
         {/* The title also goes back to the main screen. */}
         <h1>
           <button type="button" className="title-button" onClick={onClose}>
-            Været
+            {place}
           </button>
         </h1>
         <button type="button" className="pill" onClick={onClose}>
