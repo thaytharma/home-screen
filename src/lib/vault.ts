@@ -98,9 +98,23 @@ export async function unlockWithKey<T>(file: VaultFile, stored: StoredKey): Prom
   return JSON.parse(new TextDecoder().decode(plain)) as T;
 }
 
+/** The first promise that resolves, like Promise.any (not in Safari 12, the wall iPad). */
+function firstOk<T>(promises: Promise<T>[]): Promise<T> {
+  return new Promise((resolve, reject) => {
+    let left = promises.length;
+    if (left === 0) reject(new Error('Wrong password'));
+    for (const p of promises) {
+      p.then(resolve, () => {
+        left -= 1;
+        if (left === 0) reject(new Error('Wrong password'));
+      });
+    }
+  });
+}
+
 /** Decrypts with any of the passwords. Throws on a wrong password. */
 export async function unlock<T>(file: VaultFile, password: string): Promise<{ value: T; key: StoredKey }> {
-  const raw = await Promise.any(file.slots.map((slot) => openSlot(slot, password, file.iterations)));
+  const raw = await firstOk(file.slots.map((slot) => openSlot(slot, password, file.iterations)));
   const key = toBase64(raw);
   return { value: await unlockWithKey<T>(file, key), key };
 }

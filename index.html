@@ -12,6 +12,40 @@
     <link rel="icon" href="/hjem/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/hjem/icon.svg" />
     <title>Hjem</title>
+    <!-- Plain ES5 on purpose: it must run on the wall iPad (iOS 12) even if the app does not. -->
+    <script>
+      (() => {
+        var d = document.createElement('div');
+        d.style.display = 'flex';
+        d.style.flexDirection = 'column';
+        d.style.rowGap = '1px';
+        d.appendChild(document.createElement('div'));
+        d.appendChild(document.createElement('div'));
+        document.documentElement.appendChild(d);
+        if (d.scrollHeight !== 1) document.documentElement.className += ' no-flex-gap';
+        document.documentElement.removeChild(d);
+
+        // If the app fails to start, show why instead of an empty page.
+        function show(msg) {
+          var root = document.getElementById('root');
+          if (!root || root.childNodes.length) return;
+          root.innerHTML =
+            '<p style="padding:24px;font:16px -apple-system,sans-serif;color:#e6edf3">' +
+            'Hjem kunne ikke starte.<br><small style="color:#8a96a3"></small></p>';
+          root.querySelector('small').textContent = String(msg);
+        }
+        window.addEventListener('error', (e) => {
+          show(e.message || 'Ukjent feil');
+        });
+        window.addEventListener('unhandledrejection', (e) => {
+          // biome-ignore lint/complexity/useOptionalChain: iOS 12 has no ?. and this must run there.
+          show((e.reason && e.reason.message) || e.reason);
+        });
+        setTimeout(() => {
+          show('Ingen svar fra appen. Nettleseren kan være for gammel.');
+        }, 8000);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
