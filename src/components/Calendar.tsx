@@ -303,7 +303,7 @@ function whenText(e: CalendarEvent, day: string, heading: string | null): string
 function CalendarTitle({ main, sub }: { main: string; sub: string }) {
   return (
     <h2 className="calendar-title">
-      {main} <span className="muted">{sub}</span>
+      {main} <span className="calendar-title-sub">{sub}</span>
     </h2>
   );
 }

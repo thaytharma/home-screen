@@ -999,6 +999,14 @@ ul {
   overflow-wrap: anywhere;
 }
 
+/* "2026" or "7.–13. des.": the size of the date under the clock, so the title leads. */
+.calendar-title-sub {
+  color: var(--muted);
+  font-size: max(0.85rem, min(1.5vw, 1.05rem));
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
 .month-nav {
   flex: none;
 }
