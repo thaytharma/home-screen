@@ -1,11 +1,13 @@
+import { useCallback, useState } from 'react';
 import { Board } from './components/Board';
 import { Login } from './components/Login';
-import { Weather } from './components/Weather';
-import type { HomeConfig } from './config';
-import { useNow } from './hooks';
+import { WeatherButton, WeatherFull } from './components/Weather';
+import { type HomeConfig, refresh } from './config';
+import { useNow, usePolling } from './hooks';
 import { useStayFresh, useWakeLock } from './lib/freshness';
 import { type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock } from './lib/time';
+import { fetchForecast } from './lib/weather';
 
 const date = new Intl.DateTimeFormat('nb-NO', {
   weekday: 'long',
@@ -24,6 +26,11 @@ export function isNight(now: Date): boolean {
 
 function Dashboard({ config, onLogout }: { config: HomeConfig; onLogout: () => void }) {
   const now = useNow();
+  const { lat, lon } = config.home;
+  const loadWeather = useCallback((signal: AbortSignal) => fetchForecast(lat, lon, signal), [lat, lon]);
+  const weather = usePolling(loadWeather, refresh.weatherMs);
+  const [weatherOpen, setWeatherOpen] = useState(false);
+  const closeWeather = useCallback(() => setWeatherOpen(false), []);
   useStayFresh();
   useWakeLock();
   return (
@@ -36,7 +43,7 @@ function Dashboard({ config, onLogout }: { config: HomeConfig; onLogout: () => v
           </time>
           <span className="date">{date.format(now)}</span>
         </div>
-        <Weather lat={config.home.lat} lon={config.home.lon} />
+        <WeatherButton weather={weather} onOpen={() => setWeatherOpen(true)} />
       </header>
       <div className="boards">
         {config.boards.map((b) => (
@@ -44,6 +51,7 @@ function Dashboard({ config, onLogout }: { config: HomeConfig; onLogout: () => v
         ))}
       </div>
       <footer className="credit">Avganger fra Entur · Vær fra MET Norge</footer>
+      {weatherOpen && <WeatherFull weather={weather} onClose={closeWeather} />}
     </main>
   );
 }
