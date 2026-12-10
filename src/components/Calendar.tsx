@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Phones } from '../config';
 import { useFlip, useNow, usePlace, usePolling } from '../hooks';
 import { placeName } from '../lib/places';
-import { rememberCalendarDay } from '../lib/route';
+import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
 import { formatClock } from '../lib/time';
 import { EventDetail } from './EventDetail';
 import { PlaceMap } from './PlaceMap';
@@ -24,6 +24,9 @@ import {
   rowTimes,
   WHO_LABEL,
   type Who,
+  weekDays,
+  weekNumber,
+  weekStart,
   whoOf,
 } from '../lib/calendar';
 
@@ -39,6 +42,9 @@ const todayTitle = new Intl.DateTimeFormat('nb-NO', {
 });
 const dayTitle = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'];
+const shortDate = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+// Rows shown per day in the week view; the rest is "+n til".
+const WEEK_ROW_EVENTS = 3;
 const PEOPLE: Who[] = ['thay', 'both', 'gabbie'];
 
 const asDate = (key: string) => new Date(`${key}T12:00:00Z`);
@@ -61,6 +67,8 @@ export function Calendar({ dataKey, phones = {}, day: selected, onDay, onClose, 
   const list = useRef<HTMLOListElement>(null);
   useFlip(list);
   const [month, setMonth] = useState(selected.slice(0, 7));
+  const [mode, setMode] = useState<CalendarMode>(calendarMode);
+  const [week, setWeek] = useState(() => weekStart(selected));
   const load = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
   const { data, error } = usePolling<CalendarData>(load, REFRESH_MS);
 
@@ -88,7 +96,8 @@ export function Calendar({ dataKey, phones = {}, day: selected, onDay, onClose, 
     [addDays(today, 1)]: 'I morgen',
   };
   const heading = near[selected] ?? null;
-  const onToday = selected === today && month === today.slice(0, 7);
+  const onToday = selected === today && (mode === 'week' ? week === weekStart(today) : month === today.slice(0, 7));
+  const days = weekDays(week);
 
   // The day is kept in the URL and in this tab, so a reload or a quick reopen keeps it.
   useEffect(() => rememberCalendarDay(selected), [selected]);
@@ -97,7 +106,21 @@ export function Calendar({ dataKey, phones = {}, day: selected, onDay, onClose, 
     onDay(key);
     setOpened(null);
     if (!key.startsWith(month)) setMonth(key.slice(0, 7));
+    if (weekStart(key) !== week) setWeek(weekStart(key));
   };
+
+  const switchMode = (next: CalendarMode) => {
+    setMode(next);
+    rememberCalendarMode(next);
+    // Open the other view on the picked day.
+    setMonth(selected.slice(0, 7));
+    setWeek(weekStart(selected));
+  };
+
+  const step = (n: number) => (mode === 'week' ? setWeek(addDays(week, n * 7)) : setMonth(shiftMonth(month, n)));
+  const unit = mode === 'week' ? 'uke' : 'måned';
+  const title =
+    mode === 'week' ? `Uke ${weekNumber(week)}` : `${monthName.format(asDate(`${month}-01`))} ${month.slice(0, 4)}`;
 
   return (
     <div
@@ -134,64 +157,90 @@ export function Calendar({ dataKey, phones = {}, day: selected, onDay, onClose, 
       </header>
 
       <div className="calendar-body">
-        <section className="month" aria-label={`${monthName.format(asDate(`${month}-01`))} ${month.slice(0, 4)}`}>
+        <section className={`month mode-${mode}`} aria-label={title}>
           <div className="month-head">
             <h2>
-              <span className="month-name">{monthName.format(asDate(`${month}-01`))}</span>{' '}
-              <span className="muted">{yearName.format(asDate(`${month}-01`))}</span>
+              {mode === 'week' ? (
+                <>
+                  <span>Uke {weekNumber(week)}</span>
+                  <span className="week-range">
+                    {shortDate.format(asDate(days[0]))} – {shortDate.format(asDate(days[6]))}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="month-name">{monthName.format(asDate(`${month}-01`))}</span>{' '}
+                  <span className="muted">{yearName.format(asDate(`${month}-01`))}</span>
+                </>
+              )}
             </h2>
             <div className="month-nav">
+              <div className="mode-switch" role="group" aria-label="Visning">
+                <button type="button" aria-pressed={mode === 'week'} onClick={() => switchMode('week')}>
+                  Uke
+                </button>
+                <button type="button" aria-pressed={mode === 'month'} onClick={() => switchMode('month')}>
+                  Måned
+                </button>
+              </div>
               {/* Always shown (only disabled), so the grid never moves when you pick a day. */}
               <button type="button" className="pill small" onClick={() => pick(today)} disabled={onToday}>
                 I dag
               </button>
-              <button
-                type="button"
-                className="pill icon"
-                onClick={() => setMonth(shiftMonth(month, -1))}
-                aria-label="Forrige måned"
-              >
+              <button type="button" className="pill icon" onClick={() => step(-1)} aria-label={`Forrige ${unit}`}>
                 ‹
               </button>
-              <button
-                type="button"
-                className="pill icon"
-                onClick={() => setMonth(shiftMonth(month, 1))}
-                aria-label="Neste måned"
-              >
+              <button type="button" className="pill icon" onClick={() => step(1)} aria-label={`Neste ${unit}`}>
                 ›
               </button>
             </div>
           </div>
-          <div className="month-grid">
-            {WEEKDAYS.map((d) => (
-              <span key={d} className="weekday" aria-hidden>
-                {d}
-              </span>
-            ))}
-            {weeks.flat().map((d) => (
-              <button
-                type="button"
-                key={d.key}
-                aria-pressed={d.key === selected}
-                aria-label={dayTitle.format(asDate(d.key))}
-                className={[
-                  'day',
-                  d.inMonth ? '' : 'other',
-                  d.key === today ? 'today' : '',
-                  d.key === selected ? 'selected' : '',
-                ].join(' ')}
-                onClick={() => pick(d.key)}
-              >
-                <span className="day-number">{Number(d.key.slice(8))}</span>
-                <span className="dots" aria-hidden>
-                  {(people.get(d.key) ?? []).map((w) => (
-                    <i key={w} className={`who-${w}`} />
-                  ))}
+          {mode === 'week' ? (
+            <ol className="week-list">
+              {days.map((key, i) => (
+                <WeekDay
+                  key={key}
+                  day={key}
+                  weekday={WEEKDAYS[i]}
+                  events={eventsOnDay(events, key)}
+                  today={key === today}
+                  selected={key === selected}
+                  now={now}
+                  onPick={() => pick(key)}
+                />
+              ))}
+            </ol>
+          ) : (
+            <div className="month-grid">
+              {WEEKDAYS.map((d) => (
+                <span key={d} className="weekday" aria-hidden>
+                  {d}
                 </span>
-              </button>
-            ))}
-          </div>
+              ))}
+              {weeks.flat().map((d) => (
+                <button
+                  type="button"
+                  key={d.key}
+                  aria-pressed={d.key === selected}
+                  aria-label={dayTitle.format(asDate(d.key))}
+                  className={[
+                    'day',
+                    d.inMonth ? '' : 'other',
+                    d.key === today ? 'today' : '',
+                    d.key === selected ? 'selected' : '',
+                  ].join(' ')}
+                  onClick={() => pick(d.key)}
+                >
+                  <span className="day-number">{Number(d.key.slice(8))}</span>
+                  <span className="dots" aria-hidden>
+                    {(people.get(d.key) ?? []).map((w) => (
+                      <i key={w} className={`who-${w}`} />
+                    ))}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* The day, built like a departure board: a time badge, the title, the end time. */}
@@ -239,6 +288,54 @@ function whenText(e: CalendarEvent, day: string, heading: string | null): string
   const date = heading ?? capitalFirst(dayTitle.format(asDate(day)));
   if (badge === 'Dag') return `${date}, hele dagen`;
   return `${date} ${badge === '→' ? '' : badge}${end ? `–${end}` : ''}`.replace(/\s+–/, ' til ');
+}
+
+type WeekDayProps = {
+  day: string;
+  weekday: string;
+  events: CalendarEvent[];
+  today: boolean;
+  selected: boolean;
+  now: Date;
+  onPick: () => void;
+};
+
+// One day of the week view: the date on the left, the first events (time and title) on the right.
+function WeekDay({ day, weekday, events, today, selected, now, onPick }: WeekDayProps) {
+  const shown = events.slice(0, WEEK_ROW_EVENTS);
+  const more = events.length - shown.length;
+  return (
+    <li>
+      <button
+        type="button"
+        aria-pressed={selected}
+        aria-label={`${dayTitle.format(asDate(day))}, ${events.length ? `${events.length} avtaler` : 'ingen avtaler'}`}
+        className={['week-day', today ? 'today' : '', selected ? 'selected' : ''].join(' ')}
+        onClick={onPick}
+      >
+        <span className="week-date">
+          <span className="week-weekday">{weekday}</span>
+          <span className="day-number">{Number(day.slice(8))}</span>
+        </span>
+        <span className="week-events">
+          {shown.map((e) => {
+            const { who, title } = whoOf(e.title);
+            const { badge } = rowTimes(e, day);
+            return (
+              <span
+                key={e.id}
+                className={`week-event who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${isPast(e, now) ? ' past' : ''}`}
+              >
+                <span className="week-time">{badge === 'Dag' ? 'Hele dagen' : badge}</span>
+                <span className="week-title">{title}</span>
+              </span>
+            );
+          })}
+          {more > 0 && <span className="week-more">+{more} til</span>}
+        </span>
+      </button>
+    </li>
+  );
 }
 
 type RowProps = { event: CalendarEvent; day: string; past: boolean; onOpen: () => void };

@@ -925,6 +925,159 @@ ul {
   background: var(--who);
 }
 
+/* The dates of the week, small under "Uke 50", so the head stays one row high. */
+.week-range {
+  display: block;
+  color: var(--muted);
+  font-size: 0.55em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.month-head h2,
+.month-nav .pill {
+  white-space: nowrap;
+}
+
+/* Uke | Måned: a two-part switch, the picked part filled. */
+.mode-switch {
+  display: inline-flex;
+  margin-right: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.mode-switch button {
+  min-height: 30px;
+  padding: 2px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  touch-action: manipulation;
+}
+
+.mode-switch button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* Week view: seven equal rows, the date left and the events right. */
+.week-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-list > li {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+
+.week-day {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px 2px 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.week-day.selected {
+  background: var(--line);
+}
+
+.week-date {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 3.6em;
+}
+
+.week-weekday {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.week-date .day-number {
+  width: 2em;
+  height: 2em;
+}
+
+.week-day.today .day-number {
+  background: var(--warn);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.week-events {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: max(0.8rem, min(1.6vw, 0.95rem));
+  line-height: 1.3;
+}
+
+.week-event {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* The time in the person's colour, like the dots in the month. */
+.week-time {
+  flex: none;
+  min-width: 3.4em;
+  margin-right: 8px;
+  color: var(--who);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.week-event.maybe {
+  opacity: 0.45;
+}
+
+.week-event.past {
+  --who: var(--muted);
+  color: var(--muted);
+}
+
+.week-more {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
 /* The day list: the same rows as the departure boards. */
 .agenda.card {
   padding: 14px 16px;
@@ -1020,6 +1173,25 @@ ul {
     overflow-y: auto;
   }
 
+  .week-list {
+    flex: none;
+  }
+
+  /* Narrow: the buttons go under the title instead of pushing the page wider. */
+  .month-head {
+    flex-wrap: wrap;
+  }
+
+  .month-nav {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+
+  .week-list > li {
+    flex: none;
+    min-height: 64px;
+  }
+
   .month-grid {
     grid-template-rows: auto repeat(6, 48px);
     /* Spare height goes under the grid, not into the weekday row. */
@@ -1093,6 +1265,10 @@ ul {
 
 .no-flex-gap .day > * + * {
   margin-top: 5px;
+}
+
+.no-flex-gap .mode-switch {
+  margin-right: 0;
 }
 
 .no-flex-gap .dots > * + * {

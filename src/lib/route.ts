@@ -16,6 +16,7 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const VIEW_KEY = 'hjem.view';
 const DAY_KEY = 'hjem.calendarDay';
+const MODE_KEY = 'hjem.calendarMode';
 
 /** "Falck Ytters plass" → "falck-ytters-plass". */
 export function slug(title: string): string {
@@ -72,6 +73,25 @@ export function lastCalendarDay(maxAgeMs: number, now = Date.now()): string | nu
   if (!raw) return null;
   const [day, time] = raw.split('@');
   return DAY.test(day) && now - Number(time) <= maxAgeMs ? day : null;
+}
+
+export type CalendarMode = 'month' | 'week';
+
+/** Month or week view. Kept on the device, so the wall iPad keeps the choice. */
+export function calendarMode(): CalendarMode {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'week' ? 'week' : 'month';
+  } catch {
+    return 'month';
+  }
+}
+
+export function rememberCalendarMode(mode: CalendarMode): void {
+  try {
+    localStorage.setItem(MODE_KEY, mode);
+  } catch {
+    // Private mode on old Safari: the month view is the default, which is fine.
+  }
 }
 
 export function rememberCalendarDay(day: string, now = Date.now()): void {

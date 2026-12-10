@@ -101,6 +101,24 @@ export function coveredDays(events: CalendarEvent[]): Set<string> {
   return days;
 }
 
+/** The Monday of the week that holds the day. */
+export function weekStart(key: string): string {
+  return addDays(key, -((utc(key).getUTCDay() + 6) % 7));
+}
+
+/** The seven days (Monday first) of the week that holds the day. */
+export function weekDays(key: string): string[] {
+  const start = weekStart(key);
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+}
+
+/** ISO week number, as used in Norway: week 1 holds the first Thursday of the year. */
+export function weekNumber(key: string): number {
+  const thursday = utc(addDays(weekStart(key), 3));
+  const jan1 = Date.UTC(thursday.getUTCFullYear(), 0, 1);
+  return Math.floor((thursday.getTime() - jan1) / 86_400_000 / 7) + 1;
+}
+
 export type GridDay = { key: string; inMonth: boolean };
 
 /** The weeks of a month, Monday first, with the days of the months around it. */

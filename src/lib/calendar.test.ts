@@ -11,6 +11,9 @@ import {
   peopleByDay,
   rowTimes,
   shiftMonth,
+  weekDays,
+  weekNumber,
+  weekStart,
   span,
   timeLabel,
   type CalendarEvent,
@@ -326,5 +329,34 @@ END:VCALENDAR`;
       new Date('2026-12-20T00:00:00Z'),
     );
     expect(Object.keys(e).sort()).toEqual(['allDay', 'end', 'id', 'start', 'title']);
+  });
+});
+
+describe('weeks', () => {
+  it('starts on Monday', () => {
+    expect(weekStart('2026-12-10')).toBe('2026-12-07');
+    expect(weekStart('2026-12-07')).toBe('2026-12-07');
+    expect(weekStart('2026-12-13')).toBe('2026-12-07');
+    expect(weekStart('2027-01-01')).toBe('2026-12-28');
+  });
+
+  it('lists seven days', () => {
+    expect(weekDays('2026-12-31')).toEqual([
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+      '2026-12-31',
+      '2027-01-01',
+      '2027-01-02',
+      '2027-01-03',
+    ]);
+  });
+
+  it('gives the ISO week number', () => {
+    expect(weekNumber('2026-12-10')).toBe(50);
+    expect(weekNumber('2026-12-31')).toBe(53);
+    expect(weekNumber('2027-01-03')).toBe(53);
+    expect(weekNumber('2027-01-04')).toBe(1);
+    expect(weekNumber('2025-12-29')).toBe(1);
   });
 });
