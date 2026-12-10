@@ -2,6 +2,7 @@ import {
   daySummary,
   parseForecast,
   parseNowcast,
+  precipitationNow,
   precipitationText,
   restOfDay,
   symbolIcon,
@@ -146,5 +147,43 @@ describe('Yr-style texts', () => {
       1,
     ]);
     expect(parseNowcast(json('temporarily unavailable')).rates).toEqual([]);
+  });
+});
+
+describe('precipitationNow', () => {
+  const now = new Date('2026-12-10T15:00:00Z');
+  const cast = (rate: number[], symbol: string | null, temperature = 5) => ({
+    temperature,
+    feelsLike: null,
+    wind: 2,
+    windFrom: null,
+    symbol,
+    rates: rate.map((r, i) => ({ time: new Date(now.getTime() + i * 5 * 60_000), rate: r })),
+  });
+
+  it('is null when it is dry now, even if it rains later', () => {
+    expect(precipitationNow(cast([0, 0, 2], 'rain'), now)).toBeNull();
+  });
+
+  it('grades the radar rate like Yr', () => {
+    expect(precipitationNow(cast([0.4], 'lightrain'), now)).toEqual({ kind: 'rain', level: 'light', rate: 0.4 });
+    expect(precipitationNow(cast([2], 'rain'), now)?.level).toBe('moderate');
+    expect(precipitationNow(cast([6], 'heavyrain'), now)?.level).toBe('heavy');
+  });
+
+  it('takes the kind from the symbol, else from the temperature', () => {
+    expect(precipitationNow(cast([1], 'snow'), now)?.kind).toBe('snow');
+    expect(precipitationNow(cast([1], 'lightsleet'), now)?.kind).toBe('sleet');
+    expect(precipitationNow(cast([1], 'cloudy', -3), now)?.kind).toBe('snow');
+    expect(precipitationNow(cast([1], 'cloudy', 1), now)?.kind).toBe('sleet');
+  });
+
+  it('uses the symbol without radar cover', () => {
+    expect(precipitationNow(cast([], 'heavysnow_night', -2), now)).toEqual({
+      kind: 'snow',
+      level: 'heavy',
+      rate: null,
+    });
+    expect(precipitationNow(cast([], 'partlycloudy_day'), now)).toBeNull();
   });
 });

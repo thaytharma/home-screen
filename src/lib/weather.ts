@@ -294,3 +294,36 @@ export function restOfDay(hours: WeatherPoint[], now: Date, max = 8): WeatherPoi
   const step = Math.ceil(list.length / max);
   return list.filter((_, i) => i % step === 0).slice(0, max);
 }
+
+export type PrecipitationKind = 'rain' | 'sleet' | 'snow';
+export type PrecipitationLevel = 'light' | 'moderate' | 'heavy';
+export type PrecipitationNow = { kind: PrecipitationKind; level: PrecipitationLevel; rate: number | null };
+
+// Yr's limits in mm/h: under 1 is light, 4 and more is heavy.
+const LIGHT_BELOW = 1;
+const HEAVY_FROM = 4;
+
+function kindOf(symbol: string | null, temperature: number): PrecipitationKind {
+  if (symbol?.includes('sleet')) return 'sleet';
+  if (symbol?.includes('snow')) return 'snow';
+  if (symbol?.includes('rain')) return 'rain';
+  if (temperature <= 0) return 'snow';
+  if (temperature <= 2) return 'sleet';
+  return 'rain';
+}
+
+/** What falls right now, from the radar, or from the symbol without radar cover. */
+export function precipitationNow(nowcast: Nowcast, now: Date): PrecipitationNow | null {
+  const kind = kindOf(nowcast.symbol, nowcast.temperature);
+  if (nowcast.rates.length > 0) {
+    const current = nowcast.rates.filter((r) => r.time.getTime() <= now.getTime() + 2.5 * 60_000).pop();
+    const rate = (current ?? nowcast.rates[0]).rate;
+    if (rate < WET) return null;
+    const level = rate < LIGHT_BELOW ? 'light' : rate < HEAVY_FROM ? 'moderate' : 'heavy';
+    return { kind, level, rate };
+  }
+  const symbol = nowcast.symbol ?? '';
+  if (!/rain|sleet|snow/.test(symbol)) return null;
+  const level = symbol.startsWith('light') ? 'light' : symbol.startsWith('heavy') ? 'heavy' : 'moderate';
+  return { kind, level, rate: null };
+}

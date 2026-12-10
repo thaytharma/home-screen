@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Board } from './components/Board';
 import { Calendar } from './components/Calendar';
 import { Login } from './components/Login';
+import { Precipitation } from './components/Precipitation';
 import { WeatherFull, WeatherPanel } from './components/Weather';
 import { type HomeConfig, refresh } from './config';
 import { useNow, usePolling } from './hooks';
@@ -9,7 +10,7 @@ import { useStayFresh, useWakeLock } from './lib/freshness';
 import { type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock } from './lib/time';
 import { airportBusActive, fetchCalendar } from './lib/calendar';
-import { fetchForecast, fetchNowcast } from './lib/weather';
+import { fetchForecast, fetchNowcast, precipitationNow } from './lib/weather';
 
 const date = new Intl.DateTimeFormat('nb-NO', {
   weekday: 'long',
@@ -88,6 +89,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
           Vær fra MET Norge
         </p>
       </header>
+      <Precipitation now={nowcast.data ? precipitationNow(nowcast.data, now) : null} />
       <div className="boards">
         {config.boards.map((b) => (
           <Board key={b.title} board={b} now={now} airportBus={airportBus} />
