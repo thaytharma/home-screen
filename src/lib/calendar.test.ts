@@ -1,15 +1,16 @@
 import {
   addDays,
   airportBusActive,
-  type CalendarEvent,
   coveredDays,
   eventsOnDay,
+  isMaybe,
   monthGrid,
   peopleByDay,
+  rowTimes,
   shiftMonth,
   span,
-  rowTimes,
   timeLabel,
+  type CalendarEvent,
   whoOf,
 } from './calendar';
 import { parseIcs } from './ics';
@@ -200,5 +201,13 @@ describe('rowTimes', () => {
     expect(
       rowTimes({ id: 'a', title: 'Fri', start: '2026-12-10', end: '2026-12-11', allDay: true }, '2026-12-10'),
     ).toEqual({ badge: 'Dag', end: '' });
+  });
+});
+
+describe('isMaybe', () => {
+  it('finds "kanskje" in any case', () => {
+    expect(isMaybe('T&G: Grød (kanskje)')).toBe(true);
+    expect(isMaybe('Kanskje kino')).toBe(true);
+    expect(isMaybe('G: Reformer Strength')).toBe(false);
   });
 });

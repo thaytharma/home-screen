@@ -6,6 +6,7 @@ import {
   dayKey,
   eventsOnDay,
   fetchCalendar,
+  isMaybe,
   monthGrid,
   NOT_SET_UP,
   peopleByDay,
@@ -172,7 +173,7 @@ export function Calendar({ dataKey, onClose, onLogout }: Props) {
               const { who, title } = whoOf(e.title);
               const { badge, end } = rowTimes(e, selected);
               return (
-                <li key={`${e.id}-${selected}`} className={`who-${who ?? 'other'}`}>
+                <li key={`${e.id}-${selected}`} className={`who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}`}>
                   <span className="line when-badge" title={who ? WHO_LABEL[who] : undefined}>
                     {badge}
                   </span>

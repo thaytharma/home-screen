@@ -175,3 +175,8 @@ export function airportBusActive(events: CalendarEvent[], now: Date): boolean {
     return t >= start - AIRPORT_BUS_BEFORE_MS && t <= end;
   });
 }
+
+/** "Kanskje" anywhere in the title: a plan that is not sure yet. */
+export function isMaybe(title: string): boolean {
+  return /kanskje/i.test(title);
+}

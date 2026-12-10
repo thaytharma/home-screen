@@ -890,6 +890,11 @@ ul {
   white-space: nowrap;
 }
 
+/* "Kanskje" in the title: faded, because it is not sure yet. */
+.events li.maybe {
+  opacity: 0.45;
+}
+
 /* Whose it is, in their colour, so the row reads without the legend. */
 .event-who {
   color: var(--who);
