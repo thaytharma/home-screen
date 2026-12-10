@@ -41,3 +41,39 @@ export function usePolling<T>(load: (signal: AbortSignal) => Promise<T>, interva
 
   return state;
 }
+
+/** How many rows fit: the first row has no top border, the others do. */
+export function rowsThatFit(height: number, first: number, next: number): number {
+  if (first <= 0 || height < first) return 0;
+  return 1 + Math.floor((height - first) / Math.max(next, 1));
+}
+
+// Every card shows the same number of rows: the most that fit in the tightest
+// card. Measured every second and on resize, because notes come and go.
+// iOS 12 has no ResizeObserver, so this polls.
+export function useEqualRows(selector: string): number | null {
+  const [rows, setRows] = useState<number | null>(null);
+  useEffect(() => {
+    const measure = () => {
+      let least: number | null = null;
+      const lists = document.querySelectorAll<HTMLElement>(selector);
+      for (let i = 0; i < lists.length; i++) {
+        const items = lists[i].children;
+        if (items.length === 0) continue;
+        const first = (items[0] as HTMLElement).offsetHeight;
+        const next = items.length > 1 ? (items[1] as HTMLElement).offsetHeight : first + 1;
+        const fit = rowsThatFit(lists[i].clientHeight, first, next);
+        least = least === null ? fit : Math.min(least, fit);
+      }
+      setRows((old) => (old === least ? old : least));
+    };
+    measure();
+    const id = setInterval(measure, 1000);
+    window.addEventListener('resize', measure);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('resize', measure);
+    };
+  }, [selector]);
+  return rows;
+}
