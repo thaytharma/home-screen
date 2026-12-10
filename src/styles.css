@@ -1222,10 +1222,23 @@ ul {
   color: var(--muted);
 }
 
-/* Whose it is, in their colour, so the row reads without the legend. */
+/* Whose it is, as plain text: the time already carries the person's colour,
+   so the name only helps when the legend is hidden (portrait). */
 .event-who {
-  color: var(--who);
-  font-weight: 600;
+  color: inherit;
+  font-weight: 500;
+}
+
+/* The details view has no time badge, so the name gets a dot like the legend. */
+.event-detail .event-who::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: var(--who);
+  vertical-align: 0.05em;
 }
 
 .event-end {
