@@ -1356,6 +1356,13 @@ ul {
   color: #4c9aff;
 }
 
+/* The mm after the weather word: centred on the word, not on its baseline. */
+.destination .aimed.rain {
+  vertical-align: 0.25em;
+}
+
+
+
 .wind-icon {
   transform-origin: 50% 50%;
 }
