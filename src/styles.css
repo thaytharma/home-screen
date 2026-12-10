@@ -1349,6 +1349,13 @@ ul {
   margin-top: 2px;
 }
 
+/* iOS 12 lays out a growing grid row as if it had its max height (2.6em), so
+   the badge and text sit too low and the next row's line cuts the badge.
+   There the rows keep their natural height instead of sharing the spare room. */
+.no-flex-gap .departures > li {
+  flex: none;
+}
+
 /* Weather card on the main screen: the same rows as a departure board. */
 
 .weather-panel,
