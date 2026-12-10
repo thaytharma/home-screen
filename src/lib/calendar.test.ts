@@ -315,6 +315,7 @@ END:VCALENDAR`;
     expect(e.timeZone).toBeUndefined();
     expect(JSON.stringify(e)).not.toContain('@');
     expect(durationText(e)).toBe('1 t 30 min');
+    expect(durationText({ ...e, start: '2026-01-21T14:00:00Z', end: '2026-01-24T08:00:00Z' })).toBe('2 dager 18 t');
     expect(e.alarms?.map(alarmText)).toEqual(['15 min før', '1 dag før']);
   });
 

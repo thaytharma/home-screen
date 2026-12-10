@@ -227,7 +227,12 @@ export function durationText(e: CalendarEvent): string {
     );
     return days === 1 ? '1 dag' : `${days} dager`;
   }
-  return minutesText(Math.round((Date.parse(e.end) - Date.parse(e.start)) / 60_000));
+  const min = Math.round((Date.parse(e.end) - Date.parse(e.start)) / 60_000);
+  if (min < 1440) return minutesText(min);
+  // Over a day: "2 dager 18 t" reads better than "66 t".
+  const days = Math.floor(min / 1440);
+  const rest = Math.round((min % 1440) / 60);
+  return `${days === 1 ? '1 dag' : `${days} dager`}${rest ? ` ${rest} t` : ''}`;
 }
 
 const alarmTime = new Intl.DateTimeFormat('nb-NO', {
