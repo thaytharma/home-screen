@@ -1131,9 +1131,11 @@ ul {
   overflow-y: auto;
 }
 
-/* The list scrolls, so rows keep their full height (a map row is tall). */
+/* The list scrolls, so rows keep their full height (a map row is tall).
+   No board max-height here, or a map spills over the next row. */
 .agenda .events > li {
   flex: none;
+  max-height: none;
 }
 
 /* The time badge takes the colour of who the event is for, like a line colour. */
