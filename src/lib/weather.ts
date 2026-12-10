@@ -164,7 +164,24 @@ export async function fetchNowcast(lat: number, lon: number, signal?: AbortSigna
 // Below this, Yr says it stays dry.
 const WET = 0.1;
 
-/** A short line like Yr: "Opphold neste 90 min", "Regn om 20 min". */
+/** "om 20 min", "om ca. 1 time", "om ca. 1,5 time": minutes only under an hour. */
+function inTime(minutes: number): string {
+  if (minutes < 60) return `om ${minutes} min`;
+  if (minutes < 80) return 'om ca. 1 time';
+  if (minutes < 105) return 'om ca. 1,5 time';
+  return 'om ca. 2 timer';
+}
+
+/** "de neste to timene", "den neste timen": the radar covers about two hours. */
+function forTime(minutes: number): string {
+  if (minutes >= 100) return 'de neste to timene';
+  if (minutes >= 80) return 'den neste halvannen timen';
+  if (minutes >= 50) return 'den neste timen';
+  if (minutes >= 25) return 'den neste halvtimen';
+  return 'de neste minuttene';
+}
+
+/** A short line like Yr: "Opphold de neste to timene", "Nedbør om 20 min". */
 export function precipitationText(rates: { time: Date; rate: number }[], now: Date): string | null {
   const ahead = rates.filter((r) => r.time.getTime() >= now.getTime() - 5 * 60_000);
   if (ahead.length < 2) return null;
@@ -172,8 +189,8 @@ export function precipitationText(rates: { time: Date; rate: number }[], now: Da
   const span = minutesTo(ahead[ahead.length - 1].time);
   const wetNow = ahead[0].rate >= WET;
   const change = ahead.find((r) => r.rate >= WET !== wetNow);
-  if (wetNow) return change ? `Opphold om ${minutesTo(change.time)} min` : `Nedbør neste ${span} min`;
-  return change ? `Nedbør om ${minutesTo(change.time)} min` : `Opphold neste ${span} min`;
+  if (wetNow) return change ? `Opphold ${inTime(minutesTo(change.time))}` : `Nedbør ${forTime(span)}`;
+  return change ? `Nedbør ${inTime(minutesTo(change.time))}` : `Opphold ${forTime(span)}`;
 }
 
 const BEAUFORT: [number, string][] = [

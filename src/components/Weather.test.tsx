@@ -62,7 +62,7 @@ describe('weather', () => {
     expect(screen.getByRole('heading', { name: 'Testgata' })).toBeInTheDocument();
     expect(screen.getByText('føles -4°')).toBeInTheDocument();
     expect(screen.getByText('Klarvær')).toBeInTheDocument();
-    expect(screen.getByText('Opphold neste 15 min')).toBeInTheDocument();
+    expect(screen.getByText('Opphold de neste minuttene.')).toBeInTheDocument();
     expect(screen.getByText('Klarvær nå og skyet i ettermiddag.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Vis hele værvarselet' }));
     expect(screen.getByRole('dialog', { name: 'Været' })).toBeInTheDocument();

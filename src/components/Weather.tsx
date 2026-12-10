@@ -142,7 +142,7 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
   const symbol = nc?.symbol ?? data.now.symbol;
   const summary = daySummary(symbol, data.hours, now);
   const rain = nc ? precipitationText(nc.rates, now) : null;
-  const rainSoon = rain !== null && !rain.startsWith('Opphold neste');
+  const rainSoon = rain !== null && /^Nedbør|^Opphold om/.test(rain);
   const hours = data.hours.filter((h) => h.time > now).slice(0, 14);
 
   return (
@@ -198,11 +198,13 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
           </li>
         ))}
       </ol>
+      {/* One line, like a notice under a board: the radar, then the rest of the day. */}
       {(rain || summary) && (
-        <ul className="situations weather-notes">
-          {rain && <li className={rainSoon ? undefined : 'muted'}>{rain}</li>}
-          {summary && <li className="muted">{summary}</li>}
-        </ul>
+        <p className="situations weather-notes">
+          {rain && <span className={rainSoon ? undefined : 'muted'}>{rain}.</span>}
+          {rain && summary && ' '}
+          {summary && <span className="muted">{summary}</span>}
+        </p>
       )}
     </section>
   );

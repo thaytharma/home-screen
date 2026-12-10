@@ -59,10 +59,14 @@ describe('Yr-style texts', () => {
   const now = at('2026-12-10T15:00:00Z');
 
   it('says when it rains or stops, from the radar', () => {
-    expect(precipitationText(rates(Array(19).fill(0)), now)).toBe('Opphold neste 90 min');
+    expect(precipitationText(rates(Array(23).fill(0)), now)).toBe('Opphold de neste to timene');
+    expect(precipitationText(rates(Array(19).fill(0)), now)).toBe('Opphold den neste halvannen timen');
+    expect(precipitationText(rates(Array(13).fill(0)), now)).toBe('Opphold den neste timen');
     expect(precipitationText(rates([0, 0, 0, 0, 0.5, 1]), now)).toBe('Nedbør om 20 min');
+    expect(precipitationText(rates([...Array(14).fill(0), 1]), now)).toBe('Nedbør om ca. 1 time');
+    expect(precipitationText(rates([...Array(18).fill(1), 0]), now)).toBe('Opphold om ca. 1,5 time');
     expect(precipitationText(rates([1, 1, 0, 0]), now)).toBe('Opphold om 10 min');
-    expect(precipitationText(rates([1, 1, 1]), now)).toBe('Nedbør neste 10 min');
+    expect(precipitationText(rates([1, 1, 1]), now)).toBe('Nedbør de neste minuttene');
     expect(precipitationText([], now)).toBeNull();
   });
 

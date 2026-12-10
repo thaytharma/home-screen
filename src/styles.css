@@ -1067,6 +1067,9 @@ ul {
 
 .weather-notes {
   flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Shown in a board heading when the calendar has a Flybussen trip. */
