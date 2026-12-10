@@ -17,6 +17,10 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const VIEW_KEY = 'hjem.view';
 const DAY_KEY = 'hjem.calendarDay';
 const MODE_KEY = 'hjem.calendarMode';
+// Marks the history steps this page load made. Only those are closed with a back
+// step; any other step (from before a reload, or another page) could leave the app.
+const PAGE_ID = `${Date.now()}-${Math.random()}`;
+type StepState = { hjem?: string } | null;
 
 /** "Falck Ytters plass" → "falck-ytters-plass". */
 export function slug(title: string): string {
@@ -103,9 +107,14 @@ export function rememberCalendarDay(day: string, now = Date.now()): void {
 function initialRoute(): Route {
   const route = parseRoute(window.location.pathname);
   if (route.view !== 'home') return route;
+  // An unknown path ("/hjem/false") shows the main screen, so give it the main URL.
+  const homePath = routePath(route);
+  if (window.location.pathname !== homePath) window.history.replaceState(null, '', homePath);
   const saved = read(VIEW_KEY);
   const restored = saved ? parseRoute(saved) : route;
-  if (restored.view !== 'home') window.history.replaceState({ hjem: true }, '', routePath(restored));
+  // The restored view goes on top of /hjem/ as its own step, so closing it (a
+  // back step) lands on the main screen and never on the page before this one.
+  if (restored.view !== 'home') window.history.pushState({ hjem: PAGE_ID }, '', routePath(restored));
   return restored;
 }
 
@@ -128,15 +137,15 @@ export function useRoute() {
     // pathname is percent-encoded ("v%C3%A6r"), so compare the encoded form.
     if (encodeURI(path) !== window.location.pathname) {
       if (replace) window.history.replaceState(window.history.state, '', path);
-      else window.history.pushState({ hjem: true }, '', path);
+      else window.history.pushState({ hjem: PAGE_ID }, '', path);
     }
     setRoute(next);
   }, []);
 
   /** Back to the main screen: a browser back step when we opened the view, so Back works too. */
   const home = useCallback(() => {
-    const state = window.history.state as { hjem?: boolean } | null;
-    if (state?.hjem && window.history.length > 1) window.history.back();
+    const state = window.history.state as StepState;
+    if (state?.hjem === PAGE_ID) window.history.back();
     else {
       window.history.replaceState(null, '', routePath({ view: 'home' }));
       setRoute({ view: 'home' });
