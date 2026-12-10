@@ -23,7 +23,7 @@ function temp(t: number): string {
   return `${Math.round(t)}°`;
 }
 
-type FullProps = { weather: Polled<Forecast>; onClose: () => void };
+type FullProps = { weather: Polled<Forecast>; now: Date; onClose: () => void };
 
 const shortDay = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', timeZone: 'Europe/Oslo' });
 const dayBadge = (date: string) => capital(shortDay.format(new Date(`${date}T12:00:00`)).replace('.', ''));
@@ -49,7 +49,7 @@ function BoardHead({ title, labels, children }: { title: string; labels: string[
 
 // The full forecast, built like the stop view: two boards side by side, with
 // the same rows as the weather card. Hours on the left, days on the right.
-export function WeatherFull({ weather, onClose }: FullProps) {
+export function WeatherFull({ weather, now, onClose }: FullProps) {
   const { data, error } = weather;
 
   useEffect(() => {
@@ -62,8 +62,15 @@ export function WeatherFull({ weather, onClose }: FullProps) {
     };
   }, [onClose]);
 
-  const todayKey = osloDay.format(new Date());
+  const todayKey = osloDay.format(now);
   const today = data?.days.find((d) => d.date === todayKey);
+  // Only hours still to come, like the weather card, so the list moves on each hour.
+  const hours = data ? data.hours.filter((h) => h.time > now).slice(0, 24) : [];
+  // The same slide and fade as the boards when the hour or the forecast changes.
+  const hoursList = useRef<HTMLOListElement>(null);
+  const daysList = useRef<HTMLOListElement>(null);
+  useFlip(hoursList);
+  useFlip(daysList);
 
   return (
     <div className="overlay stop-full" role="dialog" aria-modal="true" aria-label="Været">
@@ -93,8 +100,8 @@ export function WeatherFull({ weather, onClose }: FullProps) {
                   </span>
                 )}
               </BoardHead>
-              <ol className="departures">
-                <li className="weather-now">
+              <ol className="departures" ref={hoursList}>
+                <li className="weather-now" data-key="now">
                   <span className="line hour">Nå</span>
                   <span className="destination">
                     <span className="row-icon" aria-hidden>
@@ -103,12 +110,14 @@ export function WeatherFull({ weather, onClose }: FullProps) {
                     {capital(symbolWord(data.now.symbol) ?? '')}
                   </span>
                   <span className="time">
-                    <span>{temp(data.now.temperature)}</span>
+                    <span key={temp(data.now.temperature)} className="tick">
+                      {temp(data.now.temperature)}
+                    </span>
                     {data.now.precipitation > 0 && <span className="aimed rain">{data.now.precipitation} mm</span>}
                   </span>
                 </li>
-                {data.hours.slice(0, 24).map((h) => (
-                  <li key={h.time.toISOString()}>
+                {hours.map((h) => (
+                  <li key={h.time.toISOString()} data-key={h.time.toISOString()}>
                     <span className="line hour">{hour.format(h.time)}</span>
                     <span className="destination">
                       <span className="row-icon" aria-hidden>
@@ -117,7 +126,9 @@ export function WeatherFull({ weather, onClose }: FullProps) {
                       {capital(symbolWord(h.symbol) ?? '')}
                     </span>
                     <span className="time">
-                      <span>{temp(h.temperature)}</span>
+                      <span key={temp(h.temperature)} className="tick">
+                        {temp(h.temperature)}
+                      </span>
                       {h.precipitation > 0 && <span className="aimed rain">{h.precipitation} mm</span>}
                     </span>
                   </li>
@@ -133,9 +144,9 @@ export function WeatherFull({ weather, onClose }: FullProps) {
                   </span>
                 )}
               </BoardHead>
-              <ol className="departures">
+              <ol className="departures" ref={daysList}>
                 {data.days.map((d) => (
-                  <li key={d.date} className={d.date === todayKey ? 'weather-now' : undefined}>
+                  <li key={d.date} data-key={d.date} className={d.date === todayKey ? 'weather-now' : undefined}>
                     <span className="line hour">{d.date === todayKey ? 'I dag' : dayBadge(d.date)}</span>
                     <span className="destination">
                       <span className="row-icon" aria-hidden>
@@ -144,7 +155,7 @@ export function WeatherFull({ weather, onClose }: FullProps) {
                       {capital(symbolWord(d.symbol) ?? '')}
                     </span>
                     <span className="time">
-                      <span>
+                      <span key={`${temp(d.max)}${temp(d.min)}`} className="tick">
                         {temp(d.max)} <span className="day-min">{temp(d.min)}</span>
                       </span>
                       {d.precipitation > 0 && <span className="aimed rain">{d.precipitation} mm</span>}
@@ -256,7 +267,9 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
               {capital(symbolWord(h.symbol) ?? '')}
             </span>
             <span className="time">
-              <span>{temp(h.temperature)}</span>
+              <span key={temp(h.temperature)} className="tick">
+                {temp(h.temperature)}
+              </span>
               {h.precipitation > 0 && <span className="aimed rain">{h.precipitation} mm</span>}
             </span>
           </li>

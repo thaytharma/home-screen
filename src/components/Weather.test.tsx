@@ -50,7 +50,7 @@ function Harness() {
   return (
     <>
       <WeatherPanel weather={weather} nowcast={nowcast} now={now} place="Testgata" onOpen={() => setOpen(true)} />
-      {open && <WeatherFull weather={weather} onClose={() => setOpen(false)} />}
+      {open && <WeatherFull weather={weather} now={now} onClose={() => setOpen(false)} />}
     </>
   );
 }

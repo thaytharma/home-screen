@@ -100,7 +100,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
           onOpen={() => setWeatherOpen(true)}
         />
       </div>
-      {weatherOpen && <WeatherFull weather={weather} onClose={closeWeather} />}
+      {weatherOpen && <WeatherFull weather={weather} now={now} onClose={closeWeather} />}
       {stop && <StopFull board={stop} now={now} airportBus={airportBus} onClose={closeStop} />}
       {calendarOpen && (
         <Calendar dataKey={dataKey} phones={config.phones} onClose={closeCalendar} onLogout={onLogout} />
