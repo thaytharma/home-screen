@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Phones } from '../config';
-import { usePolling } from '../hooks';
+import { useNow, usePolling } from '../hooks';
 import { placeName } from '../lib/places';
 import { EventDetail } from './EventDetail';
 import { PlaceMap, usePlace } from './PlaceMap';
@@ -12,6 +12,7 @@ import {
   eventsOnDay,
   fetchCalendar,
   isMaybe,
+  isPast,
   monthGrid,
   NOT_SET_UP,
   peopleByDay,
@@ -41,6 +42,7 @@ export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
   const today = dayKey(new Date());
   const [selected, setSelected] = useState(today);
   const [opened, setOpened] = useState<CalendarEvent | null>(null);
+  const now = useNow(30_000);
   const [month, setMonth] = useState(today.slice(0, 7));
   const load = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
   const { data, error } = usePolling<CalendarData>(load, REFRESH_MS);
@@ -177,7 +179,13 @@ export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
           {data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
           <ol className="departures events">
             {dayEvents.map((e) => (
-              <EventRow key={`${e.id}-${selected}`} event={e} day={selected} onOpen={() => setOpened(e)} />
+              <EventRow
+                key={`${e.id}-${selected}`}
+                event={e}
+                day={selected}
+                past={isPast(e, now)}
+                onOpen={() => setOpened(e)}
+              />
             ))}
           </ol>
         </section>
@@ -201,10 +209,10 @@ function whenText(e: CalendarEvent, day: string, heading: string | null): string
   return `${date} ${badge === '→' ? '' : badge}${end ? `–${end}` : ''}`.replace(/\s+–/, ' til ');
 }
 
-type RowProps = { event: CalendarEvent; day: string; onOpen: () => void };
+type RowProps = { event: CalendarEvent; day: string; past: boolean; onOpen: () => void };
 
 // A row of the day list. With a place it gets a small map, and the row opens the details.
-function EventRow({ event: e, day, onOpen }: RowProps) {
+function EventRow({ event: e, day, past, onOpen }: RowProps) {
   const { who, title } = whoOf(e.title);
   const { badge, end } = rowTimes(e, day);
   const { point } = usePlace(e);
@@ -238,7 +246,9 @@ function EventRow({ event: e, day, onOpen }: RowProps) {
     </>
   );
   return (
-    <li className={`who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${e.location ? ' has-place' : ''}`}>
+    <li
+      className={`who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${past ? ' past' : ''}${e.location ? ' has-place' : ''}`}
+    >
       {e.location ? (
         <button type="button" className="event-open" onClick={onOpen} aria-label={`${title}, vis kart`}>
           {content}

@@ -4,6 +4,7 @@ import {
   coveredDays,
   eventsOnDay,
   isMaybe,
+  isPast,
   monthGrid,
   peopleByDay,
   rowTimes,
@@ -239,5 +240,18 @@ END:VCALENDAR`;
   it('reads GEO, and leaves it out when there is none', () => {
     expect(parseIcs(wrap('GEO:59.9;10.7'), from, to)[0].geo).toEqual({ lat: 59.9, lon: 10.7 });
     expect(parseIcs(wrap('X-NOTE:none'), from, to)[0].geo).toBeUndefined();
+  });
+});
+
+describe('isPast', () => {
+  const now = new Date('2026-12-11T12:00:00Z');
+  it('is past when the end has passed', () => {
+    expect(isPast(timed('2026-12-11T08:00:00Z', '2026-12-11T09:00:00Z'), now)).toBe(true);
+    expect(isPast(timed('2026-12-11T11:30:00Z', '2026-12-11T12:30:00Z'), now)).toBe(false);
+  });
+  it('keeps an all-day event until the day is over', () => {
+    const allDay = (start: string, end: string): CalendarEvent => ({ id: 'a', title: 'Fri', start, end, allDay: true });
+    expect(isPast(allDay('2026-12-11', '2026-12-12'), now)).toBe(false);
+    expect(isPast(allDay('2026-12-10', '2026-12-11'), now)).toBe(true);
   });
 });

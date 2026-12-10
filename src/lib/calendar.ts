@@ -182,3 +182,9 @@ export function airportBusActive(events: CalendarEvent[], now: Date): boolean {
 export function isMaybe(title: string): boolean {
   return /kanskje/i.test(title);
 }
+
+/** The event is over: its end has passed. An all-day event is over the day after. */
+export function isPast(e: CalendarEvent, now: Date): boolean {
+  if (e.allDay) return e.end.slice(0, 10) <= dayKey(now);
+  return new Date(e.end).getTime() <= now.getTime();
+}

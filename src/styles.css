@@ -900,6 +900,17 @@ ul {
   opacity: 0.45;
 }
 
+/* Over: grey instead of the person's colour, so it reads as done, not as unsure. */
+.events li.past {
+  --who: var(--muted);
+  color: var(--muted);
+}
+
+.events li.past .line.when-badge {
+  background: var(--line);
+  color: var(--muted);
+}
+
 /* Whose it is, in their colour, so the row reads without the legend. */
 .event-who {
   color: var(--who);
@@ -1430,4 +1441,10 @@ ul {
   .place-map.thumb {
     display: none;
   }
+}
+
+/* A past event's map, grey like the rest of its row. */
+.events li.past .place-map {
+  filter: grayscale(1);
+  opacity: 0.5;
 }
