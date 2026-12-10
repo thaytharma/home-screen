@@ -113,6 +113,8 @@ type PanelProps = {
   weather: Polled<Forecast>;
   nowcast: Polled<Nowcast>;
   now: Date;
+  /** The place the weather is for, as the card title. */
+  place: string;
   onOpen: () => void;
 };
 
@@ -120,15 +122,15 @@ const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1
 
 // The weather card on the main screen, built like a departure board: one row
 // for now, then one row per hour. Tap it for the full forecast.
-export function WeatherPanel({ weather, nowcast, now, onOpen }: PanelProps) {
+export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProps) {
   const { data, error } = weather;
   const nc = nowcast.data;
   const stale = Boolean(error || nowcast.error);
   if (!data) {
     return (
-      <section className="card board weather-panel" aria-label="Været">
+      <section className="card board weather-panel" aria-label={`Været på ${place}`}>
         <header className="card-head">
-          <h2>Været</h2>
+          <h2>{place}</h2>
         </header>
         <p className="muted">{error ? 'Ingen værdata' : 'Henter været …'}</p>
       </section>
@@ -144,11 +146,11 @@ export function WeatherPanel({ weather, nowcast, now, onOpen }: PanelProps) {
   const hours = data.hours.filter((h) => h.time > now).slice(0, 14);
 
   return (
-    <section className="card board weather-panel" aria-label="Været">
+    <section className="card board weather-panel" aria-label={`Været på ${place}`}>
       {/* One button over the whole card: tap anywhere to see the full forecast. */}
       <button type="button" className="wp-open" onClick={onOpen} aria-label="Vis hele værvarselet" />
       <header className="card-head">
-        <h2>Været</h2>
+        <h2>{place}</h2>
         {stale ? (
           <span className="stale">Ikke oppdatert</span>
         ) : (

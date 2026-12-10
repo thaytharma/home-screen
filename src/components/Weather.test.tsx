@@ -49,7 +49,7 @@ function Harness() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <WeatherPanel weather={weather} nowcast={nowcast} now={now} onOpen={() => setOpen(true)} />
+      <WeatherPanel weather={weather} nowcast={nowcast} now={now} place="Testgata" onOpen={() => setOpen(true)} />
       {open && <WeatherFull weather={weather} onClose={() => setOpen(false)} />}
     </>
   );
@@ -59,6 +59,7 @@ describe('weather', () => {
   it('shows the weather card like Yr, opens the full view on tap and closes it', () => {
     render(<Harness />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Testgata' })).toBeInTheDocument();
     expect(screen.getByText('føles -4°')).toBeInTheDocument();
     expect(screen.getByText('Klarvær')).toBeInTheDocument();
     expect(screen.getByText('Opphold neste 15 min')).toBeInTheDocument();

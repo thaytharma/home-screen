@@ -83,7 +83,13 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
         {config.boards.map((b) => (
           <Board key={b.title} board={b} now={now} airportBus={airportBus} />
         ))}
-        <WeatherPanel weather={weather} nowcast={nowcast} now={now} onOpen={() => setWeatherOpen(true)} />
+        <WeatherPanel
+          weather={weather}
+          nowcast={nowcast}
+          now={now}
+          place={config.home.name}
+          onOpen={() => setWeatherOpen(true)}
+        />
       </div>
       <footer className="credit">Avganger fra Entur · Vær fra MET Norge</footer>
       {weatherOpen && <WeatherFull weather={weather} onClose={closeWeather} />}
