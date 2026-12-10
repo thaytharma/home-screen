@@ -1,5 +1,8 @@
-// Password-based encryption for the home screen config, with WebCrypto only,
-// so the same code runs in the browser and in Node (the encrypt script).
+// Encryption for the home screen config, with WebCrypto only, so the same code
+// runs in the browser and in Node (the encrypt script). The data is encrypted
+// with a random 256-bit data key. The shared login at /login gives that key to
+// Thay and Gabbie. Password slots are optional; the published file has none,
+// so nobody can try passwords against it offline.
 // PBKDF2-SHA256 turns the password into an AES-GCM key. The file is public,
 // so anyone can try passwords offline: short passwords only stop casual visitors.
 
@@ -68,7 +71,7 @@ export async function encrypt(
   passwords: string[],
   { iterations = ITERATIONS, key: keepKey }: { iterations?: number; key?: StoredKey } = {},
 ): Promise<VaultFile> {
-  if (passwords.length === 0) throw new Error('Give at least one password.');
+  if (passwords.length === 0 && !keepKey) throw new Error('Give a data key or at least one password.');
   const raw = keepKey ? fromBase64(keepKey) : randomBytes(32);
   const slots = await Promise.all(
     passwords.map(async (password) => {
@@ -127,7 +130,6 @@ export function isVaultFile(value: unknown): value is VaultFile {
     file.v === 2 &&
     typeof file.iterations === 'number' &&
     Array.isArray(file.slots) &&
-    file.slots.length > 0 &&
     file.slots.every((s) => typeof s?.salt === 'string' && typeof s.iv === 'string' && typeof s.key === 'string') &&
     typeof file.iv === 'string' &&
     typeof file.data === 'string'

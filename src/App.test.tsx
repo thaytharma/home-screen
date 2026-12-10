@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { App } from './App';
 import { isNight } from './lib/night';
 import type { HomeConfig } from './config';
@@ -19,38 +19,32 @@ beforeEach(() => {
 });
 
 describe('App', () => {
-  it('asks for the password, then shows the boards and keeps the login', async () => {
+  it('links to the shared login and has no password form', () => {
+    render(<App loadVault={() => new Promise(() => {})} />);
+    expect(screen.getByRole('link', { name: 'Logg inn' })).toHaveAttribute(
+      'href',
+      `/login/?next=${encodeURIComponent(import.meta.env.BASE_URL)}`,
+    );
+    expect(screen.queryByLabelText('Passord')).not.toBeInTheDocument();
+  });
+
+  it('opens the boards with the key from the shared login and keeps it', async () => {
     const file = await encrypt(config, ['secret'], { iterations: 1000 });
+    const { key } = await unlock(file, 'secret');
+    localStorage.setItem('thay:keys', JSON.stringify({ email: 'a@b.no', trips: 'other', home: key }));
     const loadVault = () => Promise.resolve(file);
     const { unmount } = render(<App loadVault={loadVault} />);
-
-    fireEvent.change(screen.getByLabelText('Passord'), { target: { value: 'wrong' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Logg inn' }));
-    expect(await screen.findByText('Feil passord')).toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText('Passord'), { target: { value: 'secret' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Logg inn' }));
     expect(await screen.findByText('Test stop')).toBeInTheDocument();
     unmount();
-
-    // A reload opens the boards with the saved key, without the password.
     render(<App loadVault={loadVault} />);
     expect(await screen.findByText('Test stop')).toBeInTheDocument();
   });
 
-  it('links to the shared login and opens with its key', async () => {
+  it('keeps the key saved by the old password login on this device', async () => {
     const file = await encrypt(config, ['secret'], { iterations: 1000 });
-    const loadVault = () => Promise.resolve(file);
-    const first = render(<App loadVault={loadVault} />);
-    expect(screen.getByRole('link', { name: 'Logg inn med e-post' })).toHaveAttribute(
-      'href',
-      `/login/?next=${encodeURIComponent(import.meta.env.BASE_URL)}`,
-    );
-    first.unmount();
-
     const { key } = await unlock(file, 'secret');
-    localStorage.setItem('thay:keys', JSON.stringify({ email: 'a@b.no', trips: 'other', home: key }));
-    render(<App loadVault={loadVault} />);
+    localStorage.setItem('home-screen:key', key);
+    render(<App loadVault={() => Promise.resolve(file)} />);
     expect(await screen.findByText('Test stop')).toBeInTheDocument();
   });
 

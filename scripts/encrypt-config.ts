@@ -1,35 +1,29 @@
-// Encrypts private/config.json into public/config.enc.json. The passwords come
-// from HOME_PASSWORDS (comma separated, env or .env.local) and are never printed.
-// Run with: pnpm config:encrypt
+// Encrypts private/config.json into public/config.enc.json. The data key comes
+// from HOME_DATA_KEY (env or .env.local) and is never printed. It is the same key
+// as home in Firestore keys/data, which the shared login at /login gives to Thay
+// and Gabbie, and the same as the HOME_DATA_KEY secret that seals the calendar.
+// The file has no password slots. Run with: pnpm config:encrypt
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { isHomeConfig } from '../src/config.ts';
-import { encrypt, isVaultFile, type StoredKey, unlock } from '../src/lib/vault.ts';
+import { encrypt, unlockWithKey } from '../src/lib/vault.ts';
 
 const SOURCE = 'private/config.json';
 const TARGET = 'public/config.enc.json';
 
-function passwords(): string[] {
-  let value = process.env.HOME_PASSWORDS ?? '';
+function envValue(name: string): string {
+  let value = process.env[name] ?? '';
   if (!value && existsSync('.env.local')) {
     const line = readFileSync('.env.local', 'utf8')
       .split('\n')
-      .find((l) => l.startsWith('HOME_PASSWORDS='));
-    value = line
-      ? line
-          .slice('HOME_PASSWORDS='.length)
-          .trim()
-          .replace(/^["']|["']$/g, '')
-      : '';
+      .find((l) => l.startsWith(`${name}=`));
+    value = line ? line.slice(name.length + 1).trim() : '';
   }
-  return value
-    .split(',')
-    .map((p) => p.trim())
-    .filter(Boolean);
+  return value.replace(/^["']|["']$/g, '');
 }
 
-const secrets = passwords();
-if (secrets.length === 0) {
-  console.error('Set HOME_PASSWORDS in .env.local, for example HOME_PASSWORDS=first,second');
+const key = envValue('HOME_DATA_KEY');
+if (!key) {
+  console.error('Set HOME_DATA_KEY in .env.local (the home key in Firestore keys/data).');
   process.exit(1);
 }
 if (!existsSync(SOURCE)) {
@@ -42,21 +36,16 @@ if (!isHomeConfig(config)) {
   process.exit(1);
 }
 
-// Keep the data key of the current file, so the iPad stays logged in.
-async function currentKey(): Promise<StoredKey | undefined> {
-  if (!existsSync(TARGET)) return undefined;
-  const current: unknown = JSON.parse(readFileSync(TARGET, 'utf8'));
-  if (!isVaultFile(current)) return undefined;
-  for (const secret of secrets) {
-    try {
-      return (await unlock(current, secret)).key;
-    } catch {
-      // Not this password.
-    }
+// A different key would log out the iPad and break the calendar file.
+if (existsSync(TARGET)) {
+  try {
+    await unlockWithKey(JSON.parse(readFileSync(TARGET, 'utf8')), key);
+  } catch {
+    console.error(`HOME_DATA_KEY does not open the current ${TARGET}. Check the key.`);
+    process.exit(1);
   }
-  return undefined;
 }
 
-const file = await encrypt(config, secrets, { key: await currentKey() });
+const file = await encrypt(config, [], { key });
 writeFileSync(TARGET, `${JSON.stringify(file)}\n`);
-console.log(`Encrypted ${SOURCE} → ${TARGET} for ${secrets.length} password(s).`);
+console.log(`Encrypted ${SOURCE} → ${TARGET}.`);

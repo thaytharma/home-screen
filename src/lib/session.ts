@@ -1,22 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
 import { type HomeConfig, isHomeConfig } from '../config';
 import { readItem, writeItem } from './storage';
-import { isVaultFile, unlock, unlockWithKey, type VaultFile } from './vault';
+import { isVaultFile, unlockWithKey, type VaultFile } from './vault';
 
 const KEY = 'key';
 
 /** Data keys saved by the shared login at /login, for every app on the site (not prefixed). */
 export const SHARED_KEYS = 'thay:keys';
 
-/** The home key from the shared login, if any. */
+/** The home key from the shared login, if any. pnpm dev uses HOME_DATA_KEY from .env.local. */
 export function readSharedKey(): string | null {
   try {
     const keys = JSON.parse(localStorage.getItem(SHARED_KEYS) || 'null') as { home?: unknown } | null;
     const key = keys ? keys.home : null;
-    return typeof key === 'string' && key ? key : null;
+    if (typeof key === 'string' && key) return key;
   } catch {
-    return null;
+    // No saved keys.
   }
+  return __DEV_DATA_KEY__;
 }
 
 function forgetSharedKeys() {
@@ -40,7 +41,6 @@ export const loadVaultFile: LoadVault = async () => {
   return file;
 };
 
-export type LoginResult = 'ok' | 'wrong' | 'error';
 export type SessionState = 'checking' | 'out' | 'in';
 
 async function open(file: VaultFile, key: string): Promise<HomeConfig> {
@@ -49,15 +49,16 @@ async function open(file: VaultFile, key: string): Promise<HomeConfig> {
   return value;
 }
 
-// One login per device, from the shared login at /login or the home password. The data key is kept in localStorage, so the iPad
-// opens straight to the board after a reload or a restart.
+// One login per device, from the shared login at /login (or the key of the old
+// password login). The data key is kept in localStorage, so the iPad opens
+// straight to the board after a reload or a restart.
 export function useSession(loadVault: LoadVault = loadVaultFile) {
   const [config, setConfig] = useState<HomeConfig | null>(null);
   // The data key also opens the calendar file.
   const [key, setKey] = useState<string | null>(null);
   const [state, setState] = useState<SessionState>(() => (readSharedKey() || readItem(KEY) ? 'checking' : 'out'));
 
-  // Log in with the key from the shared login, else the key from the password login.
+  // Log in with the key from the shared login, else the key of the old password login.
   useEffect(() => {
     const shared = readSharedKey();
     const own = readItem(KEY);
@@ -102,29 +103,6 @@ export function useSession(loadVault: LoadVault = loadVaultFile) {
     };
   }, [loadVault]);
 
-  const login = useCallback(
-    async (password: string): Promise<LoginResult> => {
-      let file: VaultFile;
-      try {
-        file = await loadVault();
-      } catch {
-        return 'error';
-      }
-      try {
-        const { key } = await unlock<unknown>(file, password);
-        const value = await open(file, key);
-        writeItem(KEY, key);
-        setConfig(value);
-        setKey(key);
-        setState('in');
-        return 'ok';
-      } catch {
-        return 'wrong';
-      }
-    },
-    [loadVault],
-  );
-
   // Logs out of every app on the site, like the shared login page does.
   const logout = useCallback(() => {
     writeItem(KEY, null);
@@ -134,5 +112,5 @@ export function useSession(loadVault: LoadVault = loadVaultFile) {
     setState('out');
   }, []);
 
-  return { config, key, state, login, logout };
+  return { config, key, state, logout };
 }

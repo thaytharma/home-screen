@@ -28,4 +28,18 @@ describe('vault', () => {
     expect(second.iv).not.toBe(first.iv);
     expect(await unlockWithKey<{ n: number }>(second, key)).toEqual({ n: 2 });
   });
+
+  it('makes a file with no password slots from a data key', async () => {
+    const first = await encrypt({ n: 1 }, ['first'], opts);
+    const { key } = await unlock(first, 'first');
+    const file = await encrypt({ n: 2 }, [], { ...opts, key });
+    expect(file.slots).toEqual([]);
+    expect(isVaultFile(file)).toBe(true);
+    expect(await unlockWithKey<{ n: number }>(file, key)).toEqual({ n: 2 });
+    await expect(unlock(file, 'first')).rejects.toThrow();
+  });
+
+  it('needs a data key or a password', async () => {
+    await expect(encrypt({ n: 1 }, [], opts)).rejects.toThrow();
+  });
 });

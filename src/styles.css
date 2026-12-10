@@ -262,66 +262,8 @@ ul {
   font-size: 0.9rem;
 }
 
-.login label {
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-/* The input and the show button look like one field. */
-.login-field {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--bg);
-  transition: border-color 0.15s ease;
-}
-
-.login-field:focus-within {
-  border-color: var(--muted);
-}
-
-.login-field.invalid {
-  border-color: var(--bad);
-}
-
-.login-field input {
-  flex: 1;
-  min-width: 0;
-  padding: 14px;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  /* 16px or more, so iOS does not zoom in on focus. */
-  font-size: 1.15rem;
-  outline: none;
-}
-
-.login-show {
-  flex: none;
-  min-height: 44px;
-  margin-right: 4px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  touch-action: manipulation;
-}
-
-.login-message {
-  min-height: 1.4em;
-  margin: 8px 0;
-  color: var(--bad);
-  font-size: 0.9rem;
-}
-
 .login-submit {
+  display: block;
   min-height: 50px;
   padding: 12px 14px;
   border: 0;
@@ -331,26 +273,12 @@ ul {
   font: inherit;
   font-size: 1.1rem;
   font-weight: 600;
+  text-align: center;
+  text-decoration: none;
   touch-action: manipulation;
   transition:
     opacity 0.15s ease,
     background-color 0.15s ease;
-}
-
-.login-submit:disabled {
-  opacity: 0.35;
-}
-
-.login-email {
-  display: block;
-  margin-top: 10px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  color: inherit;
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
 }
 
 .login-note {
@@ -360,40 +288,9 @@ ul {
 }
 
 @media (hover: hover) {
-  .login-submit:hover:not(:disabled) {
+  .login-submit:hover {
     background: #fff;
     cursor: pointer;
-  }
-
-  .login-show:hover {
-    color: var(--text);
-    cursor: pointer;
-  }
-}
-
-/* A wrong password shakes the card, like the iPhone lock screen. */
-.login-card.shake {
-  animation: login-shake 0.4s ease;
-}
-
-@keyframes login-shake {
-  0%,
-  100% {
-    transform: none;
-  }
-  20%,
-  60% {
-    transform: translateX(-8px);
-  }
-  40%,
-  80% {
-    transform: translateX(8px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login-card.shake {
-    animation: none;
   }
 }
 

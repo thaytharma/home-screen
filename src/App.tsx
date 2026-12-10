@@ -124,8 +124,8 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
 }
 
 export function App({ loadVault = loadVaultFile }: { loadVault?: LoadVault }) {
-  const { config, key, state, login, logout } = useSession(loadVault);
+  const { config, key, state, logout } = useSession(loadVault);
   if (state === 'checking') return <SkeletonDashboard />;
-  if (!config || !key) return <Login onLogin={login} />;
+  if (!config || !key) return <Login />;
   return <Dashboard config={config} dataKey={key} onLogout={logout} />;
 }

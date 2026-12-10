@@ -1,4 +1,5 @@
 /// <reference types="vitest" />
+import { existsSync, readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
@@ -33,7 +34,19 @@ const baseRedirect: Plugin = {
   },
 };
 
-export default defineConfig({
+// pnpm dev logs in with the data key from .env.local. Builds and tests never get it.
+function devDataKey(): string | null {
+  if (!existsSync('.env.local')) return null;
+  const line = readFileSync('.env.local', 'utf8')
+    .split('\n')
+    .find((l) => l.startsWith('HOME_DATA_KEY='));
+  return line ? line.slice('HOME_DATA_KEY='.length).trim() || null : null;
+}
+
+export default defineConfig(({ command, mode }) => ({
+  define: {
+    __DEV_DATA_KEY__: JSON.stringify(command === 'serve' && mode === 'development' ? devDataKey() : null),
+  },
   plugins: [react(), baseRedirect],
   base: BASE,
   build: { outDir: 'build', target: ['es2017', 'safari12'], cssTarget: ['safari12'] },
@@ -45,4 +58,4 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/setupTests.ts',
   },
-});
+}));
