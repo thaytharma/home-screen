@@ -618,17 +618,19 @@ ul {
 
 /* Clock: a button that opens the calendar */
 
-/* The whole top row opens the calendar. The padding makes the tap area big;
-   the negative margin keeps the text where it was. */
-.clock-button {
+/* The top row: the clock left, the date right. */
+.top-row {
   display: flex;
-  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  width: calc(100% + 2 * var(--gap));
-  margin: calc(-1 * var(--gap));
-  padding: var(--gap);
+}
+
+/* The clock and the date each open the calendar. The padding gives a bigger tap
+   area; the negative margin keeps the text where it was. */
+.clock-button {
+  margin: -8px;
+  padding: 8px;
   border-radius: var(--radius);
   border: 0;
   background: none;
@@ -1231,7 +1233,7 @@ ul {
   margin-left: 8px;
 }
 
-.no-flex-gap .clock-button > * + * {
+.no-flex-gap .top-row > * + * {
   margin-left: 4px;
 }
 

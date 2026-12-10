@@ -58,17 +58,22 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
       )}
       <header className="top">
         <div className="when">
-          {/* Tap the clock to open the calendar. */}
-          <button type="button" className="clock-button" onClick={openCalendar} aria-label="Vis kalender">
-            <time className="clock" dateTime={now.toISOString()}>
-              {formatClock(now)}
-            </time>
-            {/* Top right, on two lines: "Torsdag" over "10. desember". */}
-            <span className="date">
-              <span className="weekday-name">{weekday.format(now)}</span>
-              <span>{dayMonth.format(now)}</span>
-            </span>
-          </button>
+          {/* Only the clock and the date open the calendar, not the space between them. */}
+          <div className="top-row">
+            <button type="button" className="clock-button" onClick={openCalendar} aria-label="Vis kalender">
+              <time className="clock" dateTime={now.toISOString()}>
+                {formatClock(now)}
+              </time>
+            </button>
+            {/* Top right, on two lines: "Torsdag" over "10. desember". Same action as the clock,
+                so screen readers and the keyboard only get the clock button. */}
+            <button type="button" className="clock-button" onClick={openCalendar} tabIndex={-1} aria-hidden>
+              <span className="date">
+                <span className="weekday-name">{weekday.format(now)}</span>
+                <span>{dayMonth.format(now)}</span>
+              </span>
+            </button>
+          </div>
         </div>
       </header>
       <Precipitation now={nowcast.data ? precipitationNow(nowcast.data, now) : null} />

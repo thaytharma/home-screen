@@ -53,7 +53,7 @@ export function SkeletonDashboard() {
     <main className="screen" aria-busy="true" aria-label="Åpner">
       <header className="top">
         <div className="when">
-          <div className="clock-button sk-static">
+          <div className="top-row sk-static">
             <span className="sk sk-clock" />
             <span className="date">
               <span className="sk sk-date" />
