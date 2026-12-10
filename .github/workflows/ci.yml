@@ -21,7 +21,7 @@ jobs:
       - run: pnpm build
 
   # On main, once tests pass, tell thay-web to rebuild and deploy the site
-  # (which pulls this repo, builds it, and publishes it under /buss).
+  # (which pulls this repo, builds it, and publishes it under /hjem).
   trigger-deploy:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'

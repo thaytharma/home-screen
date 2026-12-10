@@ -1,7 +1,7 @@
 import { msUntilHour, scriptHash } from './freshness';
 
 it('reads the script hash from the page', () => {
-  expect(scriptHash('<script type="module" src="/buss/assets/index-C7IzvFYU.js"></script>')).toBe('C7IzvFYU');
+  expect(scriptHash('<script type="module" src="/hjem/assets/index-C7IzvFYU.js"></script>')).toBe('C7IzvFYU');
   expect(scriptHash('<p>none</p>')).toBeNull();
 });
 

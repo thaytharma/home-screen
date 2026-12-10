@@ -1,7 +1,7 @@
 # home-screen
 
 A home screen for the hallway: clock, weather and live departures from the
-stops near home. Served at [thay.no/buss](https://thay.no/buss/).
+stops near home. Served at [thay.no/hjem](https://thay.no/hjem/).
 
 - Departures: [Entur Journey Planner](https://developer.entur.org/) (GraphQL, no key).
 - Weather: [MET Norway Locationforecast](https://api.met.no/).
@@ -27,14 +27,14 @@ from 23 to 06.
 
 ```sh
 pnpm install
-pnpm dev        # http://localhost:3002/buss/
+pnpm dev        # http://localhost:3002/hjem/
 pnpm test
 pnpm build      # build/
 ```
 
 ## Deploy
 
-thay-web builds this repo into `public/buss/` and deploys it. CI here runs
+thay-web builds this repo into `public/hjem/` and deploys it. CI here runs
 the checks on `main` and then sends `home-screen-updated` to thay-web. That
 needs the `DEPLOY_DISPATCH_TOKEN` secret (the same token as personal-trips).
 
