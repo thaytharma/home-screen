@@ -105,11 +105,16 @@ ul {
 }
 
 .date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   font-size: max(0.85rem, min(1.5vw, 1.05rem));
+  line-height: 1.2;
   color: var(--muted);
+  text-align: right;
 }
 
-.date::first-letter {
+.weekday-name::first-letter {
   text-transform: uppercase;
 }
 
@@ -587,8 +592,9 @@ ul {
    the negative margin keeps the text where it was. */
 .clock-button {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
   gap: 4px;
   width: calc(100% + 2 * var(--gap));
   margin: calc(-1 * var(--gap));
@@ -990,7 +996,7 @@ ul {
 }
 
 .no-flex-gap .clock-button > * + * {
-  margin-top: 4px;
+  margin-left: 4px;
 }
 
 .no-flex-gap .overlay > * + * {

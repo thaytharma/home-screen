@@ -12,12 +12,8 @@ import { formatClock } from './lib/time';
 import { airportBusActive, fetchCalendar } from './lib/calendar';
 import { fetchForecast, fetchNowcast, precipitationNow } from './lib/weather';
 
-const date = new Intl.DateTimeFormat('nb-NO', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  timeZone: 'Europe/Oslo',
-});
+const weekday = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', timeZone: 'Europe/Oslo' });
+const dayMonth = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', timeZone: 'Europe/Oslo' });
 
 const osloHour = new Intl.DateTimeFormat('nb-NO', { hour: 'numeric', hour12: false, timeZone: 'Europe/Oslo' });
 
@@ -82,7 +78,11 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
             <time className="clock" dateTime={now.toISOString()}>
               {formatClock(now)}
             </time>
-            <span className="date">{date.format(now)}</span>
+            {/* Top right, on two lines: "Torsdag" over "10. desember". */}
+            <span className="date">
+              <span className="weekday-name">{weekday.format(now)}</span>
+              <span>{dayMonth.format(now)}</span>
+            </span>
           </button>
         </div>
       </header>
