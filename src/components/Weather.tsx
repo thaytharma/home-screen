@@ -143,7 +143,9 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
   const summary = daySummary(symbol, data.hours, now);
   const rain = nc ? precipitationText(nc.rates, now) : null;
   const rainSoon = rain !== null && /^Nedbør|^Opphold om/.test(rain);
-  const hours = data.hours.filter((h) => h.time > now).slice(0, 14);
+  // Enough hours to fill the card at any size, into the next day if needed.
+  // "Nå" plus 12 hours is 13 rows, as many as a board fetches.
+  const hours = data.hours.filter((h) => h.time > now).slice(0, 12);
 
   return (
     <section className="card board weather-panel" aria-label={`Været på ${place}`}>
@@ -198,14 +200,12 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
           </li>
         ))}
       </ol>
-      {/* One line, like a notice under a board: the radar, then the rest of the day. */}
-      {(rain || summary) && (
-        <p className="situations weather-notes">
-          {rain && <span className={rainSoon ? undefined : 'muted'}>{rain}.</span>}
-          {rain && summary && ' '}
-          {summary && <span className="muted">{summary}</span>}
-        </p>
-      )}
+      {/* The same footer line as the boards: the radar, then the rest of the day. */}
+      <p className="card-foot situations">
+        {rain && <span className={rainSoon ? undefined : 'muted'}>{rain}.</span>}
+        {rain && summary && ' '}
+        {summary && <span className="muted">{summary}</span>}
+      </p>
     </section>
   );
 }

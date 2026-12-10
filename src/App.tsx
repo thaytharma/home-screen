@@ -5,7 +5,7 @@ import { Login } from './components/Login';
 import { Precipitation } from './components/Precipitation';
 import { WeatherFull, WeatherPanel } from './components/Weather';
 import { type HomeConfig, refresh } from './config';
-import { useEqualRows, useNow, usePolling } from './hooks';
+import { useNow, usePolling } from './hooks';
 import { useStayFresh, useWakeLock } from './lib/freshness';
 import { type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock } from './lib/time';
@@ -56,7 +56,6 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   useStayFresh();
   useWakeLock();
   const night = isNight(now);
-  const rows = useEqualRows('.boards .departures');
   const awake = Date.now() < wakeUntil;
   return (
     <main className="screen">
@@ -88,8 +87,6 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
         </div>
       </header>
       <Precipitation now={nowcast.data ? precipitationNow(nowcast.data, now) : null} />
-      {/* The same number of rows in every card, buses and weather alike. */}
-      {rows !== null && <style>{`.boards .departures > li:nth-child(n+${rows + 1}) { display: none; }`}</style>}
       <div className="boards">
         {config.boards.map((b) => (
           <Board key={b.title} board={b} now={now} airportBus={airportBus} onOpen={() => setOpenStop(b.title)} />

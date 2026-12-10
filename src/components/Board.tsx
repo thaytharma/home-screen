@@ -73,13 +73,8 @@ export function Board({ board, now, airportBus = false, onOpen }: Props) {
       {!data && !error && <p className="muted">Henter avganger …</p>}
       {data && departures.length === 0 && <p className="muted">Ingen avganger</p>}
       <DepartureRows departures={departures} now={now} showsAirport={showsAirport} />
-      {data && data.situations.length > 0 && (
-        <ul className="situations">
-          {data.situations.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
-      )}
+      {/* Always there, empty or not, so every card has the same room for rows. */}
+      <p className="card-foot situations">{data ? data.situations.join(' · ') : ''}</p>
     </section>
   );
 }

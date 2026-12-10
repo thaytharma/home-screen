@@ -1066,9 +1066,14 @@ ul {
   transform-origin: 50% 50%;
 }
 
-.weather-notes {
+/* One line at the bottom of every card on the main screen, empty or not, so all
+   lists get the same height and show the same number of rows. */
+.card-foot {
   flex: none;
+  height: 1.3em;
+  margin: 4px 0 0;
   overflow: hidden;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
