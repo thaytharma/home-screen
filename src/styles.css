@@ -192,51 +192,229 @@ ul {
 /* Login */
 
 .login {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-height: var(--screen-h);
-  padding: 20px;
+  padding: 24px 20px;
+}
+
+/* The clock, like the main screen, so the iPad is useful even when logged out. */
+.login-when {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: max(24px, min(5vh, 48px));
+  text-align: center;
+}
+
+.login-clock {
+  font-size: max(3.5rem, min(12vw, 6.5rem));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.login-date {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: max(1rem, min(2vw, 1.3rem));
 }
 
 .login-card {
-  width: min(100%, 360px);
-  gap: 10px;
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.login-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.login-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: 14px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--line);
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .login h1 {
-  margin: 0 0 8px;
-  font-size: 1.6rem;
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.1;
 }
 
-.login input,
-.login button {
-  font: inherit;
-  font-size: 1.1rem;
-  padding: 12px 14px;
-  border-radius: 10px;
+.login-title p {
+  margin: 3px 0 0;
+  font-size: 0.9rem;
+}
+
+.login label {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* The input and the show button look like one field. */
+.login-field {
+  display: flex;
+  align-items: center;
   border: 1px solid var(--line);
-}
-
-.login input {
+  border-radius: 12px;
   background: var(--bg);
-  color: var(--text);
+  transition: border-color 0.15s ease;
 }
 
-.login button {
-  background: var(--text);
-  color: var(--bg);
-  font-weight: 600;
+.login-field:focus-within {
+  border-color: var(--muted);
+}
+
+.login-field.invalid {
+  border-color: var(--bad);
+}
+
+.login-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
   border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  /* 16px or more, so iOS does not zoom in on focus. */
+  font-size: 1.15rem;
+  outline: none;
 }
 
-.login button:disabled {
-  opacity: 0.5;
+.login-show {
+  flex: none;
+  min-height: 44px;
+  margin-right: 4px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  touch-action: manipulation;
 }
 
 .login-message {
-  min-height: 1.2em;
-  margin: 0;
+  min-height: 1.4em;
+  margin: 8px 0;
   color: var(--bad);
+  font-size: 0.9rem;
+}
+
+.login-submit {
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--bg);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  touch-action: manipulation;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.login-submit:disabled {
+  opacity: 0.35;
+}
+
+.login-note {
+  margin: 14px 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .login-submit:hover:not(:disabled) {
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .login-show:hover {
+    color: var(--text);
+    cursor: pointer;
+  }
+}
+
+/* A wrong password shakes the card, like the iPhone lock screen. */
+.login-card.shake {
+  animation: login-shake 0.4s ease;
+}
+
+@keyframes login-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card.shake {
+    animation: none;
+  }
+}
+
+/* Short screens (phone in landscape): a smaller clock. */
+@media (max-height: 500px) {
+  .login-clock {
+    font-size: 2.5rem;
+  }
+
+  .login {
+    padding: 12px 20px;
+  }
+
+  .login-when {
+    margin-bottom: 12px;
+  }
+
+  .login-date {
+    margin-top: 2px;
+  }
+
+  .login-card {
+    padding: 16px 20px;
+  }
+
+  .login-title {
+    margin-bottom: 12px;
+  }
+
+  .login-title p,
+  .login-note {
+    display: none;
+  }
 }
 
 /* Departures */
