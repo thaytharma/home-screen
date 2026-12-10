@@ -12,6 +12,7 @@ export function Board({ board, now }: Props) {
     (signal: AbortSignal) => fetchDepartures(board.stopPlaceId, board.departures, board.hiddenLines, signal),
     [board],
   );
+  // The list shows as many rows as fit on the screen (see styles.css).
   const { data, error } = usePolling(load, refresh.departuresMs);
   // Drop departures that have left since the last fetch.
   const departures = data?.departures.filter((d) => d.expected.getTime() > now.getTime() - 30_000) ?? [];

@@ -40,26 +40,46 @@ ul {
 }
 
 .screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  height: 100dvh;
+  overflow: hidden;
   padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
     max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+  transition: filter 2s;
+}
+
+/* At night the screen dims. Safari cannot change the iPad brightness itself. */
+.night {
+  filter: brightness(0.45);
 }
 
 .top {
   display: flex;
-  align-items: baseline;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: var(--gap);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  flex: none;
+}
+
+.when {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .clock {
-  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-size: clamp(3rem, 9vw, 6rem);
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.9;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .date {
-  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-size: clamp(1rem, 2.2vw, 1.5rem);
   color: var(--muted);
 }
 
@@ -67,18 +87,25 @@ ul {
   text-transform: uppercase;
 }
 
-.grid {
+/* Boards fill the rest of the screen; each list shows the rows that fit. */
+.boards {
   display: grid;
   gap: var(--gap);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
 }
 
 .card {
+  display: flex;
+  flex-direction: column;
   background: var(--card);
   border-radius: var(--radius);
   padding: 14px 16px;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .card-head {
@@ -86,7 +113,8 @@ ul {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
+  flex: none;
 }
 
 .muted {
@@ -99,12 +127,107 @@ ul {
 }
 
 .credit {
-  margin: 12px 0 0;
+  flex: none;
+  margin: 0;
   font-size: 0.7rem;
   color: var(--muted);
 }
 
+/* Portrait iPad: two boards side by side, the third under them. */
+@media (orientation: portrait) and (min-width: 600px) {
+  .boards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .boards > :nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Phone: let the page scroll instead of squeezing the lists. */
+@media (max-width: 599px) {
+  .screen {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .boards {
+    grid-auto-rows: auto;
+  }
+}
+
+/* Login */
+
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 20px;
+}
+
+.login-card {
+  width: min(100%, 360px);
+  gap: 10px;
+}
+
+.login h1 {
+  margin: 0 0 8px;
+  font-size: 1.6rem;
+}
+
+.login input,
+.login button {
+  font: inherit;
+  font-size: 1.1rem;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.login input {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.login button {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+  border: 0;
+}
+
+.login button:disabled {
+  opacity: 0.5;
+}
+
+.login-message {
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--bad);
+}
+
 /* Departures */
+
+/* Rows that do not fit wrap into a second column, which is clipped away. So
+   a row is shown in full or not at all. */
+.departures {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.departures li {
+  width: 100%;
+}
 
 .departures li {
   display: grid;
@@ -113,7 +236,7 @@ ul {
   gap: 10px;
   padding: 7px 0;
   border-top: 1px solid var(--line);
-  font-size: 1.05rem;
+  font-size: clamp(1rem, 1.9vw, 1.25rem);
 }
 
 .departures li:first-child {
@@ -194,56 +317,72 @@ ul {
   margin-top: 4px;
 }
 
-/* Weather */
+/* Weather (in the header) */
+
+.weather {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.5vw, 28px);
+  min-width: 0;
+}
 
 .weather-now {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .weather-icon {
-  font-size: 2.6rem;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
 }
 
 .weather-temp {
-  font-size: 2.6rem;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
   font-weight: 700;
 }
 
-.hours {
-  display: flex;
-  gap: 4px;
-  margin: 12px -4px 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+.weather-wind {
+  font-size: 0.85rem;
+  line-height: 1.3;
 }
 
-.hours li {
+.hours,
+.days {
+  display: flex;
+  gap: 2px;
+}
+
+.hours li,
+.days li {
   display: grid;
   justify-items: center;
   gap: 2px;
-  min-width: 3em;
+  min-width: 2.8em;
   font-size: 0.85rem;
 }
 
 .days {
-  margin-top: 12px;
-}
-
-.days li {
-  display: grid;
-  grid-template-columns: 3.5em 2em 1fr auto;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
-  border-top: 1px solid var(--line);
-}
-
-.day-name {
-  display: inline-block;
+  padding-left: clamp(8px, 2vw, 20px);
+  border-left: 1px solid var(--line);
 }
 
 .day-name::first-letter {
   text-transform: uppercase;
+}
+
+/* Portrait iPad has less width: hide the hourly row. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .hours {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .weather {
+    justify-content: space-between;
+  }
+
+  .hours {
+    display: none;
+  }
 }

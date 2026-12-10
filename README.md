@@ -6,7 +6,22 @@ stops near home. Served at [thay.no/buss](https://thay.no/buss/).
 - Departures: [Entur Journey Planner](https://developer.entur.org/) (GraphQL, no key).
 - Weather: [MET Norway Locationforecast](https://api.met.no/).
 
-Stops, hidden lines and the location are in `src/config.ts`.
+The page asks for a password once per device. The stops, hidden lines and the
+location are private: they are in `private/config.json` (gitignored, keep a copy
+in your password manager), encrypted into `public/config.enc.json`:
+
+```sh
+echo 'HOME_PASSWORDS=first,second' > .env.local
+pnpm config:encrypt
+```
+
+The data key stays the same, so a logged-in iPad stays logged in after a new encrypt.
+
+## iPad
+
+Open the page in Safari, log in, Share → Add to Home Screen. Set Auto-Lock to
+Never. The page updates itself, reloads after a deploy and at 04:00, and dims
+from 23 to 06.
 
 ## Develop
 
