@@ -123,9 +123,38 @@ function DepartureRows({
 
 type FullProps = { board: BoardConfig; now: Date; airportBus?: boolean; onClose: () => void };
 
-/** All departures from one stop, full screen, in as many columns as fit. */
+type Side = { key: string; title: string; departures: Departure[] };
+
+/** "Mot Tjuvholmen, Helsfyr": the most common destinations, in order of the next bus. */
+function sideTitle(list: Departure[]): string {
+  const names: string[] = [];
+  for (const d of list) if (!names.includes(d.destination)) names.push(d.destination);
+  return `Mot ${names.slice(0, 2).join(', ')}`;
+}
+
+/**
+ * Two boards from one stop: one per side of the street (quay). A stop with one
+ * quay is split by destination instead: the first one, and the rest.
+ */
+export function splitSides(list: Departure[]): Side[] {
+  const quays: string[] = [];
+  for (const d of list) if (!quays.includes(d.quayId)) quays.push(d.quayId);
+  let groups: Departure[][];
+  if (quays.length >= 2) {
+    groups = [list.filter((d) => d.quayId === quays[0]), list.filter((d) => d.quayId !== quays[0])];
+  } else {
+    const first = list[0]?.destination;
+    groups = [list.filter((d) => d.destination === first), list.filter((d) => d.destination !== first)];
+  }
+  return groups
+    .filter((g) => g.length > 0)
+    .map((g, i) => ({ key: `${i}-${g[0].quayId}`, title: sideTitle(g), departures: g }));
+}
+
+/** All departures from one stop: two boards side by side, built like the main screen. */
 export function StopFull({ board, now, airportBus = false, onClose }: FullProps) {
   const { data, error, departures, showsAirport } = useStop(board, now, airportBus, STOP_FULL_COUNT);
+  const sides = splitSides(departures);
 
   useEffect(() => {
     const id = setTimeout(onClose, STOP_AUTO_CLOSE_MS);
@@ -137,6 +166,30 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
     };
   }, [onClose]);
 
+  const head = (title: string) => (
+    <>
+      <header className="card-head">
+        <h2>{title}</h2>
+        {error ? (
+          <span className="stale" title={error}>
+            Ikke oppdatert
+          </span>
+        ) : (
+          board.walkMinutes !== undefined && (
+            <span className="walk" title="Gåtid hjemmefra">
+              <WalkIcon /> {board.walkMinutes} min
+            </span>
+          )
+        )}
+      </header>
+      <div className="departures-head" aria-hidden>
+        <span>Linje</span>
+        <span>Destinasjon</span>
+        <span>Avgang</span>
+      </div>
+    </>
+  );
+
   return (
     <div className="overlay stop-full" role="dialog" aria-modal="true" aria-label={board.title}>
       <header className="overlay-head">
@@ -144,35 +197,26 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
           {board.title}
           {showsAirport && <span className="airport-tag">Flybussen</span>}
         </h1>
-        <div className="overlay-actions">
-          {error ? (
-            <span className="stale" title={error}>
-              Ikke oppdatert
-            </span>
-          ) : (
-            board.walkMinutes !== undefined && (
-              <span className="walk" title="Gåtid hjemmefra">
-                <WalkIcon /> {board.walkMinutes} min
-              </span>
-            )
-          )}
-          <button type="button" className="pill" onClick={onClose}>
-            Lukk
-          </button>
-        </div>
+        <button type="button" className="pill" onClick={onClose}>
+          Lukk
+        </button>
       </header>
-      <section className="card board stop-full-card">
-        {!data && !error && <p className="muted">Henter avganger …</p>}
-        {data && departures.length === 0 && <p className="muted">Ingen avganger</p>}
-        <DepartureRows departures={departures} now={now} showsAirport={showsAirport} />
-        {data && data.situations.length > 0 && (
-          <ul className="situations">
-            {data.situations.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
+      <div className="boards stop-boards">
+        {sides.length === 0 && (
+          <section className="card board">
+            {head(board.title)}
+            <p className="muted">{data ? 'Ingen avganger' : 'Henter avganger …'}</p>
+            <p className="card-foot situations" />
+          </section>
         )}
-      </section>
+        {sides.map((side) => (
+          <section key={side.key} className="card board" aria-label={side.title}>
+            {head(side.title)}
+            <DepartureRows departures={side.departures} now={now} showsAirport={showsAirport} />
+            <p className="card-foot situations">{data ? data.situations.join(' · ') : ''}</p>
+          </section>
+        ))}
+      </div>
       <p className="credit">Avganger fra Entur</p>
     </div>
   );

@@ -1187,46 +1187,24 @@ ul {
   }
 }
 
-/* All departures from one stop: the rows wrap into columns across the screen. */
-.stop-full-card {
-  flex: 1;
+/* All departures from one stop: two boards side by side, like the main screen. */
+.stop-boards {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(0, 1fr);
 }
 
-.stop-full .departures {
-  column-gap: calc(var(--gap) * 2);
-}
-
-.stop-full .departures li {
-  width: calc((100% - var(--gap) * 4) / 3);
-}
-
-@media (max-width: 900px) {
-  .stop-full .departures li {
-    width: calc((100% - var(--gap) * 2) / 2);
-  }
-}
-
-/* Phone: one column that scrolls. */
+/* Phone: the two boards under each other, and the view scrolls. */
 @media (max-width: 599px) {
-  .stop-full .departures {
-    flex-wrap: nowrap;
+  .stop-full {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
 
-  .stop-full .departures li {
+  .stop-boards {
     flex: none;
-    width: 100%;
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
   }
-}
-
-.stop-full .departures li:nth-child(n) {
-  border-top: 1px solid var(--line);
-}
-
-.stop-full .overlay-actions {
-  align-items: center;
-  gap: 16px;
 }
 
 /* Calendar places: a small map in the row, a big one in the details. */
