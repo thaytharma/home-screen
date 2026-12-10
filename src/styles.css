@@ -70,7 +70,6 @@ ul {
   opacity: 0.95;
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
   transition: opacity 0.4s ease;
 }
 
@@ -415,10 +414,6 @@ ul {
   touch-action: manipulation;
 }
 
-.weather-button:active {
-  opacity: 0.7;
-}
-
 .weather-icon {
   font-size: max(1.4rem, min(3vw, 1.9rem));
 }
@@ -613,10 +608,6 @@ ul {
   touch-action: manipulation;
 }
 
-.clock-button:active {
-  background: rgba(255, 255, 255, 0.04);
-}
-
 /* Full-screen views (calendar) */
 
 .overlay {
@@ -662,10 +653,6 @@ ul {
   font-size: 1.1rem;
   font-weight: 600;
   touch-action: manipulation;
-}
-
-.pill:active {
-  background: var(--line);
 }
 
 .pill.subtle {
@@ -823,12 +810,6 @@ ul {
   color: var(--text);
   font: inherit;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
-}
-
-.day:active {
-  background: var(--line);
 }
 
 .day-number {
@@ -1046,11 +1027,6 @@ ul {
   background: none;
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.wp-open:active {
-  background: rgba(255, 255, 255, 0.04);
 }
 
 /* The hour badge: the same size as a line badge, but quiet. */
@@ -1101,4 +1077,14 @@ ul {
 .departures li.airport {
   box-shadow: inset 3px 0 0 #e8a33d;
   padding-left: 8px;
+}
+
+/* No tap feedback on touch: no grey flash, no focus ring, no pressed state. */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus,
+:focus-visible {
+  outline: none;
 }
