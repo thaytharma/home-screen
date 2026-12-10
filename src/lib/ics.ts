@@ -22,7 +22,22 @@ function toEvent(item: ICAL.Event, start: ICAL.Time, end: ICAL.Time, id: string)
     end: endText,
     allDay,
     ...(item.location?.trim() ? { location: item.location.trim() } : {}),
+    ...geoOf(item),
   };
+}
+
+// Apple Calendar keeps the map point of a picked place in X-APPLE-STRUCTURED-LOCATION
+// ("geo:59.92,10.73"); other apps use GEO ("59.92;10.73").
+function geoOf(item: ICAL.Event): { geo?: { lat: number; lon: number } } {
+  const c = item.component;
+  const geo = c.getFirstPropertyValue('geo');
+  if (Array.isArray(geo) && geo.length === 2) {
+    const [lat, lon] = geo.map(Number);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) return { geo: { lat, lon } };
+  }
+  const apple = String(c.getFirstPropertyValue('x-apple-structured-location') ?? '');
+  const m = apple.match(/geo:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i);
+  return m ? { geo: { lat: Number(m[1]), lon: Number(m[2]) } } : {};
 }
 
 function cancelled(item: ICAL.Event): boolean {

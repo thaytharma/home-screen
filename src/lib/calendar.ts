@@ -10,6 +10,8 @@ export type CalendarEvent = {
   end: string;
   allDay: boolean;
   location?: string;
+  /** From the calendar app, when the place was picked on a map. */
+  geo?: { lat: number; lon: number };
 };
 
 export type CalendarData = { updated: string; events: CalendarEvent[] };

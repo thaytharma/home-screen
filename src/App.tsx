@@ -104,7 +104,9 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
       </div>
       {weatherOpen && <WeatherFull weather={weather} onClose={closeWeather} />}
       {stop && <StopFull board={stop} now={now} airportBus={airportBus} onClose={closeStop} />}
-      {calendarOpen && <Calendar dataKey={dataKey} onClose={closeCalendar} onLogout={onLogout} />}
+      {calendarOpen && (
+        <Calendar dataKey={dataKey} phones={config.phones} onClose={closeCalendar} onLogout={onLogout} />
+      )}
     </main>
   );
 }

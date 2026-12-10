@@ -1,0 +1,100 @@
+import qrcode from 'qrcode-generator';
+import { useMemo, useState } from 'react';
+import type { Phones } from '../config';
+import { type CalendarEvent, isMaybe, WHO_LABEL, whoOf } from '../lib/calendar';
+import { mapsUrl, placeLines, sendToPhone } from '../lib/places';
+import { PlaceMap, usePlace } from './PlaceMap';
+
+type Props = { event: CalendarEvent; when: string; phones: Phones; onClose: () => void };
+
+type Person = 'thay' | 'gabbie';
+const NAME: Record<Person, string> = { thay: 'Thay', gabbie: 'Gabbie' };
+
+/** One event: a big map, the details, a QR code and a push to the phone. */
+export function EventDetail({ event, when, phones, onClose }: Props) {
+  const { who, title } = whoOf(event.title);
+  const { point, done } = usePlace(event);
+  const location = event.location ?? '';
+  const url = mapsUrl(location);
+  const qr = useMemo(() => {
+    const code = qrcode(0, 'M');
+    code.addData(url);
+    code.make();
+    return code.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  }, [url]);
+  // Thay's event goes to Thay, Gabbie's to Gabbie; shared and unmarked ones to both.
+  const people: Person[] = (who === 'thay' ? ['thay'] : who === 'gabbie' ? ['gabbie'] : ['thay', 'gabbie']).filter(
+    (p): p is Person => Boolean(phones[p as Person]),
+  );
+  const [sent, setSent] = useState<Record<string, 'sending' | 'sent' | 'failed'>>({});
+
+  const send = (p: Person) => {
+    const topic = phones[p];
+    if (!topic) return;
+    setSent((s) => ({ ...s, [p]: 'sending' }));
+    sendToPhone(topic, title, when, event)
+      .then(() => setSent((s) => ({ ...s, [p]: 'sent' })))
+      .catch(() => setSent((s) => ({ ...s, [p]: 'failed' })));
+  };
+
+  return (
+    <div className={`event-detail who-${who ?? 'other'}`} role="dialog" aria-modal="true" aria-label={title}>
+      <header className="overlay-head">
+        <div className="event-detail-title">
+          <h1>{title}</h1>
+          <p>
+            {who && <span className="event-who">{WHO_LABEL[who]}</span>}
+            {who && ' · '}
+            {when}
+            {isMaybe(event.title) && ' · kanskje'}
+          </p>
+        </div>
+        <button type="button" className="pill" onClick={onClose}>
+          Tilbake
+        </button>
+      </header>
+      <div className="event-detail-body">
+        {point ? (
+          <PlaceMap point={point} zoom={16} className="big" attribution />
+        ) : (
+          <div className="place-map big empty">
+            <span className="muted">{done ? 'Fant ikke stedet på kartet' : 'Henter kartet …'}</span>
+          </div>
+        )}
+        <aside className="card event-detail-side">
+          <address className="event-address">
+            {placeLines(location).map((l) => (
+              <span key={l}>{l}</span>
+            ))}
+          </address>
+          {people.length > 0 && (
+            <div className="send-buttons">
+              {people.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  className={`pill send who-${p}`}
+                  onClick={() => send(p)}
+                  disabled={sent[p] === 'sending'}
+                >
+                  {sent[p] === 'sent'
+                    ? `Sendt til ${NAME[p]}`
+                    : sent[p] === 'failed'
+                      ? 'Fikk ikke sendt. Prøv igjen'
+                      : sent[p] === 'sending'
+                        ? 'Sender …'
+                        : `Send til ${NAME[p]}`}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="event-qr">
+            {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own SVG from qrcode-generator */}
+            <span className="qr" dangerouslySetInnerHTML={{ __html: qr }} />
+            <span className="muted">Skann for Google Maps</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -13,9 +13,13 @@ export type BoardConfig = {
   walkMinutes?: number;
 };
 
+/** Private ntfy topics: a calendar place can be sent to this phone. */
+export type Phones = { thay?: string; gabbie?: string };
+
 export type HomeConfig = {
   home: { name: string; lat: number; lon: number };
   boards: BoardConfig[];
+  phones?: Phones;
 };
 
 export function isHomeConfig(value: unknown): value is HomeConfig {

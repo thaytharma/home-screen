@@ -858,8 +858,13 @@ ul {
 }
 
 .agenda .departures-head,
-.agenda .departures li {
-  grid-template-columns: 4.4em minmax(0, 1fr) auto;
+.agenda .departures li,
+.agenda .event-open {
+  grid-template-columns: 4.4em minmax(0, 1fr) auto auto;
+}
+
+.agenda .departures-head span:nth-child(3) {
+  grid-column: 4;
 }
 
 .agenda .events {
@@ -1206,4 +1211,218 @@ ul {
 .stop-full .overlay-actions {
   align-items: center;
   gap: 16px;
+}
+
+/* Calendar places: a small map in the row, a big one in the details. */
+.agenda .departures li.has-place {
+  display: block;
+  padding: 0;
+}
+
+.agenda .event-open {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 1.75em;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.place-map {
+  position: relative;
+  overflow: hidden;
+  background: #1c2430;
+}
+
+.place-map img {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  max-width: none;
+  /* Dark map, to match the page. */
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+  -webkit-user-drag: none;
+}
+
+.place-map.thumb {
+  width: 5.5em;
+  height: 2.6em;
+  border-radius: 6px;
+}
+
+.place-map.big {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius);
+}
+
+.place-map.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.place-pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--who, var(--thay));
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35);
+}
+
+.place-map.thumb .place-pin {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-width: 2px;
+}
+
+.place-credit {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+
+.event-detail {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
+    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+  background: var(--bg);
+}
+
+.event-detail-title {
+  min-width: 0;
+}
+
+.event-detail-title h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-detail-title p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.event-detail-body {
+  display: flex;
+  flex: 1;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.event-detail-side {
+  flex: none;
+  justify-content: space-between;
+  width: max(240px, min(32vw, 320px));
+  margin-left: 0;
+}
+
+.event-address {
+  display: flex;
+  flex-direction: column;
+  font-size: 1.1rem;
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.event-address span:first-child {
+  font-weight: 600;
+}
+
+.send-buttons {
+  display: flex;
+  flex-direction: column;
+  margin: 16px 0;
+}
+
+.send-buttons .pill + .pill {
+  margin-top: 8px;
+}
+
+.pill.send {
+  background: var(--who);
+  color: var(--bg);
+}
+
+.pill.send:disabled {
+  opacity: 0.6;
+}
+
+.event-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.event-qr .qr {
+  display: block;
+  width: 140px;
+  height: 140px;
+  margin-bottom: 6px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.event-qr .qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.no-flex-gap .event-detail > * + *,
+.no-flex-gap .event-detail-body > * + * {
+  margin-left: 0;
+}
+
+.no-flex-gap .event-detail > * + * {
+  margin-top: var(--gap);
+}
+
+.no-flex-gap .event-detail-body > * + * {
+  margin-left: var(--gap);
+}
+
+/* Phone: map above, details below. */
+@media (max-width: 599px) {
+  .event-detail-body {
+    flex-direction: column;
+  }
+
+  .event-detail-side {
+    width: auto;
+  }
+
+  .place-map.thumb {
+    display: none;
+  }
 }

@@ -211,3 +211,33 @@ describe('isMaybe', () => {
     expect(isMaybe('G: Reformer Strength')).toBe(false);
   });
 });
+
+describe('parseIcs map points', () => {
+  const wrap = (lines: string) => `BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+UID:geo
+SUMMARY:G: Trening
+DTSTART:20261211T113000Z
+DTEND:20261211T122000Z
+LOCATION:SATS Bislett
+${lines}
+END:VEVENT
+END:VCALENDAR`;
+  const from = new Date('2026-12-01T00:00:00Z');
+  const to = new Date('2026-12-31T00:00:00Z');
+
+  it('reads the Apple map point', () => {
+    const [e] = parseIcs(
+      wrap('X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-TITLE=SATS Bislett:geo:59.924485,10.732334'),
+      from,
+      to,
+    );
+    expect(e.geo).toEqual({ lat: 59.924485, lon: 10.732334 });
+  });
+
+  it('reads GEO, and leaves it out when there is none', () => {
+    expect(parseIcs(wrap('GEO:59.9;10.7'), from, to)[0].geo).toEqual({ lat: 59.9, lon: 10.7 });
+    expect(parseIcs(wrap('X-NOTE:none'), from, to)[0].geo).toBeUndefined();
+  });
+});

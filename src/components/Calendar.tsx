@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Phones } from '../config';
 import { usePolling } from '../hooks';
+import { placeName } from '../lib/places';
+import { EventDetail } from './EventDetail';
+import { PlaceMap, usePlace } from './PlaceMap';
 import {
   addDays,
   type CalendarData,
+  type CalendarEvent,
   dayKey,
   eventsOnDay,
   fetchCalendar,
@@ -30,11 +35,12 @@ const PEOPLE: Who[] = ['thay', 'both', 'gabbie'];
 const asDate = (key: string) => new Date(`${key}T12:00:00Z`);
 const capitalFirst = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
-type Props = { dataKey: string; onClose: () => void; onLogout: () => void };
+type Props = { dataKey: string; phones?: Phones; onClose: () => void; onLogout: () => void };
 
-export function Calendar({ dataKey, onClose, onLogout }: Props) {
+export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
   const today = dayKey(new Date());
   const [selected, setSelected] = useState(today);
+  const [opened, setOpened] = useState<CalendarEvent | null>(null);
   const [month, setMonth] = useState(today.slice(0, 7));
   const load = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
   const { data, error } = usePolling<CalendarData>(load, REFRESH_MS);
@@ -62,6 +68,7 @@ export function Calendar({ dataKey, onClose, onLogout }: Props) {
 
   const pick = (key: string) => {
     setSelected(key);
+    setOpened(null);
     if (!key.startsWith(month)) setMonth(key.slice(0, 7));
   };
 
@@ -169,33 +176,76 @@ export function Calendar({ dataKey, onClose, onLogout }: Props) {
           {error && error !== NOT_SET_UP && !data && <p className="stale">Fikk ikke hentet kalenderen.</p>}
           {data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
           <ol className="departures events">
-            {dayEvents.map((e) => {
-              const { who, title } = whoOf(e.title);
-              const { badge, end } = rowTimes(e, selected);
-              return (
-                <li key={`${e.id}-${selected}`} className={`who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}`}>
-                  <span className="line when-badge" title={who ? WHO_LABEL[who] : undefined}>
-                    {badge}
-                  </span>
-                  <span className="event-main">
-                    <span className="destination">{title}</span>
-                    {(who || e.location) && (
-                      <span className="event-place">
-                        {who && <span className="event-who">{WHO_LABEL[who]}</span>}
-                        {who && e.location && ' · '}
-                        {e.location?.split(',')[0]}
-                      </span>
-                    )}
-                  </span>
-                  <span className="time">
-                    <span className="event-end">{end}</span>
-                  </span>
-                </li>
-              );
-            })}
+            {dayEvents.map((e) => (
+              <EventRow key={`${e.id}-${selected}`} event={e} day={selected} onOpen={() => setOpened(e)} />
+            ))}
           </ol>
         </section>
       </div>
+      {opened && (
+        <EventDetail
+          event={opened}
+          when={whenText(opened, selected, heading)}
+          phones={phones}
+          onClose={() => setOpened(null)}
+        />
+      )}
     </div>
+  );
+}
+
+function whenText(e: CalendarEvent, day: string, heading: string | null): string {
+  const { badge, end } = rowTimes(e, day);
+  const date = heading ?? capitalFirst(dayTitle.format(asDate(day)));
+  if (badge === 'Dag') return `${date}, hele dagen`;
+  return `${date} ${badge === '→' ? '' : badge}${end ? `–${end}` : ''}`.replace(/\s+–/, ' til ');
+}
+
+type RowProps = { event: CalendarEvent; day: string; onOpen: () => void };
+
+// A row of the day list. With a place it gets a small map, and the row opens the details.
+function EventRow({ event: e, day, onOpen }: RowProps) {
+  const { who, title } = whoOf(e.title);
+  const { badge, end } = rowTimes(e, day);
+  const { point } = usePlace(e);
+  const content = (
+    <>
+      <span className="line when-badge" title={who ? WHO_LABEL[who] : undefined}>
+        {badge}
+      </span>
+      <span className="event-main">
+        <span className="destination">{title}</span>
+        {(who || e.location) && (
+          <span className="event-place">
+            {who && <span className="event-who">{WHO_LABEL[who]}</span>}
+            {who && e.location && ' · '}
+            {e.location && placeName(e.location)}
+          </span>
+        )}
+      </span>
+      {e.location ? (
+        point ? (
+          <PlaceMap point={point} className="thumb" />
+        ) : (
+          <span className="place-map thumb empty" />
+        )
+      ) : (
+        <span />
+      )}
+      <span className="time">
+        <span className="event-end">{end}</span>
+      </span>
+    </>
+  );
+  return (
+    <li className={`who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${e.location ? ' has-place' : ''}`}>
+      {e.location ? (
+        <button type="button" className="event-open" onClick={onOpen} aria-label={`${title}, vis kart`}>
+          {content}
+        </button>
+      ) : (
+        content
+      )}
+    </li>
   );
 }
