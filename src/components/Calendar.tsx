@@ -10,7 +10,7 @@ import {
   NOT_SET_UP,
   peopleByDay,
   shiftMonth,
-  timeLabel,
+  rowTimes,
   WHO_LABEL,
   type Who,
   whoOf,
@@ -27,6 +27,7 @@ const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'];
 const PEOPLE: Who[] = ['thay', 'both', 'gabbie'];
 
 const asDate = (key: string) => new Date(`${key}T12:00:00Z`);
+const capitalFirst = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 type Props = { dataKey: string; onClose: () => void; onLogout: () => void };
 
@@ -151,26 +152,37 @@ export function Calendar({ dataKey, onClose, onLogout }: Props) {
           </div>
         </section>
 
-        <section className="agenda" aria-label={heading ?? dayTitle.format(asDate(selected))}>
-          <h2 className="agenda-title">
-            {heading && <span className="agenda-relative">{heading}</span>}
-            <span className={heading ? 'muted' : undefined}>{dayTitle.format(asDate(selected))}</span>
-          </h2>
+        {/* The day, built like a departure board: a time badge, the title, the end time. */}
+        <section className="card board agenda" aria-label={heading ?? dayTitle.format(asDate(selected))}>
+          <header className="card-head">
+            <h2>{heading ?? capitalFirst(dayTitle.format(asDate(selected)))}</h2>
+            {heading && <span className="walk">{capitalFirst(dayTitle.format(asDate(selected)))}</span>}
+          </header>
+          <div className="departures-head" aria-hidden>
+            <span>Tid</span>
+            <span>Avtale</span>
+            <span>Slutt</span>
+          </div>
           {!data && !error && <p className="muted">Henter kalenderen …</p>}
           {error === NOT_SET_UP && !data && <p className="muted">Kalenderen er ikke satt opp ennå.</p>}
           {error && error !== NOT_SET_UP && !data && <p className="stale">Fikk ikke hentet kalenderen.</p>}
-          {data && dayEvents.length === 0 && <p className="empty muted">Ingen avtaler</p>}
-          <ol className="events">
+          {data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
+          <ol className="departures events">
             {dayEvents.map((e) => {
               const { who, title } = whoOf(e.title);
+              const { badge, end } = rowTimes(e, selected);
               return (
-                <li key={`${e.id}-${selected}`} className={`event who-${who ?? 'other'}`}>
-                  <span className="event-time">{timeLabel(e, selected)}</span>
+                <li key={`${e.id}-${selected}`} className={`who-${who ?? 'other'}`}>
+                  <span className="line when-badge" title={who ? WHO_LABEL[who] : undefined}>
+                    {badge}
+                  </span>
                   <span className="event-main">
-                    <span className="event-title">{title}</span>
+                    <span className="destination">{title}</span>
                     {e.location && <span className="event-place">{e.location.split(',')[0]}</span>}
                   </span>
-                  {who && <span className="event-who">{WHO_LABEL[who]}</span>}
+                  <span className="time">
+                    <span className="event-end">{end}</span>
+                  </span>
                 </li>
               );
             })}

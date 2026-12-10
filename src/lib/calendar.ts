@@ -109,6 +109,20 @@ export function timeLabel(e: CalendarEvent, key: string): string {
   return 'Hele dagen';
 }
 
+/** The badge and end text for one row of the day list, like a departure row. */
+export function rowTimes(e: CalendarEvent, key: string): { badge: string; end: string } {
+  if (e.allDay) return { badge: 'Dag', end: '' };
+  const start = new Date(e.start);
+  const end = new Date(e.end);
+  const [first, last] = span(e);
+  const startsToday = first === key;
+  const endsToday = last === key;
+  if (startsToday && endsToday) return { badge: formatClock(start), end: end > start ? formatClock(end) : '' };
+  if (startsToday) return { badge: formatClock(start), end: 'neste dag' };
+  if (endsToday) return { badge: '→', end: formatClock(end) };
+  return { badge: 'Dag', end: '' };
+}
+
 /** Whose event it is, from the title prefix: "T:" Thay, "G:" Gabbie, "T&G:" both. */
 export type Who = 'thay' | 'gabbie' | 'both';
 

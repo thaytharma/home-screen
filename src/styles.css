@@ -726,8 +726,7 @@ ul {
   min-height: 0;
 }
 
-.month,
-.agenda {
+.month {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -857,96 +856,48 @@ ul {
   background: var(--who);
 }
 
-.agenda-title {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: none;
-  margin: 0 0 14px;
-  font-size: max(1.1rem, min(2.2vw, 1.4rem));
-  font-weight: 600;
-  letter-spacing: -0.01em;
+/* The day list: the same rows as the departure boards. */
+.agenda.card {
+  padding: 14px 16px;
 }
 
-.agenda-title span {
-  display: inline-block;
+.agenda .departures-head,
+.agenda .departures li {
+  grid-template-columns: 4.4em minmax(0, 1fr) auto;
 }
 
-.agenda-title span::first-letter {
-  text-transform: uppercase;
-}
-
-.agenda-relative {
-  font-size: max(1.5rem, min(3vw, 2rem));
-  letter-spacing: -0.02em;
-}
-
-.agenda-title .muted {
-  font-size: 0.75em;
-  font-weight: 400;
-}
-
-.empty {
-  margin: 12px 0;
-}
-
-.events {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-  min-height: 0;
+.agenda .events {
+  flex-wrap: nowrap;
   overflow-y: auto;
 }
 
-/* Each event is a small card with a coloured bar for who it is for. */
-.event {
-  display: grid;
-  grid-template-columns: 6.6em minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 12px;
-  padding: 10px 14px 10px 12px;
-  border-left: 4px solid var(--who);
-  border-radius: 12px;
-  background: var(--bg);
-  font-size: max(0.95rem, min(1.8vw, 1.1rem));
-}
-
-.event-time {
-  padding-top: 1px;
-  color: var(--muted);
-  font-size: 0.9em;
-  white-space: nowrap;
+/* The time badge takes the colour of who the event is for, like a line colour. */
+.line.when-badge {
+  min-width: 0;
+  background: var(--who);
+  color: var(--bg);
+  font-variant-numeric: tabular-nums;
 }
 
 .event-main {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   min-width: 0;
-}
-
-.event-title {
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  line-height: 1.2;
 }
 
 .event-place {
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.85em;
+  font-size: 0.7em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.event-who {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--who);
-  color: var(--bg);
-  font-size: 0.7em;
-  font-weight: 700;
-  white-space: nowrap;
+.event-end {
+  color: var(--muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Portrait: the month on top, the day under it. */
@@ -1049,14 +1000,6 @@ ul {
 
 .no-flex-gap .dots > * + * {
   margin-left: 3px;
-}
-
-.no-flex-gap .agenda-title > * + * {
-  margin-top: 2px;
-}
-
-.no-flex-gap .events > * + * {
-  margin-top: 8px;
 }
 
 .no-flex-gap .event-main > * + * {

@@ -8,6 +8,7 @@ import {
   peopleByDay,
   shiftMonth,
   span,
+  rowTimes,
   timeLabel,
   whoOf,
 } from './calendar';
@@ -184,5 +185,20 @@ describe('airportBusActive', () => {
         at('2026-12-12T09:00:00Z'),
       ),
     ).toBe(false);
+  });
+});
+
+describe('rowTimes', () => {
+  it('gives a start badge and an end time, like a departure row', () => {
+    expect(rowTimes(timed('2026-12-10T08:00:00Z', '2026-12-10T09:00:00Z'), '2026-12-10')).toEqual({
+      badge: '09:00',
+      end: '10:00',
+    });
+    const late = timed('2026-12-10T21:00:00Z', '2026-12-11T01:00:00Z');
+    expect(rowTimes(late, '2026-12-10')).toEqual({ badge: '22:00', end: 'neste dag' });
+    expect(rowTimes(late, '2026-12-11')).toEqual({ badge: '→', end: '02:00' });
+    expect(
+      rowTimes({ id: 'a', title: 'Fri', start: '2026-12-10', end: '2026-12-11', allDay: true }, '2026-12-10'),
+    ).toEqual({ badge: 'Dag', end: '' });
   });
 });
