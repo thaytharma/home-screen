@@ -20,9 +20,9 @@ export function Weather({ lat, lon }: Props) {
     return <section className="weather muted">{error ? 'Ingen værdata' : 'Henter været …'}</section>;
   }
 
-  // Only today: the hours left of today in Oslo time, and today's high and low.
+  // Now, the next four hours (also past midnight) and today's high and low.
   const todayKey = osloDay.format(new Date());
-  const todayHours = data.hours.filter((h) => osloDay.format(h.time) === todayKey).slice(0, 8);
+  const nextHours = data.hours.slice(0, 4);
   const today = data.days.find((d) => d.date === todayKey);
 
   return (
@@ -40,7 +40,7 @@ export function Weather({ lat, lon }: Props) {
         </span>
       </div>
       <ol className="hours">
-        {todayHours.map((h) => (
+        {nextHours.map((h) => (
           <li key={h.time.toISOString()}>
             <span className="muted">{hour.format(h.time)}</span>
             <span aria-hidden>{symbolIcon(h.symbol)}</span>

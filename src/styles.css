@@ -368,13 +368,6 @@ ul {
   font-size: 0.95rem;
 }
 
-/* Portrait iPad has less width: hide the hourly row. */
-@media (orientation: portrait) and (max-width: 900px) {
-  .hours {
-    display: none;
-  }
-}
-
 @media (max-width: 599px) {
   .weather {
     justify-content: space-between;
