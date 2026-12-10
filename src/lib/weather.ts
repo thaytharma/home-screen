@@ -1,6 +1,7 @@
 // MET Norway Locationforecast. Free, CORS open. Browsers cannot set the
 // User-Agent that MET asks for, so the Origin header identifies the site.
-const ENDPOINT = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';
+// The complete set, for the UV index (compact has no UV).
+const ENDPOINT = 'https://api.met.no/weatherapi/locationforecast/2.0/complete';
 
 export type WeatherPoint = {
   time: Date;
@@ -9,6 +10,8 @@ export type WeatherPoint = {
   windFrom: number | null;
   symbol: string | null;
   precipitation: number;
+  /** UV index with a clear sky; null when MET gives none (far ahead). */
+  uv: number | null;
 };
 
 export type DayForecast = {
@@ -17,6 +20,8 @@ export type DayForecast = {
   max: number;
   symbol: string | null;
   precipitation: number;
+  /** Highest UV index of the day. */
+  uvMax: number;
 };
 
 export type Forecast = {
@@ -35,6 +40,7 @@ type RawStep = {
         wind_from_direction?: number;
         apparent_air_temperature?: number;
         precipitation_rate?: number;
+        ultraviolet_index_clear_sky?: number;
       };
     };
     next_1_hours?: { summary: { symbol_code: string }; details: { precipitation_amount: number } };
@@ -54,6 +60,7 @@ function toPoint(s: RawStep): WeatherPoint {
     windFrom: s.data.instant.details.wind_from_direction ?? null,
     symbol: next?.summary.symbol_code ?? null,
     precipitation: next?.details.precipitation_amount ?? 0,
+    uv: s.data.instant.details.ultraviolet_index_clear_sky ?? null,
   };
 }
 
@@ -85,6 +92,7 @@ export function parseForecast(steps: RawStep[], now: Date, dayCount = 5): Foreca
       max: Math.max(...temps),
       symbol: (midday.data.next_6_hours ?? midday.data.next_1_hours)?.summary.symbol_code ?? null,
       precipitation: Math.round(precipitation * 10) / 10,
+      uvMax: Math.max(0, ...list.map((s) => s.data.instant.details.ultraviolet_index_clear_sky ?? 0)),
     };
   });
 
@@ -330,3 +338,44 @@ export function precipitationNow(nowcast: Nowcast, now: Date): PrecipitationNow 
 
 // The full view closes by itself, so the iPad goes back to the departures.
 export const WEATHER_AUTO_CLOSE_MS = 60_000;
+
+/** From UV index 3, the advice is to use sun cream (WHO, and Yr). */
+export const UV_SUN_CREAM = 3;
+
+/** The UV level words that Yr uses. */
+export function uvLevel(uv: number): string {
+  const i = Math.round(uv);
+  if (i >= 11) return 'ekstrem';
+  if (i >= 8) return 'svært høy';
+  if (i >= 6) return 'høy';
+  if (i >= 3) return 'moderat';
+  return 'lav';
+}
+
+/** CSS class for the colour of a UV level. */
+export function uvClass(uv: number): string {
+  const i = Math.round(uv);
+  return i >= 11 ? 'uv-extreme' : i >= 8 ? 'uv-very-high' : i >= 6 ? 'uv-high' : 'uv-moderate';
+}
+
+export const needsSunCream = (uv: number | null) => uv !== null && Math.round(uv) >= UV_SUN_CREAM;
+
+/**
+ * The sun cream hours left today, from the hourly UV index:
+ * "UV 6 (høy) kl. 11–16. Bruk solkrem." or, inside the period, "… til kl. 16.".
+ * Null when no hour today reaches UV 3.
+ */
+export function uvText(points: WeatherPoint[], now: Date): string | null {
+  const today = day.format(now);
+  const thisHour = now.getTime() - 60 * 60_000;
+  const strong = points.filter(
+    (p) => p.time.getTime() > thisHour && day.format(p.time) === today && needsSunCream(p.uv),
+  );
+  if (strong.length === 0) return null;
+  const max = Math.round(Math.max(...strong.map((p) => p.uv ?? 0)));
+  const from = strong[0].time;
+  const to = new Date(strong[strong.length - 1].time.getTime() + 60 * 60_000);
+  const at = (t: Date) => String(osloHourOf(t)).padStart(2, '0');
+  const when = from.getTime() <= now.getTime() ? `til kl. ${at(to)}` : `kl. ${at(from)}–${at(to)}`;
+  return `UV ${max} (${uvLevel(max)}) ${when}. Bruk solkrem.`;
+}

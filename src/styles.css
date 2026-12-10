@@ -671,6 +671,8 @@ ul {
 /* One line, like the plain title was; a very long name ends in "…". */
 .overlay-head h1 .title-button {
   display: inline-block;
+  /* The padding sits in the negative margin, so allow it past the h1 width. */
+  max-width: calc(100% + 20px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1356,8 +1358,36 @@ ul {
   color: #4c9aff;
 }
 
+/* UV in the colours that Yr uses for the levels. */
+.uv-moderate {
+  --uv: #f5c518;
+}
+
+.uv-high {
+  --uv: #ff9f1a;
+}
+
+.uv-very-high {
+  --uv: #ff5c5c;
+}
+
+.uv-extreme {
+  --uv: #c77dff;
+}
+
+.aimed.uv {
+  color: var(--uv);
+  font-weight: 600;
+}
+
+.uv-advice {
+  color: var(--warn);
+  font-weight: 600;
+}
+
 /* The mm after the weather word: centred on the word, not on its baseline. */
-.destination .aimed.rain {
+.destination .aimed.rain,
+.destination .aimed.uv {
   vertical-align: 0.25em;
 }
 

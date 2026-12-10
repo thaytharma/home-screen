@@ -17,6 +17,7 @@ const weather: Polled<Forecast> = {
       windFrom: 180,
       symbol: 'clearsky_day',
       precipitation: 0,
+      uv: 0,
     },
     hours: [
       {
@@ -26,9 +27,10 @@ const weather: Polled<Forecast> = {
         windFrom: 180,
         symbol: 'cloudy',
         precipitation: 0.3,
+        uv: 0,
       },
     ],
-    days: [{ date: '2026-12-11', min: -5, max: 1, symbol: 'snow', precipitation: 2 }],
+    days: [{ date: '2026-12-11', min: -5, max: 1, symbol: 'snow', precipitation: 2, uvMax: 0 }],
   },
 };
 

@@ -6,6 +6,8 @@ import {
   precipitationText,
   restOfDay,
   symbolIcon,
+  uvLevel,
+  uvText,
   windFromText,
   windName,
 } from './weather';
@@ -87,6 +89,7 @@ describe('Yr-style texts', () => {
       windFrom: null,
       symbol,
       precipitation: 0,
+      uv: null,
     });
     const hours = [
       h('2026-12-10T15:00:00Z', 'clearsky_night'),
@@ -106,6 +109,7 @@ describe('Yr-style texts', () => {
       windFrom: null,
       symbol: null,
       precipitation: 0,
+      uv: null,
     }));
     // 16:00 Oslo: the rest of today is 16–23, eight hours.
     expect(restOfDay(hours, at('2026-12-10T14:30:00Z')).map((x) => x.temperature)).toEqual(
@@ -185,5 +189,43 @@ describe('precipitationNow', () => {
       rate: null,
     });
     expect(precipitationNow(cast([], 'partlycloudy_day'), now)).toBeNull();
+  });
+});
+
+describe('UV', () => {
+  // A June day in Oslo: UV from the hourly forecast, in UTC (Oslo is UTC+2 in summer).
+  const uvDay = [0.5, 1.4, 2.6, 3.8, 4.9, 5.6, 5.8, 5.3, 4.4, 3.2, 2.1, 1.0];
+  const points = uvDay.map((uv, i) => ({
+    time: new Date(Date.parse('2027-06-15T05:00:00Z') + i * 3_600_000),
+    temperature: 20,
+    wind: 2,
+    windFrom: null,
+    symbol: 'clearsky_day',
+    precipitation: 0,
+    uv,
+  }));
+
+  it('names the level like Yr', () => {
+    expect([1, 2.6, 3, 5.9, 6, 8, 11].map(uvLevel)).toEqual([
+      'lav',
+      'moderat',
+      'moderat',
+      'høy',
+      'høy',
+      'svært høy',
+      'ekstrem',
+    ]);
+  });
+
+  it('gives the sun cream hours left today', () => {
+    // UV 3 is reached at 07:00Z (09 Oslo, rounded 2.6) and ends after 14:00Z (16 Oslo).
+    expect(uvText(points, new Date('2027-06-15T04:30:00Z'))).toBe('UV 6 (høy) kl. 09–17. Bruk solkrem.');
+    expect(uvText(points, new Date('2027-06-15T10:20:00Z'))).toBe('UV 6 (høy) til kl. 17. Bruk solkrem.');
+    expect(uvText(points, new Date('2027-06-15T15:30:00Z'))).toBeNull();
+  });
+
+  it('says nothing in winter', () => {
+    const winter = points.map((p) => ({ ...p, time: new Date(p.time.getTime() - 187 * 86_400_000), uv: 0.2 }));
+    expect(uvText(winter, winter[0].time)).toBeNull();
   });
 });

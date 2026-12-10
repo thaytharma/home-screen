@@ -7,8 +7,11 @@ import {
   type Nowcast,
   precipitationText,
   WEATHER_AUTO_CLOSE_MS,
+  needsSunCream,
   symbolIcon,
   symbolWord,
+  uvClass,
+  uvText,
   windFromText,
 } from '../lib/weather';
 
@@ -16,6 +19,12 @@ const hour = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', timeZone: 'Euro
 const osloDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' });
 
 const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+/** A small "UV 6" after the weather word, in the colour of the level. Only when sun cream is needed. */
+function UvTag({ uv }: { uv: number | null }) {
+  if (uv === null || !needsSunCream(uv)) return null;
+  return <span className={`aimed uv ${uvClass(uv)}`}> UV {Math.round(uv)}</span>;
+}
 
 function temp(t: number): string {
   return `${Math.round(t)}°`;
@@ -102,6 +111,7 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
                     </span>
                     {capital(symbolWord(data.now.symbol) ?? '')}
                     {data.now.precipitation > 0 && <span className="aimed rain"> {data.now.precipitation} mm</span>}
+                    <UvTag uv={data.now.uv} />
                   </span>
                   <span className="time">
                     <span key={temp(data.now.temperature)} className="tick">
@@ -118,6 +128,7 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
                       </span>
                       {capital(symbolWord(h.symbol) ?? '')}
                       {h.precipitation > 0 && <span className="aimed rain"> {h.precipitation} mm</span>}
+                      <UvTag uv={h.uv} />
                     </span>
                     <span className="time">
                       <span key={temp(h.temperature)} className="tick">
@@ -147,6 +158,7 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
                       </span>
                       {capital(symbolWord(d.symbol) ?? '')}
                       {d.precipitation > 0 && <span className="aimed rain"> {d.precipitation} mm</span>}
+                      <UvTag uv={d.uvMax} />
                     </span>
                     <span className="time">
                       <span key={`${temp(d.max)}${temp(d.min)}`} className="tick">
@@ -202,6 +214,8 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
   const summary = daySummary(symbol, data.hours, now);
   const rain = nc ? precipitationText(nc.rates, now) : null;
   const rainSoon = rain !== null && /^Nedbør|^Opphold om/.test(rain);
+  // In the sun cream season the UV advice comes first: it is what to act on.
+  const uv = uvText([data.now, ...data.hours], now);
   // Enough hours to fill the card at any size, into the next day if needed.
   // "Nå" plus 12 hours is 13 rows, as many as a board fetches.
   const hours = data.hours.filter((h) => h.time > now).slice(0, 12);
@@ -228,6 +242,7 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
               {symbolIcon(symbol)}
             </span>
             {capital(symbolWord(symbol) ?? '')}
+            <UvTag uv={data.now.uv} />
           </span>
           <span className="time">
             <span key={temp(temperature)} className="tick">
@@ -249,6 +264,7 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
               </span>
               {capital(symbolWord(h.symbol) ?? '')}
               {h.precipitation > 0 && <span className="aimed rain"> {h.precipitation} mm</span>}
+              <UvTag uv={h.uv} />
             </span>
             <span className="time">
               <span key={temp(h.temperature)} className="tick">
@@ -260,6 +276,8 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen }: PanelProp
       </ol>
       {/* The same footer line as the boards: the radar, then the rest of the day. */}
       <p className="card-foot situations">
+        {uv && <span className="uv-advice">{uv}</span>}
+        {uv && (rain || summary) && ' '}
         {rain && <span className={rainSoon ? undefined : 'muted'}>{rain}.</span>}
         {rain && summary && ' '}
         {summary && <span className="muted">{summary}</span>}
