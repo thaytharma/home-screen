@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Board, StopFull } from './components/Board';
-import { CALENDAR_AUTO_CLOSE_MS, Calendar } from './components/Calendar';
+import { Calendar } from './components/Calendar';
 import { Login } from './components/Login';
 import { Precipitation } from './components/Precipitation';
 import { SkeletonDashboard } from './components/Skeleton';
@@ -10,25 +10,13 @@ import { useNow, usePolling } from './hooks';
 import { useStayFresh, useWakeLock } from './lib/freshness';
 import { type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock } from './lib/time';
-import { airportBusActive, dayKey, fetchCalendar } from './lib/calendar';
+import { airportBusActive, CALENDAR_AUTO_CLOSE_MS, dayKey, fetchCalendar } from './lib/calendar';
+import { isNight, NIGHT_WAKE_MS } from './lib/night';
 import { lastCalendarDay, slug, useRoute } from './lib/route';
 import { fetchForecast, fetchNowcast, precipitationNow } from './lib/weather';
 
 const weekday = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', timeZone: 'Europe/Oslo' });
 const dayMonth = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', timeZone: 'Europe/Oslo' });
-
-const osloHour = new Intl.DateTimeFormat('nb-NO', { hour: 'numeric', hour12: false, timeZone: 'Europe/Oslo' });
-
-// Night mode from 22 to 08: a black layer dims the page 95%, so the iPad does
-// not light up the hallway. Safari cannot change the backlight itself.
-export const NIGHT = { from: 22, to: 8 };
-// A tap dims it only 50% for this long. The page stays the same under it.
-export const NIGHT_WAKE_MS = 60_000;
-
-export function isNight(now: Date): boolean {
-  const hour = Number(osloHour.format(now)) % 24;
-  return hour >= NIGHT.from || hour < NIGHT.to;
-}
 
 type DashboardProps = { config: HomeConfig; dataKey: string; onLogout: () => void };
 

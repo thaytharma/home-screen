@@ -1,29 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CalendarEvent } from '../lib/calendar';
-import { locate, type Point, tilesAround } from '../lib/places';
-
-/** The map point of an event: from the calendar app, else a search for the place. */
-export function usePlace(event: CalendarEvent): { point: Point | null; done: boolean } {
-  const [state, setState] = useState<{ point: Point | null; done: boolean }>(() =>
-    event.geo ? { point: event.geo, done: true } : { point: null, done: !event.location },
-  );
-  const { geo, location } = event;
-  useEffect(() => {
-    if (geo) {
-      setState({ point: geo, done: true });
-      return;
-    }
-    if (!location) return;
-    let alive = true;
-    locate(location)
-      .then((point) => alive && setState({ point, done: true }))
-      .catch(() => alive && setState({ point: null, done: true }));
-    return () => {
-      alive = false;
-    };
-  }, [geo, location]);
-  return state;
-}
+import { type Point, tilesAround } from '../lib/places';
 
 type Props = { point: Point; zoom?: number; className?: string; attribution?: boolean };
 

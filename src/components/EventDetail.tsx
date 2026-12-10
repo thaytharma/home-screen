@@ -1,45 +1,15 @@
 import qrcode from 'qrcode-generator';
 import { useMemo, useState } from 'react';
 import type { Phones } from '../config';
-import {
-  ATTENDEE_STATUS,
-  alarmText,
-  type CalendarEvent,
-  dateText,
-  durationText,
-  isMaybe,
-  minutesText,
-  WHO_LABEL,
-  whoOf,
-} from '../lib/calendar';
+import { usePlace } from '../hooks';
+import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, WHO_LABEL, whoOf } from '../lib/calendar';
 import { mapsUrl, placeLines, sendToPhone } from '../lib/places';
-import { PlaceMap, usePlace } from './PlaceMap';
+import { PlaceMap } from './PlaceMap';
 
 type Props = { event: CalendarEvent; when: string; phones: Phones; onClose: () => void };
 
 type Person = 'thay' | 'gabbie';
 const NAME: Record<Person, string> = { thay: 'Thay', gabbie: 'Gabbie' };
-
-type Fact = { label: string; value: string };
-
-/** Every detail the calendar app has, as label and text. Empty ones are left out. */
-export function eventFacts(e: CalendarEvent): Fact[] {
-  const facts: Fact[] = [{ label: 'Varighet', value: durationText(e) }];
-  const add = (label: string, value: string | undefined) => value && facts.push({ label, value });
-  add('Gjentas', e.repeat);
-  add('Reisetid', e.travelMinutes ? minutesText(e.travelMinutes) : undefined);
-  add('Varsel', e.alarms?.map(alarmText).join(', '));
-  add(
-    'Status',
-    [e.tentative && 'Ikke bekreftet', e.free && 'Vises som ledig', e.private && 'Privat'].filter(Boolean).join(' · '),
-  );
-  add('Kategori', e.categories?.join(', '));
-  add('Arrangør', e.organizer);
-  add('Tidssone', e.timeZone);
-  add('Laget', e.created && dateText(e.created));
-  add('Endret', e.modified && e.modified !== e.created ? dateText(e.modified) : undefined);
-  return facts;
-}
 
 /** One event: the details, and with a place a big map, a QR code and a push to the phone. */
 export function EventDetail({ event, when, phones, onClose }: Props) {

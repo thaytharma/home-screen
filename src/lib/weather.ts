@@ -327,3 +327,6 @@ export function precipitationNow(nowcast: Nowcast, now: Date): PrecipitationNow 
   const level = symbol.startsWith('light') ? 'light' : symbol.startsWith('heavy') ? 'heavy' : 'moderate';
   return { kind, level, rate: null };
 }
+
+// The full view closes by itself, so the iPad goes back to the departures.
+export const WEATHER_AUTO_CLOSE_MS = 60_000;

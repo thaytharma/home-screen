@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { App, isNight } from './App';
+import { App } from './App';
+import { isNight } from './lib/night';
 import type { HomeConfig } from './config';
 import { encrypt } from './lib/vault';
 

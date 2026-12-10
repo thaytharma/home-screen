@@ -272,3 +272,27 @@ const shortDate = new Intl.DateTimeFormat('nb-NO', {
 export function dateText(iso: string): string {
   return shortDate.format(new Date(iso));
 }
+
+// Like the weather view: close by itself so the iPad goes back to the departures.
+export const CALENDAR_AUTO_CLOSE_MS = 2 * 60_000;
+
+export type Fact = { label: string; value: string };
+
+/** Every detail the calendar app has, as label and text. Empty ones are left out. */
+export function eventFacts(e: CalendarEvent): Fact[] {
+  const facts: Fact[] = [{ label: 'Varighet', value: durationText(e) }];
+  const add = (label: string, value: string | undefined) => value && facts.push({ label, value });
+  add('Gjentas', e.repeat);
+  add('Reisetid', e.travelMinutes ? minutesText(e.travelMinutes) : undefined);
+  add('Varsel', e.alarms?.map(alarmText).join(', '));
+  add(
+    'Status',
+    [e.tentative && 'Ikke bekreftet', e.free && 'Vises som ledig', e.private && 'Privat'].filter(Boolean).join(' · '),
+  );
+  add('Kategori', e.categories?.join(', '));
+  add('Arrangør', e.organizer);
+  add('Tidssone', e.timeZone);
+  add('Laget', e.created && dateText(e.created));
+  add('Endret', e.modified && e.modified !== e.created ? dateText(e.modified) : undefined);
+  return facts;
+}

@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import type { Polled } from '../hooks';
 import type { Forecast, Nowcast } from '../lib/weather';
-import { AUTO_CLOSE_MS, WeatherFull, WeatherPanel } from './Weather';
+import { WEATHER_AUTO_CLOSE_MS } from '../lib/weather';
+import { WeatherFull, WeatherPanel } from './Weather';
 
 const t = (iso: string) => new Date(iso);
 const weather: Polled<Forecast> = {
@@ -76,7 +77,7 @@ describe('weather', () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole('button', { name: 'Vis hele værvarselet' }));
     act(() => {
-      vi.advanceTimersByTime(AUTO_CLOSE_MS);
+      vi.advanceTimersByTime(WEATHER_AUTO_CLOSE_MS);
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     vi.useRealTimers();

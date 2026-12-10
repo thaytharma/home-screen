@@ -10,7 +10,9 @@ export default defineConfig({
   plugins: [react()],
   base: '/hjem/',
   build: { outDir: 'build', target: ['es2017', 'safari12'], cssTarget: ['safari12'] },
-  server: { port: 3002, open: '/hjem/' },
+  // Local work: pnpm dev serves on the same port as the preview, with hot reload,
+  // so a saved change shows at http://localhost:4173/hjem/ without a refresh.
+  server: { port: 4173, strictPort: true, open: '/hjem/' },
   test: {
     globals: true,
     environment: 'jsdom',

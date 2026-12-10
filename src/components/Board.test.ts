@@ -1,5 +1,5 @@
 import type { Departure } from '../lib/entur';
-import { pinAirport, splitSides } from './Board';
+import { pinAirport, splitSides } from '../lib/departures';
 
 const dep = (id: string, line: string): Departure => ({
   id,

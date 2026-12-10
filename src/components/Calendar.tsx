@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Phones } from '../config';
-import { useFlip, useNow, usePolling } from '../hooks';
+import { useFlip, useNow, usePlace, usePolling } from '../hooks';
 import { placeName } from '../lib/places';
 import { rememberCalendarDay } from '../lib/route';
 import { formatClock } from '../lib/time';
 import { EventDetail } from './EventDetail';
-import { PlaceMap, usePlace } from './PlaceMap';
+import { PlaceMap } from './PlaceMap';
 import { SkeletonRows } from './Skeleton';
 import {
   addDays,
+  CALENDAR_AUTO_CLOSE_MS,
   type CalendarData,
   type CalendarEvent,
   dayKey,
@@ -26,8 +27,6 @@ import {
   whoOf,
 } from '../lib/calendar';
 
-// Like the weather view: close by itself so the iPad goes back to the departures.
-export const CALENDAR_AUTO_CLOSE_MS = 2 * 60_000;
 const REFRESH_MS = 10 * 60_000;
 
 const monthName = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' });

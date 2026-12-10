@@ -4,14 +4,10 @@ import { refresh } from '../config';
 import { type Departure, fetchDepartures } from '../lib/entur';
 import { formatDeparture } from '../lib/time';
 import { useFlip, usePolling } from '../hooks';
+import { isAirportBus, pinAirport, STOP_AUTO_CLOSE_MS, STOP_FULL_COUNT, splitSides } from '../lib/departures';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
 
 type Props = { board: BoardConfig; now: Date; airportBus?: boolean; onOpen?: () => void };
-
-// The full view of one stop closes by itself, so the iPad goes back to the boards.
-export const STOP_AUTO_CLOSE_MS = 2 * 60_000;
-// How many departures the full view asks for.
-export const STOP_FULL_COUNT = 40;
 
 // Hidden Flybussen lines (such as "…-FB5-Oslo lufthavn") show again when the
 // calendar has a Flybussen trip.
@@ -130,34 +126,6 @@ function DepartureRows({
 
 type FullProps = { board: BoardConfig; now: Date; airportBus?: boolean; onClose: () => void };
 
-type Side = { key: string; title: string; departures: Departure[] };
-
-/** "Mot Tjuvholmen, Helsfyr": the most common destinations, in order of the next bus. */
-function sideTitle(list: Departure[]): string {
-  const names: string[] = [];
-  for (const d of list) if (!names.includes(d.destination)) names.push(d.destination);
-  return `Mot ${names.slice(0, 2).join(', ')}`;
-}
-
-/**
- * Two boards from one stop: one per side of the street (quay). A stop with one
- * quay is split by destination instead: the first one, and the rest.
- */
-export function splitSides(list: Departure[]): Side[] {
-  const quays: string[] = [];
-  for (const d of list) if (!quays.includes(d.quayId)) quays.push(d.quayId);
-  let groups: Departure[][];
-  if (quays.length >= 2) {
-    groups = [list.filter((d) => d.quayId === quays[0]), list.filter((d) => d.quayId !== quays[0])];
-  } else {
-    const first = list[0]?.destination;
-    groups = [list.filter((d) => d.destination === first), list.filter((d) => d.destination !== first)];
-  }
-  return groups
-    .filter((g) => g.length > 0)
-    .map((g, i) => ({ key: `${i}-${g[0].quayId}`, title: sideTitle(g), departures: g }));
-}
-
 /** All departures from one stop: two boards side by side, built like the main screen. */
 export function StopFull({ board, now, airportBus = false, onClose }: FullProps) {
   const { data, error, departures, showsAirport } = useStop(board, now, airportBus, STOP_FULL_COUNT);
@@ -236,13 +204,6 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
       <p className="credit">Avganger fra Entur</p>
     </div>
   );
-}
-
-const isAirportBus = (d: Departure) => /^FB/i.test(d.line);
-
-export function pinAirport(list: Departure[], count = 2): Departure[] {
-  const airport = list.filter(isAirportBus).slice(0, count);
-  return [...airport, ...list.filter((d) => !airport.includes(d))];
 }
 
 // A thin line figure in the text colour, instead of the 🚶 emoji.

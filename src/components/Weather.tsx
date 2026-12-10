@@ -6,6 +6,7 @@ import {
   type Forecast,
   type Nowcast,
   precipitationText,
+  WEATHER_AUTO_CLOSE_MS,
   symbolIcon,
   symbolWord,
   windFromText,
@@ -13,9 +14,6 @@ import {
 
 const hour = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', timeZone: 'Europe/Oslo' });
 const osloDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' });
-
-// The full view closes by itself, so the iPad goes back to the departures.
-export const AUTO_CLOSE_MS = 60_000;
 
 const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
@@ -53,7 +51,7 @@ export function WeatherFull({ weather, now, onClose }: FullProps) {
   const { data, error } = weather;
 
   useEffect(() => {
-    const id = setTimeout(onClose, AUTO_CLOSE_MS);
+    const id = setTimeout(onClose, WEATHER_AUTO_CLOSE_MS);
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     return () => {
