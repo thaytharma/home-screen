@@ -110,8 +110,8 @@ function DepartureRows({
             <span className="time">
               {/* A new key on each change, so the new time fades in. */}
               <span key={time} className="tick">
-                {time}
                 {!d.realtime && !d.cancelled && <small className="planned">ca.</small>}
+                {time}
               </span>
             </span>
           </li>
