@@ -491,7 +491,25 @@ ul {
 
 .overlay-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+/* Calendar title: the clock, with today's date under it. */
+.calendar-when {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.calendar-date {
+  color: var(--muted);
+  font-size: max(0.85rem, min(1.5vw, 1.05rem));
+}
+
+.overlay-actions .legend {
+  margin-right: 16px;
 }
 
 .pill {
@@ -826,6 +844,8 @@ ul {
 
   .month-grid {
     grid-template-rows: auto repeat(6, 48px);
+    /* Spare height goes under the grid, not into the weekday row. */
+    align-content: start;
   }
 
   .legend {
@@ -871,6 +891,10 @@ ul {
 
 .no-flex-gap .overlay-actions > * + * {
   margin-left: 8px;
+}
+
+.no-flex-gap .calendar-when > * + * {
+  margin-top: 4px;
 }
 
 .no-flex-gap .legend > * {

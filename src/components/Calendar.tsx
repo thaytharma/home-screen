@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Phones } from '../config';
 import { useFlip, useNow, usePolling } from '../hooks';
 import { placeName } from '../lib/places';
+import { formatClock } from '../lib/time';
 import { EventDetail } from './EventDetail';
 import { PlaceMap, usePlace } from './PlaceMap';
 import { SkeletonRows } from './Skeleton';
@@ -30,6 +31,12 @@ const REFRESH_MS = 10 * 60_000;
 
 const monthName = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' });
 const yearName = new Intl.DateTimeFormat('nb-NO', { year: 'numeric', timeZone: 'UTC' });
+const todayTitle = new Intl.DateTimeFormat('nb-NO', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'Europe/Oslo',
+});
 const dayTitle = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'];
 const PEOPLE: Who[] = ['thay', 'both', 'gabbie'];
@@ -43,7 +50,7 @@ export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
   const today = dayKey(new Date());
   const [selected, setSelected] = useState(today);
   const [opened, setOpened] = useState<CalendarEvent | null>(null);
-  const now = useNow(30_000);
+  const now = useNow();
   const list = useRef<HTMLOListElement>(null);
   useFlip(list);
   const [month, setMonth] = useState(today.slice(0, 7));
@@ -91,15 +98,22 @@ export function Calendar({ dataKey, phones = {}, onClose, onLogout }: Props) {
       onPointerDown={() => setTouched((n) => n + 1)}
     >
       <header className="overlay-head">
-        <ul className="legend" aria-label="Forklaring">
-          {PEOPLE.map((w) => (
-            <li key={w} className={`who-${w}`}>
-              <i aria-hidden />
-              {WHO_LABEL[w]}
-            </li>
-          ))}
-        </ul>
+        {/* The time as the title, like the main screen, with today's date under it. */}
+        <div className="calendar-when">
+          <time className="clock" dateTime={now.toISOString()}>
+            {formatClock(now)}
+          </time>
+          <span className="calendar-date">{capitalFirst(todayTitle.format(now))}</span>
+        </div>
         <div className="overlay-actions">
+          <ul className="legend" aria-label="Forklaring">
+            {PEOPLE.map((w) => (
+              <li key={w} className={`who-${w}`}>
+                <i aria-hidden />
+                {WHO_LABEL[w]}
+              </li>
+            ))}
+          </ul>
           <button type="button" className="pill subtle" onClick={onLogout}>
             Logg ut
           </button>
