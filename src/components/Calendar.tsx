@@ -19,6 +19,7 @@ import {
   monthGrid,
   NOT_SET_UP,
   peopleByDay,
+  rangeText,
   shiftMonth,
   rowTimes,
   WHO_LABEL,
@@ -41,7 +42,6 @@ const todayTitle = new Intl.DateTimeFormat('nb-NO', {
 });
 const dayTitle = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'];
-const shortDate = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 // Rows shown per day in the week view; the rest is "+n til".
 const WEEK_ROW_EVENTS = 3;
 const PEOPLE: Who[] = ['thay', 'both', 'gabbie'];
@@ -158,21 +158,14 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
       <div className="calendar-body">
         <section className={`month mode-${mode}`} aria-label={title}>
           <div className="month-head">
-            <h2>
-              {mode === 'week' ? (
-                <>
-                  <span>Uke {weekNumber(week)}</span>
-                  <span className="week-range">
-                    {shortDate.format(asDate(days[0]))} – {shortDate.format(asDate(days[6]))}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="month-name">{monthName.format(asDate(`${month}-01`))}</span>{' '}
-                  <span className="muted">{yearName.format(asDate(`${month}-01`))}</span>
-                </>
-              )}
-            </h2>
+            {mode === 'week' ? (
+              <CalendarTitle main={`Uke ${weekNumber(week)}`} sub={rangeText(days[0], days[6])} />
+            ) : (
+              <CalendarTitle
+                main={capitalFirst(monthName.format(asDate(`${month}-01`)))}
+                sub={yearName.format(asDate(`${month}-01`))}
+              />
+            )}
             <div className="month-nav">
               <div className="mode-switch" role="group" aria-label="Visning">
                 <button type="button" aria-pressed={mode === 'week'} onClick={() => switchMode('week')}>
@@ -282,6 +275,15 @@ function whenText(e: CalendarEvent, day: string, heading: string | null): string
   const date = heading ?? capitalFirst(dayTitle.format(asDate(day)));
   if (badge === 'Dag') return `${date}, hele dagen`;
   return `${date} ${badge === '→' ? '' : badge}${end ? `–${end}` : ''}`.replace(/\s+–/, ' til ');
+}
+
+/** The title of the month or the week: the name, then the year or the dates in grey. */
+function CalendarTitle({ main, sub }: { main: string; sub: string }) {
+  return (
+    <h2 className="calendar-title">
+      {main} <span className="muted">{sub}</span>
+    </h2>
+  );
 }
 
 type WeekDayProps = {

@@ -119,6 +119,17 @@ export function weekNumber(key: string): number {
   return Math.floor((thursday.getTime() - jan1) / 86_400_000 / 7) + 1;
 }
 
+const monthShort = new Intl.DateTimeFormat('nb-NO', { month: 'short', timeZone: 'UTC' });
+
+/** A short date range: "7.–13. des." in one month, "28. des. – 3. jan." over two. */
+export function rangeText(first: string, last: string): string {
+  const day = (key: string) => `${Number(key.slice(8))}.`;
+  // Browsers differ on the dot after the short month ("des" or "des."), so set it here.
+  const month = (key: string) => `${monthShort.format(utc(key)).replace(/\.$/, '')}.`;
+  if (first.slice(0, 7) === last.slice(0, 7)) return `${day(first)}–${day(last)} ${month(last)}`;
+  return `${day(first)} ${month(first)} – ${day(last)} ${month(last)}`;
+}
+
 export type GridDay = { key: string; inMonth: boolean };
 
 /** The weeks of a month, Monday first, with the days of the months around it. */

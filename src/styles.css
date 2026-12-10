@@ -844,28 +844,23 @@ ul {
   background: var(--card);
 }
 
+/* The same head in month and week view: one line, with a line under it. */
 .month-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex: none;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
 
 .month-head h2 {
   margin: 0;
-  font-size: max(1.3rem, min(2.6vw, 1.75rem));
+  font-size: max(1.3rem, min(2.2vw, 1.75rem));
   font-weight: 600;
   letter-spacing: -0.02em;
-}
-
-.month-name {
-  display: inline-block;
-}
-
-.month-name::first-letter {
-  text-transform: uppercase;
 }
 
 .month-head .muted {
@@ -959,18 +954,21 @@ ul {
   background: var(--who);
 }
 
-/* The dates of the week, small under "Uke 50", so the head stays one row high. */
-.week-range {
-  display: block;
-  color: var(--muted);
-  font-size: 0.55em;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
 .month-head h2,
 .month-nav .pill {
   white-space: nowrap;
+}
+
+/* A long title is cut off ("…"), so it never pushes the buttons out of the card. */
+.calendar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.month-nav {
+  flex: none;
 }
 
 /* Uke | Måned: a two-part switch, the picked part filled. */
@@ -984,7 +982,7 @@ ul {
 
 .mode-switch button {
   min-height: 30px;
-  padding: 2px 12px;
+  padding: 2px 9px;
   border: 0;
   border-radius: 999px;
   background: none;
@@ -1017,6 +1015,11 @@ ul {
   flex: 1 1 0;
   min-height: 0;
   border-top: 1px solid var(--line);
+}
+
+/* The head has the line above the first day. */
+.week-list > li:first-child {
+  border-top: 0;
 }
 
 .week-day {

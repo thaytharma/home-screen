@@ -11,6 +11,7 @@ import {
   peopleByDay,
   rowTimes,
   shiftMonth,
+  rangeText,
   weekDays,
   weekNumber,
   weekStart,
@@ -359,4 +360,9 @@ describe('weeks', () => {
     expect(weekNumber('2027-01-04')).toBe(1);
     expect(weekNumber('2025-12-29')).toBe(1);
   });
+});
+
+it('writes a short date range', () => {
+  expect(rangeText('2026-12-07', '2026-12-13')).toBe('7.–13. des.');
+  expect(rangeText('2026-12-28', '2027-01-03')).toBe('28. des. – 3. jan.');
 });
