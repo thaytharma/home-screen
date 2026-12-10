@@ -130,22 +130,3 @@ export function tilesAround(point: Point, zoom: number, width: number, height: n
   }
   return tiles;
 }
-
-/** A push to a phone with the ntfy app. Tapping it opens Google Maps. */
-export async function sendToPhone(topic: string, title: string, when: string, event: CalendarEvent): Promise<void> {
-  const location = event.location ?? '';
-  const url = mapsUrl(location);
-  // A plain-text body keeps it a simple request: no CORS preflight.
-  const res = await fetch('https://ntfy.sh/', {
-    method: 'POST',
-    body: JSON.stringify({
-      topic,
-      title,
-      message: `${when}\n${placeLines(location).join(', ')}`,
-      click: url,
-      tags: ['round_pushpin'],
-      actions: [{ action: 'view', label: 'Åpne i Google Maps', url }],
-    }),
-  });
-  if (!res.ok) throw new Error(`ntfy ${res.status}`);
-}

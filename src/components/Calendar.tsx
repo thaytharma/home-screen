@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Phones } from '../config';
 import { useFlip, useNow, usePlace, usePolling } from '../hooks';
 import { placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
@@ -52,7 +51,6 @@ const capitalFirst = (text: string) => `${text.charAt(0).toUpperCase()}${text.sl
 
 type Props = {
   dataKey: string;
-  phones?: Phones;
   /** The picked day, from the URL. */
   day: string;
   onDay: (day: string) => void;
@@ -60,7 +58,7 @@ type Props = {
   onLogout: () => void;
 };
 
-export function Calendar({ dataKey, phones = {}, day: selected, onDay, onClose, onLogout }: Props) {
+export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: Props) {
   const today = dayKey(new Date());
   const [opened, setOpened] = useState<CalendarEvent | null>(null);
   const now = useNow();
@@ -272,12 +270,7 @@ export function Calendar({ dataKey, phones = {}, day: selected, onDay, onClose, 
         </section>
       </div>
       {opened && (
-        <EventDetail
-          event={opened}
-          when={whenText(opened, selected, heading)}
-          phones={phones}
-          onClose={() => setOpened(null)}
-        />
+        <EventDetail event={opened} when={whenText(opened, selected, heading)} onClose={() => setOpened(null)} />
       )}
     </div>
   );

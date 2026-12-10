@@ -100,7 +100,6 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
       {route.view === 'calendar' && (
         <Calendar
           dataKey={dataKey}
-          phones={config.phones}
           day={calendarDay ?? dayKey(now)}
           onDay={pickDay}
           onClose={home}
