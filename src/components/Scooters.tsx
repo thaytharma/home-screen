@@ -75,7 +75,8 @@ export function ScootersFull({ home, place, onClose }: Props) {
                 onClick={() => setOnly((o) => (o === key ? null : key))}
               >
                 {only === key ? <Icon name="x" className="legend-x" /> : <i aria-hidden />}
-                {OPERATORS[key].name} {data ? count : ''}
+                {OPERATORS[key].name}
+                {data && <span className="legend-count">{count}</span>}
               </button>
             ))}
           </div>

@@ -1005,6 +1005,15 @@ ul {
   background: var(--who);
 }
 
+/* A count after the label: smaller and muted, so the name stays the main text. */
+.legend .legend-count {
+  margin-left: -1px;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
 /* A narrower filter under the picked person: a ring instead of a dot. */
 .legend button.sub i {
   border: 2px solid var(--who);
@@ -1746,6 +1755,10 @@ ul {
 .no-flex-gap .legend button > i,
 .no-flex-gap .legend button > .legend-x {
   margin-right: 6px;
+}
+
+.no-flex-gap .legend .legend-count {
+  margin-left: 5px;
 }
 
 .no-flex-gap .month-head > * + * {
