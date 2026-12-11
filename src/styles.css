@@ -754,6 +754,7 @@ ul {
   --thay: #4c9aff;
   --gabbie: #3ecf8e;
   --both: #ff6fae;
+  --mu: #e8423a;
   --other: #8a96a3;
 }
 
@@ -767,6 +768,10 @@ ul {
 
 .who-both {
   --who: var(--both);
+}
+
+.who-mu {
+  --who: var(--mu);
 }
 
 .who-other {

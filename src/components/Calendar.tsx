@@ -44,7 +44,7 @@ const dayTitle = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', day: 'numer
 const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'];
 // Rows shown per day in the week view; the rest is "+n til".
 const WEEK_ROW_EVENTS = 3;
-const PEOPLE: Who[] = ['thay', 'both', 'gabbie'];
+const PEOPLE: Who[] = ['thay', 'both', 'gabbie', 'mu'];
 
 const asDate = (key: string) => new Date(`${key}T12:00:00Z`);
 const capitalFirst = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;

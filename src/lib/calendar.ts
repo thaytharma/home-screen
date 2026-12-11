@@ -176,22 +176,25 @@ export function rowTimes(e: CalendarEvent, key: string): { badge: string; end: s
   return { badge: 'Dag', end: '' };
 }
 
-/** Whose event it is, from the title prefix: "T:" Thay, "G:" Gabbie, "T&G:" both. */
-export type Who = 'thay' | 'gabbie' | 'both';
+/**
+ * Whose event it is, from the title prefix: "T:" Thay, "G:" Gabbie, "T&G:" both.
+ * "MU:" is the Manchester United feed; the calendar job adds that prefix.
+ */
+export type Who = 'thay' | 'gabbie' | 'both' | 'mu';
 
-export const WHO_LABEL: Record<Who, string> = { thay: 'Thay', gabbie: 'Gabbie', both: 'Thay & Gabbie' };
+export const WHO_LABEL: Record<Who, string> = { thay: 'Thay', gabbie: 'Gabbie', both: 'Thay & Gabbie', mu: 'Man Utd' };
 
 export function whoOf(title: string): { who: Who | null; title: string } {
-  const m = title.match(/^\s*(T\s*&\s*G|G\s*&\s*T|T|G)\s*:\s*/i);
+  const m = title.match(/^\s*(T\s*&\s*G|G\s*&\s*T|MU|T|G)\s*:\s*/i);
   if (!m) return { who: null, title };
   const tag = m[1].replace(/\s/g, '').toUpperCase();
-  const who: Who = tag.length > 1 ? 'both' : tag === 'T' ? 'thay' : 'gabbie';
+  const who: Who = tag === 'MU' ? 'mu' : tag.length > 1 ? 'both' : tag === 'T' ? 'thay' : 'gabbie';
   return { who, title: title.slice(m[0].length) || title };
 }
 
 /** For each day, whose events it has (for the coloured dots), in a fixed order. */
 export function peopleByDay(events: CalendarEvent[]): Map<string, (Who | 'other')[]> {
-  const order: (Who | 'other')[] = ['thay', 'both', 'gabbie', 'other'];
+  const order: (Who | 'other')[] = ['thay', 'both', 'gabbie', 'mu', 'other'];
   const days = new Map<string, Set<Who | 'other'>>();
   for (const e of events) {
     const who = whoOf(e.title).who ?? 'other';

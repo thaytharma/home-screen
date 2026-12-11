@@ -148,6 +148,7 @@ describe('whoOf', () => {
     expect(whoOf('G: Reformer Pilates')).toEqual({ who: 'gabbie', title: 'Reformer Pilates' });
     expect(whoOf('T&G: Bytte strømavtale')).toEqual({ who: 'both', title: 'Bytte strømavtale' });
     expect(whoOf('t & g:Middag')).toEqual({ who: 'both', title: 'Middag' });
+    expect(whoOf('MU: Man Utd vs Arsenal')).toEqual({ who: 'mu', title: 'Man Utd vs Arsenal' });
     expect(whoOf('Julaften')).toEqual({ who: null, title: 'Julaften' });
     expect(whoOf('Tannlege: kl 9')).toEqual({ who: null, title: 'Tannlege: kl 9' });
   });
