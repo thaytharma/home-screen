@@ -1656,12 +1656,29 @@ ul {
 }
 
 /* The time badge takes the colour of who the event is for, like a line colour. */
-/* Scooter operators: a quiet outlined tag in the brand colour, so the bus badges stay the loud ones. */
+/* Scooter operators: a soft tint of the brand colour with the name in that colour, so the bus
+   badges stay the loud ones. The tint is a layer under the text (no color-mix on iOS 12). */
 .line.op-badge {
-  border: 1px solid var(--who);
+  position: relative;
+  z-index: 0;
   background: none;
   color: var(--who);
+  font-size: 0.85em;
   font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.line.op-badge::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--who);
+  opacity: 0.16;
 }
 
 .line.when-badge {
