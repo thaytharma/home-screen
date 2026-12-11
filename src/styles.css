@@ -1443,9 +1443,51 @@ ul {
   margin-top: 0;
 }
 
-.agenda .events {
-  flex-wrap: nowrap;
+/* The day list, and on large desktops the next days, scroll together in the card. */
+.agenda-scroll {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.agenda .events {
+  flex: none;
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+
+/* A coming day: its name as a small heading above its rows; a tap picks the day. */
+.agenda-ahead {
+  margin-top: 1.1rem;
+}
+
+.agenda-day {
+  margin: 0 0 0.3rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.agenda-day button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.agenda-day .muted {
+  font-weight: 400;
+}
+
+@media (hover: hover) {
+  .agenda-day button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 /* The list scrolls, so rows keep their full height (a map row is tall).

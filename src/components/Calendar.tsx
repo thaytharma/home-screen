@@ -56,6 +56,8 @@ const todayTitle = new Intl.DateTimeFormat('nb-NO', {
   month: 'long',
   timeZone: 'Europe/Oslo',
 });
+// Days shown after the picked one on large desktops.
+const AHEAD_DAYS = 6;
 const dayTitle = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'];
 // Rows shown per day in the week view; the rest is "+n til".
@@ -162,6 +164,13 @@ export function Calendar({
   // Larger screens show the event in place of the day list; a phone gives it its own page.
   const wide = useMedia('(min-width: 600px)');
   const inlineEvent = wide && opened;
+  // Large desktops: the days after the picked one fill the rest of the day card.
+  const desktop = useMedia('(min-width: 1280px) and (min-height: 720px)');
+  const ahead = desktop
+    ? Array.from({ length: AHEAD_DAYS }, (_, i) => addDays(selected, i + 1))
+        .map((key) => ({ key, events: eventsOn(key) }))
+        .filter((d) => d.events.length > 0)
+    : [];
   const onToday = selected === today && (mode === 'week' ? week === weekStart(today) : month === today.slice(0, 7));
   const days = weekDays(week);
 
@@ -354,18 +363,42 @@ export function Calendar({
             {phase === 'done' && error && error !== NOT_SET_UP && !data && (
               <p className="stale">Fikk ikke hentet kalenderen.</p>
             )}
-            {phase === 'done' && data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
-            <ol className="departures events" ref={list}>
-              {dayEvents.map((e) => (
-                <EventRow
-                  key={`${e.id}-${selected}`}
-                  event={e}
-                  day={selected}
-                  past={isPast(e, now)}
-                  onOpen={() => onOpenEvent(selected, e.id)}
-                />
-              ))}
-            </ol>
+            <div className="agenda-scroll">
+              {phase === 'done' && data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
+              <ol className="departures events" ref={list}>
+                {dayEvents.map((e) => (
+                  <EventRow
+                    key={`${e.id}-${selected}`}
+                    event={e}
+                    day={selected}
+                    past={isPast(e, now)}
+                    onOpen={() => onOpenEvent(selected, e.id)}
+                  />
+                ))}
+              </ol>
+              {phase === 'done' &&
+                ahead.map((d) => (
+                  <section key={d.key} className="agenda-ahead" aria-label={dayTitle.format(asDate(d.key))}>
+                    <h3 className="agenda-day">
+                      <button type="button" onClick={() => pick(d.key)}>
+                        {near[d.key] ?? capitalFirst(dayTitle.format(asDate(d.key)))}
+                        {near[d.key] && <span className="muted"> {dayTitle.format(asDate(d.key))}</span>}
+                      </button>
+                    </h3>
+                    <ol className="departures events">
+                      {d.events.map((e) => (
+                        <EventRow
+                          key={`${e.id}-${d.key}`}
+                          event={e}
+                          day={d.key}
+                          past={isPast(e, now)}
+                          onOpen={() => onOpenEvent(d.key, e.id)}
+                        />
+                      ))}
+                    </ol>
+                  </section>
+                ))}
+            </div>
           </section>
         </div>
       </section>
