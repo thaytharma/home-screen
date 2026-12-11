@@ -2693,6 +2693,75 @@ span.place-map {
   }
 }
 
+/* Full weather: rain and wind in their own columns, set per list (--wf-cols) so an empty column takes no room. */
+.weather-full .departures li {
+  grid-template-columns: var(--wf-cols);
+}
+
+/* Narrow cards: the day rows keep the icon and drop the word (still read out), so the bar has room. */
+@media (max-width: 900px) {
+  .weather-full .departures[style*="--wf-cols-narrow"] li {
+    grid-template-columns: var(--wf-cols-narrow);
+  }
+
+  .weather-full .day-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.wf-rain,
+.wf-wind {
+  color: #4c9aff;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wf-wind {
+  color: var(--muted);
+}
+
+.wf-wind .wind-icon {
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.2em;
+  vertical-align: -0.05em;
+}
+
+/* The day's range on the week's scale, like iOS Weather. */
+.temp-bar {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.temp-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+}
+
+/* Today: a dot at the temperature now. */
+.temp-bar-now {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--card, #151b24);
+  border-radius: 50%;
+  background: var(--text);
+}
+
 /* Full weather: the night low after the day high, like Yr. */
 .day-min {
   color: var(--muted);

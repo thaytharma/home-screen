@@ -1,4 +1,5 @@
 import {
+  barSpan,
   pointAt,
   wantsEventWeather,
   daySummary,
@@ -8,6 +9,7 @@ import {
   precipitationText,
   restOfDay,
   symbolIcon,
+  tempColour,
   uvLevel,
   uvText,
   windFromText,
@@ -257,5 +259,18 @@ describe('event weather', () => {
     expect(pointAt(steps, new Date('2026-12-12T15:20:00Z'))?.temperature).toBe(2);
     expect(pointAt(steps, new Date('2026-12-13T15:00:00Z'))).toBeNull();
     expect(pointAt([], now)).toBeNull();
+  });
+});
+
+describe('range bars', () => {
+  it('colours cold blue and warm orange, between the stops', () => {
+    expect(tempColour(-20)).toBe('rgb(76, 154, 255)');
+    expect(tempColour(20)).toBe('rgb(255, 159, 26)');
+    expect(tempColour(5)).toBe('rgb(203, 205, 179)');
+  });
+
+  it('places a day on the week scale, with a small bar when low and high are the same', () => {
+    expect(barSpan(-8, -3, -8, 4)).toEqual({ left: 0, width: (5 / 12) * 100 });
+    expect(barSpan(4, 4, -8, 4)).toEqual({ left: 96, width: 4 });
   });
 });

@@ -4,7 +4,7 @@ import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, mapPlace, WHO
 import { type Journey, leaveIn } from '../lib/journey';
 import { mapsUrl, type Point, placeLines } from '../lib/places';
 import { formatClock } from '../lib/time';
-import { symbolIcon, symbolWord, temp, type WeatherPoint, windName } from '../lib/weather';
+import { symbolIcon, symbolWord, temp, type WeatherPoint, WINDY_MS, windName } from '../lib/weather';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
 import { MapSkeleton, PlaceMap } from './PlaceMap';
@@ -241,8 +241,6 @@ function JourneyBlock({ journey }: { journey: Journey }) {
     </div>
   );
 }
-
-const WINDY_MS = 5.5;
 
 /** The forecast at the place when the event starts: symbol, temperature, words, rain and wind. */
 function EventWeather({ point }: { point: WeatherPoint }) {

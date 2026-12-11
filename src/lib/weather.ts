@@ -255,6 +255,42 @@ const BEAUFORT: [number, string][] = [
   [32.7, 'Sterk storm'],
 ];
 
+/** Wind you notice: laber bris and up. Below this the full views leave the wind out. */
+export const WINDY_MS = 5.5;
+
+// Temperature colours for the range bars: cold blue, cool white-blue, mild yellow, warm orange.
+const TEMP_STOPS: [number, [number, number, number]][] = [
+  [-10, [76, 154, 255]],
+  [0, [150, 200, 255]],
+  [10, [255, 209, 102]],
+  [20, [255, 159, 26]],
+  [30, [255, 92, 92]],
+];
+
+/** The bar colour for a temperature, between the stops. */
+export function tempColour(t: number): string {
+  const first = TEMP_STOPS[0];
+  const last = TEMP_STOPS[TEMP_STOPS.length - 1];
+  if (t <= first[0]) return rgb(first[1]);
+  if (t >= last[0]) return rgb(last[1]);
+  const i = TEMP_STOPS.findIndex(([at]) => at >= t);
+  const [a, ca] = TEMP_STOPS[i - 1];
+  const [b, cb] = TEMP_STOPS[i];
+  const f = (t - a) / (b - a);
+  return rgb([0, 1, 2].map((k) => Math.round(ca[k] + (cb[k] - ca[k]) * f)) as [number, number, number]);
+}
+
+const rgb = ([r, g, b]: [number, number, number]) => `rgb(${r}, ${g}, ${b})`;
+
+/** Where a day's low and high sit on the week's scale, in per cent from the left. */
+export function barSpan(min: number, max: number, lo: number, hi: number): { left: number; width: number } {
+  const range = hi - lo || 1;
+  const left = ((min - lo) / range) * 100;
+  // A day with the same low and high still gets a small bar.
+  const width = Math.max(4, ((max - min) / range) * 100);
+  return { left: Math.min(left, 100 - width), width };
+}
+
 export function windName(speed: number): string {
   return BEAUFORT.find(([max]) => speed < max)?.[1] ?? 'Orkan';
 }

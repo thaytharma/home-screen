@@ -1,9 +1,10 @@
 import { CloseButton } from './CloseButton';
-import { type ReactNode, useRef } from 'react';
+import { type CSSProperties, type ReactNode, useRef } from 'react';
 import { Icon } from './Icon';
 import { type Polled, SKELETON_DELAY_MS, useAutoClose, useFlip, useSkeleton } from '../hooks';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
 import {
+  barSpan,
   daySummary,
   type Forecast,
   type Nowcast,
@@ -13,9 +14,11 @@ import {
   needsSunCream,
   symbolIcon,
   symbolWord,
+  tempColour,
   uvClass,
   uvText,
   windFromText,
+  WINDY_MS,
 } from '../lib/weather';
 
 const hour = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', timeZone: 'Europe/Oslo' });
@@ -43,6 +46,46 @@ type FullProps = {
 const shortDay = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', timeZone: 'Europe/Oslo' });
 const dayBadge = (date: string) => capital(shortDay.format(new Date(`${date}T12:00:00`)).replace('.', ''));
 
+/** The rain amount in its own column, so the amounts line up. Empty when dry. */
+function RainCell({ mm: amount }: { mm: number }) {
+  return <span className="wf-rain">{amount > 0 ? mm(amount) : ''}</span>;
+}
+
+/** The wind in its own column, only when you notice it. */
+function WindCell({ point }: { point: { wind: number; windFrom: number | null } }) {
+  if (point.wind < WINDY_MS) return <span className="wf-wind" />;
+  return (
+    <span className="wf-wind" title={`Vind ${windFromText(point.windFrom)}`}>
+      <WindIcon from={point.windFrom} />
+      {Math.round(point.wind)} m/s
+    </span>
+  );
+}
+
+/** The day's low to high on one scale for the week, so warmer and colder days show at a glance. */
+function TempBar({ min, max, lo, hi, now }: { min: number; max: number; lo: number; hi: number; now?: number }) {
+  const { left, width } = barSpan(min, max, lo, hi);
+  const dot = now === undefined ? null : ((Math.min(hi, Math.max(lo, now)) - lo) / (hi - lo || 1)) * 100;
+  return (
+    <span className="temp-bar" aria-hidden="true">
+      <span
+        className="temp-bar-fill"
+        style={{
+          left: `${left}%`,
+          width: `${width}%`,
+          background: `linear-gradient(90deg, ${tempColour(min)}, ${tempColour(max)})`,
+        }}
+      />
+      {dot !== null && <span className="temp-bar-now" style={{ left: `${dot}%` }} />}
+    </span>
+  );
+}
+
+/** The weather word, shown only when it differs from the row above; screen readers still get it. */
+function Word({ text, same }: { text: string; same: boolean }) {
+  return same ? <span className="sr-only">{text}</span> : <>{text}</>;
+}
+
 function BoardHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="card-head">
@@ -63,6 +106,20 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
   const today = data?.days.find((d) => d.date === todayKey);
   // Only hours still to come, like the weather card, so the list moves on each hour.
   const hours = data ? data.hours.filter((h) => h.time > now).slice(0, 24) : [];
+  // Rain and wind get a column only when some row has them, so a dry, calm list keeps its width.
+  const hourRain = hours.some((h) => h.precipitation > 0) || (data?.now.precipitation ?? 0) > 0;
+  const hourWind = hours.some((h) => h.wind >= WINDY_MS) || (data?.now.wind ?? 0) >= WINDY_MS;
+  const hourCols = `3.4em minmax(0, 1fr)${hourRain ? ' 3.4em' : ''}${hourWind ? ' 4.2em' : ''} 2.6em`;
+  const days = data?.days ?? [];
+  const dayRain = days.some((d) => d.precipitation > 0);
+  // The word column fits the longest word (icon + about 0.56em a letter); the bar takes the rest, so every row lines up.
+  const longest = Math.max(0, ...days.map((d) => (symbolWord(d.symbol) ?? '').length));
+  const dayCols = `3.4em minmax(0, ${(1.7 + longest * 0.56).toFixed(1)}em)${dayRain ? ' 3.4em' : ''} minmax(2.5em, 1fr) 4.2em`;
+  // Narrow cards (iPad in portrait, phones): only the icon, so the bar keeps its room.
+  const dayColsNarrow = `3.4em 1.7em${dayRain ? ' 3.4em' : ''} minmax(2.5em, 1fr) 4.2em`;
+  const lo = Math.min(...days.map((d) => d.min));
+  const hi = Math.max(...days.map((d) => d.max));
+  const words = data ? [data.now, ...hours].map((p) => capital(symbolWord(p.symbol) ?? '')) : [];
   const phase = useSkeleton(!data, { delay: SKELETON_DELAY_MS });
   // The same slide and fade as the boards when the hour or the forecast changes.
   const hoursList = useRef<HTMLOListElement>(null);
@@ -90,7 +147,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
         )}
         {phase === 'done' && data && (
           <>
-            <section className="card board weather-panel" aria-label="Neste timer">
+            <section className="card board weather-panel weather-full" aria-label="Neste timer">
               <BoardHead title="Neste timer">
                 {error ? (
                   <span className="stale">Ikke oppdatert</span>
@@ -101,30 +158,32 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                   </span>
                 )}
               </BoardHead>
-              <ol className="departures" ref={hoursList}>
+              <ol className="departures" ref={hoursList} style={{ '--wf-cols': hourCols } as CSSProperties}>
                 <li className="weather-now" data-key="now">
                   <span className="line hour">Nå</span>
                   <span className="destination">
                     <SymbolIcon symbol={data.now.symbol} />
-                    {capital(symbolWord(data.now.symbol) ?? '')}
-                    {data.now.precipitation > 0 && <span className="aimed rain"> {mm(data.now.precipitation)}</span>}
+                    {words[0]}
                     <UvTag uv={data.now.uv} />
                   </span>
+                  {hourRain && <RainCell mm={data.now.precipitation} />}
+                  {hourWind && <WindCell point={data.now} />}
                   <span className="time">
                     <span key={temp(data.now.temperature)} className="tick">
                       {temp(data.now.temperature)}
                     </span>
                   </span>
                 </li>
-                {hours.map((h) => (
+                {hours.map((h, i) => (
                   <li key={h.time.toISOString()} data-key={h.time.toISOString()}>
                     <span className="line hour">{hour.format(h.time)}</span>
                     <span className="destination">
                       <SymbolIcon symbol={h.symbol} />
-                      {capital(symbolWord(h.symbol) ?? '')}
-                      {h.precipitation > 0 && <span className="aimed rain"> {mm(h.precipitation)}</span>}
+                      <Word text={words[i + 1]} same={words[i + 1] === words[i]} />
                       <UvTag uv={h.uv} />
                     </span>
+                    {hourRain && <RainCell mm={h.precipitation} />}
+                    {hourWind && <WindCell point={h} />}
                     <span className="time">
                       <span key={temp(h.temperature)} className="tick">
                         {temp(h.temperature)}
@@ -135,7 +194,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
               </ol>
               <p className="card-foot situations" />
             </section>
-            <section className="card board weather-panel" aria-label="Neste dager">
+            <section className="card board weather-panel weather-full" aria-label="Neste dager">
               <BoardHead title="Neste dager">
                 {today && (
                   <span className="walk" title="I dag">
@@ -143,16 +202,27 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                   </span>
                 )}
               </BoardHead>
-              <ol className="departures" ref={daysList}>
+              <ol
+                className="departures"
+                ref={daysList}
+                style={{ '--wf-cols': dayCols, '--wf-cols-narrow': dayColsNarrow } as CSSProperties}
+              >
                 {data.days.map((d) => (
                   <li key={d.date} data-key={d.date} className={d.date === todayKey ? 'weather-now' : undefined}>
                     <span className="line hour">{d.date === todayKey ? 'I dag' : dayBadge(d.date)}</span>
                     <span className="destination">
                       <SymbolIcon symbol={d.symbol} />
-                      {capital(symbolWord(d.symbol) ?? '')}
-                      {d.precipitation > 0 && <span className="aimed rain"> {mm(d.precipitation)}</span>}
+                      <span className="day-word">{capital(symbolWord(d.symbol) ?? '')}</span>
                       <UvTag uv={d.uvMax} />
                     </span>
+                    {dayRain && <RainCell mm={d.precipitation} />}
+                    <TempBar
+                      min={d.min}
+                      max={d.max}
+                      lo={lo}
+                      hi={hi}
+                      now={d.date === todayKey ? data.now.temperature : undefined}
+                    />
                     <span className="time">
                       <span key={`${temp(d.max)}${temp(d.min)}`} className="tick">
                         {temp(d.max)} <span className="day-min">{temp(d.min)}</span>
