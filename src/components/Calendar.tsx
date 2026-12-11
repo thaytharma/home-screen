@@ -366,10 +366,8 @@ function WeekDay({ day, weekday, events, today, selected, now, onPick }: WeekDay
                 className={`week-event who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${isPast(e, now) ? ' past' : ''}`}
               >
                 <span className="week-time">{badge === 'Dag' ? 'Hele dagen' : badge}</span>
-                <span className="week-title">
-                  <EventIcon event={e} />
-                  {title}
-                </span>
+                <EventIcon event={e} className="week-icon" />
+                <span className="week-title">{title}</span>
               </span>
             );
           })}
@@ -392,11 +390,10 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
       <span className="line when-badge" title={who ? WHO_LABEL[who] : undefined}>
         {badge}
       </span>
+      {/* The icon has its own column, so the titles line up. */}
+      <EventIcon event={e} className="row-event-icon" />
       <span className="event-main">
-        <span className="destination">
-          <EventIcon event={e} />
-          {title}
-        </span>
+        <span className="destination">{title}</span>
         {(who || e.location) && (
           <span className="event-place">
             {who && <span className="event-who">{WHO_LABEL[who]}</span>}

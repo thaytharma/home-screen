@@ -188,10 +188,30 @@ describe('eventIcon', () => {
     expect(icon('T: Flight SK4035', 'Gardermoen')).toBe('plane');
   });
 
+  it('knows the repeating events in the calendar', () => {
+    expect(icon('T: Kontoret', 'DNB')).toBe('building');
+    expect(icon('T: Julelunsj med DNB', 'DNB')).toBe('utensils');
+    expect(icon('T&G: Grød (kanskje)')).toBe('utensils');
+    expect(icon('Julebord med Lorena', 'Basso Social')).toBe('utensils');
+    expect(icon('G: Jordmor', 'St Hanshaugen helsestasjon')).toBe('baby');
+    expect(icon('Baby termin')).toBe('baby');
+    expect(icon('Frist barnehageplass-søknad')).toBe('file-text');
+    expect(icon('T: Endre skattekort')).toBe('file-text');
+    expect(icon('Avslutte Gjensidige forsikring')).toBe('file-text');
+    expect(icon('Pass til babyen')).toBe('file-text');
+    expect(icon('Ferie')).toBe('tree-palm');
+    expect(icon('Bruno Mars Pre-sales')).toBe('ticket');
+    expect(icon('G: Med Bianca', 'Encore')).toBe('users');
+    expect(icon('Gabbies foreldre på besøk')).toBe('users');
+    expect(icon('Snu madrassen')).toBe('house');
+    expect(icon('Catherine sin burdag')).toBe('cake');
+    expect(icon('\uD83D\uDCF7 12 months')).toBe('camera');
+  });
+
   it('leaves other events and words inside other words alone', () => {
-    expect(icon('T: Kontoret')).toBeNull();
-    expect(icon('Kollega-lunsj')).toBeNull();
-    expect(icon('Satsing på jobb')).toBeNull();
+    expect(icon('Satsing på jobb')).toBe('building');
+    expect(icon('Kompass')).toBeNull();
+    expect(icon('Medlemsmøte')).toBeNull();
     expect(icon('Flytte sofa')).toBeNull();
     expect(icon('Togetherness')).toBeNull();
   });

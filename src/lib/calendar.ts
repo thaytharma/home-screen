@@ -217,19 +217,35 @@ export function peopleByDay(events: CalendarEvent[]): Map<string, (Who | 'other'
   return new Map([...days].map(([key, set]) => [key, order.filter((w) => set.has(w))]));
 }
 
-// A line icon for the kind of event, from words in the title or place. First match wins.
+// A line icon for the kind of event, from words in the title or place. First match
+// wins, so the order matters: "Julelunsj @ DNB" is food, not the office.
 const EVENT_ICONS: [RegExp, IconName, string][] = [
   // The Red Devils' trident.
   [/^\s*MU\s*:/i, 'trident', 'Manchester United-kamp'],
   [/^\s*NOR\s*:|\bfotball/i, 'football', 'Fotballkamp'],
-  [/\b(bursdag|birthday|bday)/i, 'cake', 'Bursdag'],
-  [/\bsats\b/i, 'dumbbell', 'Trening'],
-  [/\b(lege|psykolog|fysio)/i, 'stethoscope', 'Lege'],
+  [/\b(bursdag|burdag|birthday|bday)/i, 'cake', 'Bursdag'],
+  [/\b(sats|trening|gym|yoga|pilates)\b/i, 'dumbbell', 'Trening'],
+  // Forms and deadlines, before baby: "Frist barnehageplass-søknad" is paperwork.
+  [/skattekort|strømavtale|forsikring|\b(avslutte|frist|registrere|søknad|pass)\b/i, 'file-text', 'Papirarbeid'],
+  [/\b(jordmor|termin|baby|babyen|barnehage|helsestasjon)/i, 'baby', 'Baby'],
+  [/\b(lege|tannlege|psykolog|fysio)/i, 'stethoscope', 'Lege'],
   // Flybussen is a bus and Flytoget a train, so those come before the plane.
   [/\bflybuss|\bbuss(en)?\b/i, 'bus', 'Buss'],
   [/\bflytog|\b(tog|toget|train)\b/i, 'train', 'Tog'],
   [/\b(fly|flyet|flight|flyreise|flytur)\b|\bgardermoen\b/i, 'plane', 'Fly'],
+  [/frokost|lunsj|brunsj|middag|grød|julebord|\b(kfc|restaurant|pizza|sushi)\b/i, 'utensils', 'Mat'],
+  [/\b(kontor|kontoret|jobb|office|dnb)\b/i, 'building', 'Kontoret'],
+  [/\b(ferie|vacation|holiday)\b/i, 'tree-palm', 'Ferie'],
+  [/konsert|pre-sales?|billett|\bticket/i, 'ticket', 'Billetter'],
+  // "Med Bianca", "foreldre på besøk".
+  [/besøk|foreldre|(^|:)\s*med\s/i, 'users', 'Besøk'],
+  [/madrass|juletre|rydde|vaske|støvsug/i, 'house', 'Hjemme'],
+  // The camera emoji in a title, written as code so the source has no emoji.
+  [/\uD83D\uDCF7|\bfoto/i, 'camera', 'Foto'],
 ];
+
+/** The icon for events that match no kind. */
+export const DEFAULT_EVENT_ICON: { icon: IconName; label: string } = { icon: 'calendar', label: 'Avtale' };
 
 /** The icon and its name for an event, or null. */
 export function eventIcon(e: Pick<CalendarEvent, 'title' | 'location'>): { icon: IconName; label: string } | null {

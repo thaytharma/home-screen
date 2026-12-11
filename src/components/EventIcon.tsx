@@ -1,8 +1,8 @@
-import { type CalendarEvent, eventIcon } from '../lib/calendar';
+import { type CalendarEvent, DEFAULT_EVENT_ICON, eventIcon } from '../lib/calendar';
 import { Icon } from './Icon';
 
-/** The line icon for the kind of event (birthday, training, doctor, travel), before the title. */
-export function EventIcon({ event }: { event: CalendarEvent }) {
-  const hit = eventIcon(event);
-  return hit ? <Icon name={hit.icon} className="event-icon" label={hit.label} /> : null;
+/** The line icon for the kind of event, or a plain calendar. Always there, so titles line up. */
+export function EventIcon({ event, className = 'event-icon' }: { event: CalendarEvent; className?: string }) {
+  const { icon, label } = eventIcon(event) ?? DEFAULT_EVENT_ICON;
+  return <Icon name={icon} className={className} label={label} />;
 }

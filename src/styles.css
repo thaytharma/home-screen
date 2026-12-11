@@ -1141,6 +1141,14 @@ ul {
   text-overflow: ellipsis;
 }
 
+/* Its own slot between the time and the title, so the titles line up. */
+.week-icon {
+  flex: none;
+  margin-right: 8px;
+  color: var(--muted);
+  vertical-align: -0.15em;
+}
+
 /* Line icons (Icon.tsx): stroke in the text colour, like the walk figure. */
 .icon {
   width: 1.15em;
@@ -1176,9 +1184,22 @@ ul {
   padding: 14px 16px;
 }
 
-.agenda .departures li,
-.agenda .event-row {
+.agenda .departures li {
   grid-template-columns: 4.4em minmax(0, 1fr) auto;
+}
+
+/* Badge | icon | title and place | end time. */
+.agenda .event-row {
+  grid-template-columns: 4.4em 1.3em minmax(0, 1fr) auto;
+}
+
+/* On the title line, also in a row with a map. */
+.row-event-icon {
+  align-self: start;
+  width: 1.3em;
+  height: 1.3em;
+  margin-top: 0.1em;
+  color: var(--muted);
 }
 
 /* A row with a map: badge and end time stay on the title line. */
