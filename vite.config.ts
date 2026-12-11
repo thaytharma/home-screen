@@ -1,5 +1,6 @@
 /// <reference types="vitest" />
 import { existsSync, readFileSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
@@ -24,13 +25,48 @@ function redirectToBase(req: IncomingMessage, res: ServerResponse, next: () => v
   next();
 }
 
+// The login button goes to the shared login at /login/, which lives in thay-web. Serve it from
+// the thay-web checkout next to this repo, so the login works locally as it does live.
+const SHARED_LOGIN = join(import.meta.dirname, '../thay-web/public/login');
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+};
+function sharedLogin(req: IncomingMessage, res: ServerResponse, next: () => void) {
+  const [path] = (req.url ?? '/').split('?');
+  if (path !== '/login' && !path.startsWith('/login/')) return next();
+  if (path === '/login') {
+    res.statusCode = 301;
+    res.setHeader('Location', req.url?.replace('/login', '/login/') ?? '/login/');
+    res.end();
+    return;
+  }
+  const rel = normalize(decodeURIComponent(path.slice('/login/'.length)) || 'index.html');
+  const file = join(SHARED_LOGIN, rel);
+  if (rel.startsWith('..') || !existsSync(file)) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end(`The shared login lives in thay-web. Clone it next to this repo: ${SHARED_LOGIN}`);
+    return;
+  }
+  res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
+  res.end(readFileSync(file));
+}
+
 const baseRedirect: Plugin = {
   name: 'base-redirect',
   configureServer: (server) => {
     server.middlewares.use(redirectToBase);
+    server.middlewares.use(sharedLogin);
   },
   configurePreviewServer: (server) => {
     server.middlewares.use(redirectToBase);
+    server.middlewares.use(sharedLogin);
   },
 };
 
