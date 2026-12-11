@@ -1,4 +1,6 @@
 import {
+  pointAt,
+  wantsEventWeather,
   daySummary,
   parseForecast,
   parseNowcast,
@@ -228,5 +230,32 @@ describe('UV', () => {
   it('says nothing in winter', () => {
     const winter = points.map((p) => ({ ...p, time: new Date(p.time.getTime() - 187 * 86_400_000), uv: 0.2 }));
     expect(uvText(winter, winter[0].time)).toBeNull();
+  });
+});
+
+describe('event weather', () => {
+  const now = new Date('2026-12-11T12:00:00+01:00');
+  const ev = (start: string, end: string, allDay = false) => ({ start, end, allDay });
+
+  it('is wanted for timed events that have not ended, within 9 days', () => {
+    expect(wantsEventWeather(ev('2026-12-12T16:00:00+01:00', '2026-12-12T20:00:00+01:00'), now)).toBe(true);
+    expect(wantsEventWeather(ev('2026-12-11T11:00:00+01:00', '2026-12-11T13:00:00+01:00'), now)).toBe(true);
+    expect(wantsEventWeather(ev('2026-12-11T09:00:00+01:00', '2026-12-11T10:00:00+01:00'), now)).toBe(false);
+    expect(wantsEventWeather(ev('2026-12-12', '2026-12-13', true), now)).toBe(false);
+    expect(wantsEventWeather(ev('2026-12-25T16:00:00+01:00', '2026-12-25T18:00:00+01:00'), now)).toBe(false);
+  });
+
+  it('takes the step closest to the time, and none far past the forecast', () => {
+    const step = (time: string, t: number) => ({
+      time,
+      data: {
+        instant: { details: { air_temperature: t, wind_speed: 3 } },
+        next_1_hours: { summary: { symbol_code: 'cloudy' }, details: { precipitation_amount: 0 } },
+      },
+    });
+    const steps = [step('2026-12-12T14:00:00Z', 1), step('2026-12-12T15:00:00Z', 2), step('2026-12-12T16:00:00Z', 3)];
+    expect(pointAt(steps, new Date('2026-12-12T15:20:00Z'))?.temperature).toBe(2);
+    expect(pointAt(steps, new Date('2026-12-13T15:00:00Z'))).toBeNull();
+    expect(pointAt([], now)).toBeNull();
   });
 });

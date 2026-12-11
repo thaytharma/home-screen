@@ -109,6 +109,41 @@ export async function fetchForecast(lat: number, lon: number, signal?: AbortSign
   return parseForecast(json.properties.timeseries, new Date(), 10);
 }
 
+/** MET gives about 9 days. Past events and all-day events get no forecast. */
+const EVENT_FORECAST_MS = 9 * 24 * 3600_000;
+
+export function wantsEventWeather(event: { start: string; end: string; allDay: boolean }, now: Date): boolean {
+  if (event.allDay) return false;
+  const start = new Date(event.start).getTime();
+  const end = new Date(event.end).getTime();
+  return end > now.getTime() && start - now.getTime() < EVENT_FORECAST_MS;
+}
+
+/** The step closest to the start; for an event that runs now, the step for this hour. */
+export function pointAt(steps: RawStep[], at: Date): WeatherPoint | null {
+  if (steps.length === 0) return null;
+  const t = at.getTime();
+  const best = steps.reduce((a, b) =>
+    Math.abs(new Date(b.time).getTime() - t) < Math.abs(new Date(a.time).getTime() - t) ? b : a,
+  );
+  // Far from any step (past the end of the forecast): no answer is better than a wrong one.
+  if (Math.abs(new Date(best.time).getTime() - t) > 6 * 3600_000) return null;
+  return toPoint(best);
+}
+
+export async function fetchEventWeather(
+  lat: number,
+  lon: number,
+  at: Date,
+  signal?: AbortSignal,
+): Promise<WeatherPoint | null> {
+  const url = `${ENDPOINT}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`MET ${res.status}`);
+  const json = await res.json();
+  return pointAt(json.properties.timeseries, at);
+}
+
 // MET symbol codes such as "partlycloudy_day" or "lightrainshowers_night", as line icons.
 const SYMBOL_ICONS: [RegExp, IconName][] = [
   [/thunder/, 'cloud-lightning'],

@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 're
 import type { CalendarEvent } from './lib/calendar';
 import { fetchJourney, type Journey, wantsJourney } from './lib/journey';
 import { locate, type Point } from './lib/places';
+import { fetchEventWeather, type WeatherPoint, wantsEventWeather } from './lib/weather';
 
 /**
  * The device time, updated on each whole step of intervalMs (10 s steps fall on :00, :10 ...),
@@ -242,6 +243,27 @@ export function useJourney(event: CalendarEvent, home: Point | undefined, to: Po
     };
   }, [want, homeLat, homeLon, toLat, toLon, start]);
   return journey;
+}
+
+/** The forecast at the event's place and start, once per open event. Null: none to show. */
+export function useEventWeather(event: CalendarEvent, at: Point | null): WeatherPoint | null {
+  const [point, setPoint] = useState<WeatherPoint | null>(null);
+  const { start, end, allDay } = event;
+  const want = !!at && wantsEventWeather({ start, end, allDay }, new Date());
+  const lat = at?.lat;
+  const lon = at?.lon;
+  useEffect(() => {
+    setPoint(null);
+    if (!want || lat === undefined || lon === undefined) return;
+    const controller = new AbortController();
+    // An event that runs now gets the weather for now, not for its start.
+    const when = new Date(Math.max(Date.now(), new Date(start).getTime()));
+    fetchEventWeather(lat, lon, when, controller.signal)
+      .then(setPoint)
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [want, lat, lon, start]);
+  return point;
 }
 
 // Skeleton timing. Below about 300 ms a load feels instant, so an opened view

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useJourney, useNow, usePlace } from '../hooks';
+import { useEventWeather, useJourney, useNow, usePlace } from '../hooks';
 import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, mapPlace, WHO_LABEL, whoOf } from '../lib/calendar';
 import { type Journey, leaveIn } from '../lib/journey';
 import { mapsUrl, type Point, placeLines } from '../lib/places';
 import { formatClock } from '../lib/time';
+import { symbolIcon, symbolWord, type WeatherPoint, windName } from '../lib/weather';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
 import { MapSkeleton, PlaceMap } from './PlaceMap';
@@ -31,6 +32,7 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
   const { point, done } = usePlace({ ...event, location, geo: location ? event.geo : undefined });
   const url = mapsUrl(location);
   const journey = useJourney(event, home, point);
+  const weather = useEventWeather(event, point);
   const facts = eventFacts(event);
   // A match shows the full match view; the plain notes only when ESPN gives nothing.
   const [matchFailed, setMatchFailed] = useState(false);
@@ -38,6 +40,7 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
   if (!location && event.location) facts.splice(1, 0, { label: 'Sted', value: placeLines(event.location)[0] });
   const details = (
     <>
+      {weather && <EventWeather point={weather} />}
       {journey && <JourneyBlock journey={journey} />}
       {event.match && !matchFailed && (
         <MatchView league={event.match.league} id={event.match.id} onFail={() => setMatchFailed(true)} />
@@ -234,5 +237,23 @@ function JourneyBlock({ journey }: { journey: Journey }) {
         )}
       </ol>
     </div>
+  );
+}
+
+/** The forecast at the place when the event starts: symbol, temperature, words, rain and wind. */
+function EventWeather({ point }: { point: WeatherPoint }) {
+  const icon = symbolIcon(point.symbol);
+  const word = symbolWord(point.symbol);
+  const parts = [
+    word,
+    point.precipitation >= 0.1 ? `${point.precipitation.toFixed(1).replace('.', ',')} mm` : null,
+    `${windName(point.wind).toLowerCase()} ${Math.round(point.wind)} m/s`,
+  ].filter(Boolean);
+  return (
+    <p className="event-weather">
+      {icon && <Icon name={icon} className="event-weather-icon" />}
+      <span className="event-weather-temp">{Math.round(point.temperature)}°</span>
+      <span className="muted">{parts.join(' · ')}</span>
+    </p>
   );
 }

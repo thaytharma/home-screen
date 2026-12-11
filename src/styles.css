@@ -3732,3 +3732,23 @@ span.place-map {
   margin-right: 0.4em;
   font-size: 0.85rem;
 }
+
+/* The forecast at the event's place and time. */
+.event-weather {
+  display: flex;
+  align-items: center;
+  margin: 0 0 10px;
+}
+
+.event-weather-icon {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-right: 0.45em;
+}
+
+.event-weather-temp {
+  margin-right: 0.6em;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
