@@ -110,8 +110,8 @@ export function ScootersFull({ home, place, onClose }: Props) {
                   {all.slice(0, LIST_COUNT).map((s) => (
                     <li key={s.id} data-key={s.id}>
                       <span
-                        className="line"
-                        style={{ background: OPERATORS[s.operator].colour, color: OPERATORS[s.operator].text }}
+                        className="line op-badge"
+                        style={{ '--who': OPERATORS[s.operator].colour } as CSSProperties}
                       >
                         {OPERATORS[s.operator].name}
                       </span>

@@ -9,13 +9,13 @@ const CLIENT_NAME = 'thaytharma-home-screen';
 export const SCOOTER_RANGE_M = 250;
 export const SCOOTER_REFRESH_MS = 60_000;
 
-export type Operator = { name: string; colour: string; text: string };
+export type Operator = { name: string; colour: string };
 
 // Brand colours, sampled from each app icon: Ryde lime, Bolt dark green.
 export const OPERATORS: Record<string, Operator> = {
-  voi: { name: 'Voi', colour: '#f26961', text: '#fff' },
-  ryde: { name: 'Ryde', colour: '#76e04e', text: '#111' },
-  bolt: { name: 'Bolt', colour: '#2a9a62', text: '#fff' },
+  voi: { name: 'Voi', colour: '#f26961' },
+  ryde: { name: 'Ryde', colour: '#76e04e' },
+  bolt: { name: 'Bolt', colour: '#2a9a62' },
 };
 
 export type Scooter = {

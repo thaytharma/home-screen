@@ -1540,6 +1540,14 @@ ul {
 }
 
 /* The time badge takes the colour of who the event is for, like a line colour. */
+/* Scooter operators: a quiet outlined tag in the brand colour, so the bus badges stay the loud ones. */
+.line.op-badge {
+  border: 1px solid var(--who);
+  background: none;
+  color: var(--who);
+  font-weight: 600;
+}
+
 .line.when-badge {
   min-width: 0;
   background: var(--who);
