@@ -2768,13 +2768,15 @@ span.place-map {
   background: var(--text);
 }
 
-/* A note that belongs to the title (today's or the week's high and low): next to it, quiet.
-   Margin, not gap: iOS 12. */
-.head-note {
-  margin-left: 0.75em;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 500;
+/* The right side of a header: the range note, then the wind. Margin, not gap: iOS 12. */
+.head-right {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.head-note + * {
+  margin-left: 1em;
 }
 
 /* Full weather: the day's low before the bar, quieter than the high after it. */

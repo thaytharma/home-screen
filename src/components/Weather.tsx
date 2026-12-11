@@ -81,15 +81,17 @@ function TempBar({ min, max, lo, hi, now }: { min: number; max: number; lo: numb
   );
 }
 
-/** A board header: the title with an optional note next to it on the left, and extra info on the right. */
+/** A board header: the title on the left; the note (today's or the week's range) and extra info on the right. */
 function BoardHead({ title, note, children }: { title: string; note?: ReactNode; children?: ReactNode }) {
   return (
     <header className="card-head">
-      <h2>
-        {title}
-        {note && <span className="head-note">{note}</span>}
-      </h2>
-      {children}
+      <h2>{title}</h2>
+      {(note || children) && (
+        <span className="head-right">
+          {note && <span className="walk head-note">{note}</span>}
+          {children}
+        </span>
+      )}
     </header>
   );
 }
