@@ -755,6 +755,8 @@ ul {
   --gabbie: #3ecf8e;
   --both: #ff6fae;
   --mu: #e8423a;
+  /* White, from the flag: red is taken by Man Utd, blue by Thay. */
+  --nor: #e6e9ee;
   --other: #8a96a3;
 }
 
@@ -772,6 +774,10 @@ ul {
 
 .who-mu {
   --who: var(--mu);
+}
+
+.who-nor {
+  --who: var(--nor);
 }
 
 .who-other {

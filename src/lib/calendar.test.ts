@@ -150,6 +150,7 @@ describe('whoOf', () => {
     expect(whoOf('T&G: Bytte strømavtale')).toEqual({ who: 'both', title: 'Bytte strømavtale' });
     expect(whoOf('t & g:Middag')).toEqual({ who: 'both', title: 'Middag' });
     expect(whoOf('MU: Man Utd vs Arsenal')).toEqual({ who: 'mu', title: 'Man Utd vs Arsenal' });
+    expect(whoOf('NOR: Norge vs England')).toEqual({ who: 'nor', title: 'Norge vs England' });
     expect(whoOf('Julaften')).toEqual({ who: null, title: 'Julaften' });
     expect(whoOf('Tannlege: kl 9')).toEqual({ who: null, title: 'Tannlege: kl 9' });
   });
@@ -175,6 +176,9 @@ describe('eventIcon', () => {
     expect(icon('T: Psykolog (dobbel)')).toBe('👨‍⚕️');
     expect(icon('T: Fysioterapi', 'Nemus Bislett AS')).toBe('👨‍⚕️');
     expect(icon('G: Fysio')).toBe('👨‍⚕️');
+    expect(icon('MU: Palace vs Man Utd', 'Selhurst Park')).toBe('👹');
+    expect(icon('NOR: Norge vs England')).toBe('⚽');
+    expect(icon('Fotball med gutta')).toBe('⚽');
   });
 
   it('leaves other events and words inside other words alone', () => {

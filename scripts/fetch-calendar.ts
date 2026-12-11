@@ -15,13 +15,42 @@ if (!url || !key) {
 }
 
 // Public feeds. The prefix tells the page whose events they are (see whoOf).
-const FEEDS = [
+// `match` turns the feed's title into "Home vs Away" and the competition.
+type Feed = { prefix: string; url: string; link: string; match: (title: string) => [string, string?] };
+
+const FEEDS: Feed[] = [
   {
     prefix: 'MU',
     url: 'https://calendar.manutd.com/Manchester_United.ics',
     link: 'https://www.manutd.com/en/matches/mens-team/fixtures',
+    // "Palace vs Man Utd - Premier League"
+    match: (t) => t.split(/\s+-\s+(?=[^-]+$)/) as [string, string?],
+  },
+  {
+    // The official feed. It only has matches when the football association has set them up.
+    prefix: 'NOR',
+    url: 'https://www.fotball.no/footballapi/Calendar/GetCalendar?tournamentId=39899',
+    link: 'https://www.fotball.no/landslag/norge-a-herrer/',
+    // "Norge Menn Senior A - Wales Menn Senior A"
+    match: (t) => [t.replace(/\s+Menn Senior A/g, '').replace(/\s+-\s+/, ' vs ')],
+  },
+  {
+    // Fills in the matches the official feed does not have yet.
+    prefix: 'NOR',
+    url: 'https://ics.fixtur.es/v2/no.ics',
+    link: 'https://www.fotball.no/landslag/norge-a-herrer/',
+    // "Norway - England (2-1)"
+    match: (t) => [
+      t
+        .replace(/\s*\(\d+-\d+\)$/, '')
+        .replace(/\bNorway\b/, 'Norge')
+        .replace(/\s+-\s+/, ' vs '),
+    ],
   },
 ];
+
+// The same match from two feeds starts at about the same time.
+const SAME_MATCH_MS = 3 * 60 * 60_000;
 
 async function getIcs(link: string, name: string): Promise<string> {
   const res = await fetch(link);
@@ -46,10 +75,12 @@ try {
 // A feed that fails is left out; the own calendar still updates.
 for (const feed of FEEDS) {
   try {
-    const items = parseIcs(await getIcs(feed.url, feed.prefix), from, to).map(
-      ({ notes, alarms, ...e }): CalendarEvent => {
-        // "Palace vs Man Utd - Premier League": the match as the title, the competition as the category.
-        const [match, competition] = e.title.split(/\s+-\s+(?=[^-]+$)/);
+    const known = events.filter((e) => e.id.startsWith(`${feed.prefix}-`)).map((e) => Date.parse(e.start));
+    const items = parseIcs(await getIcs(feed.url, feed.prefix), from, to)
+      .filter((e) => !known.some((t) => Math.abs(Date.parse(e.start) - t) < SAME_MATCH_MS))
+      .map(({ notes, alarms, ...e }): CalendarEvent => {
+        // The match as the title, the competition as the category.
+        const [match, competition] = feed.match(e.title);
         return {
           ...e,
           id: `${feed.prefix}-${e.id}`,
@@ -57,8 +88,7 @@ for (const feed of FEEDS) {
           ...(competition ? { categories: [competition] } : {}),
           url: feed.link,
         };
-      },
-    );
+      });
     events.push(...items);
     console.log(`${feed.prefix}: ${items.length} events.`);
   } catch (e) {
