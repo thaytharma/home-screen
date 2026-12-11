@@ -19,6 +19,34 @@ export type EspnEvent = {
     };
   }[];
 };
+/** The parts of ESPN's match summary used before a match. */
+export type Summary = {
+  keyEvents?: KeyEvent[];
+  gameInfo?: { officials?: { displayName?: string; position?: { displayName?: string } }[] };
+  header?: { competitions?: { competitors?: { team: Team; form?: string }[] }[] };
+  lastFiveGames?: {
+    team: { id: string; displayName: string };
+    events: {
+      gameDate: string;
+      gameResult: string;
+      atVs: string;
+      homeTeamId: string;
+      homeTeamScore: string;
+      awayTeamScore: string;
+      opponent: { displayName: string };
+    }[];
+  }[];
+  seasonseries?: {
+    type?: string;
+    events?: { date: string; competitors: { homeAway: string; team: Team; score?: string }[] }[];
+  }[];
+  standings?: {
+    groups?: {
+      standings?: { entries?: { id: string; team: string; stats: { name: string; displayValue: string }[] }[] };
+    }[];
+  };
+};
+
 export type KeyEvent = {
   type?: { type?: string; text?: string };
   clock?: { displayValue?: string };
@@ -73,6 +101,68 @@ function moments(keys: KeyEvent[], teams: Record<string, string>): string[] {
   return out;
 }
 
+const RESULT: Record<string, string> = { W: 'S', D: 'U', L: 'T' };
+const shortDate = new Intl.DateTimeFormat('nb-NO', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Europe/Oslo',
+});
+const fmtDate = (iso: string) => shortDate.format(new Date(iso)).replace(/\.$/, '');
+
+/** Before a match: the table, the form of both teams, the last meetings and the referee. */
+export function previewNotes(e: EspnEvent, sum: Summary): string[] {
+  const c = e.competitions[0];
+  const teams = c.competitors.slice().sort((a) => (a.homeAway === 'home' ? -1 : 1));
+  const short: Record<string, string> = {};
+  for (const t of teams) short[t.team.id] = name(t.team);
+  const paras: string[] = [];
+
+  const entries = sum.standings?.groups?.[0]?.standings?.entries ?? [];
+  const table = teams
+    .map((t) => {
+      const row = entries.find((x) => x.id === t.team.id);
+      if (!row) return null;
+      const stat = (n: string) => row.stats.find((x) => x.name === n)?.displayValue;
+      return `${short[t.team.id]}: ${stat('rank')}. plass, ${stat('points')} poeng etter ${stat('gamesPlayed')} kamper`;
+    })
+    .filter(Boolean);
+  if (table.length) paras.push(['Tabellen', ...table].join('\n'));
+
+  // Newest first, with S/U/T and the score, so the form reads at a glance.
+  const form: string[] = [];
+  for (const t of teams) {
+    const games = sum.lastFiveGames?.find((g) => g.team.id === t.team.id)?.events ?? [];
+    if (!games.length) continue;
+    const list = games
+      .slice()
+      .sort((a, b) => b.gameDate.localeCompare(a.gameDate))
+      .map((g) => {
+        const home = g.homeTeamId === t.team.id;
+        const own = home ? g.homeTeamScore : g.awayTeamScore;
+        const other = home ? g.awayTeamScore : g.homeTeamScore;
+        return `${RESULT[g.gameResult] ?? g.gameResult} ${own}–${other} ${home ? 'mot' : 'borte mot'} ${g.opponent.displayName}`;
+      });
+    form.push(`${short[t.team.id]} siste ${list.length}: ${list.map((x) => x[0]).join(' ')}\n${list.join('\n')}`);
+  }
+  if (form.length) paras.push(...form);
+
+  const h2h = sum.seasonseries?.find((x) => x.type === 'head-to-head')?.events ?? [];
+  if (h2h.length) {
+    const lines = h2h.slice(0, 5).map((m) => {
+      const home = m.competitors.find((x) => x.homeAway === 'home');
+      const away = m.competitors.find((x) => x.homeAway === 'away');
+      if (!home || !away) return '';
+      return `${fmtDate(m.date)}: ${short[home.team.id] ?? home.team.displayName} ${home.score ?? ''}–${away.score ?? ''} ${short[away.team.id] ?? away.team.displayName}`;
+    });
+    paras.push(['Siste møter', ...lines.filter(Boolean)].join('\n'));
+  }
+
+  const referee = sum.gameInfo?.officials?.find((o) => /referee/i.test(o.position?.displayName ?? 'referee'));
+  if (referee?.displayName) paras.push(`Dommer: ${referee.displayName}`);
+  return paras;
+}
+
 /** "Premier League", "FA-cupen": the competition in Norwegian, or ESPN's name. */
 export function leagueName(e: EspnEvent): string | null {
   return (e.league?.slug && LEAGUES[e.league.slug]) || e.league?.name || null;
@@ -80,7 +170,7 @@ export function leagueName(e: EspnEvent): string | null {
 
 /** The notes for one match: the ground, then the score and the goals when it has started.
     The competition is the event's category, so it is not repeated here. */
-export function matchNotes(e: EspnEvent, keys: KeyEvent[] = []): string {
+export function matchNotes(e: EspnEvent, keys: KeyEvent[] = [], summary?: Summary): string {
   const c = e.competitions[0];
   const home = c.competitors.find((x) => x.homeAway === 'home') ?? c.competitors[0];
   const away = c.competitors.find((x) => x.homeAway === 'away') ?? c.competitors[1];
@@ -94,6 +184,8 @@ export function matchNotes(e: EspnEvent, keys: KeyEvent[] = []): string {
     const teams = { [home.team.id]: name(home.team), [away.team.id]: name(away.team) };
     const list = moments(keys, teams);
     paras.push([`${label.replace(' ()', '')}: ${result}`, ...list].join('\n'));
+  } else if (summary) {
+    paras.push(...previewNotes(e, summary));
   }
   return paras.filter(Boolean).join('\n\n');
 }

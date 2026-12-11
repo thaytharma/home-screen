@@ -1,4 +1,4 @@
-import { findMatch, leagueName, matchNotes, type EspnEvent } from './football';
+import { findMatch, leagueName, matchNotes, type EspnEvent, type Summary } from './football';
 
 const match = (state: 'pre' | 'in' | 'post', extra: Partial<EspnEvent> = {}): EspnEvent => ({
   id: '1',
@@ -68,5 +68,87 @@ describe('football', () => {
       "Selhurst Park, London\n\nResultat: Palace 1–2 Man Utd\n12' Bruno Fernandes, Man Utd\n55' Eze (straffe), Palace\n90'+2' Højlund, Man Utd",
     );
     expect(matchNotes(match('in'))).toContain("Pågår (67'): Palace 1–2 Man Utd");
+  });
+
+  it('gives the table, the form and the last meetings before the match', () => {
+    const sum: Summary = {
+      standings: {
+        groups: [
+          {
+            standings: {
+              entries: [
+                {
+                  id: '360',
+                  team: 'Manchester United',
+                  stats: [
+                    { name: 'rank', displayValue: '19' },
+                    { name: 'points', displayValue: '11' },
+                    { name: 'gamesPlayed', displayValue: '14' },
+                  ],
+                },
+                {
+                  id: '384',
+                  team: 'Crystal Palace',
+                  stats: [
+                    { name: 'rank', displayValue: '20' },
+                    { name: 'points', displayValue: '8' },
+                    { name: 'gamesPlayed', displayValue: '14' },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      },
+      lastFiveGames: [
+        {
+          team: { id: '360', displayName: 'Manchester United' },
+          events: [
+            {
+              gameDate: '2026-12-05T16:00Z',
+              gameResult: 'W',
+              atVs: 'vs',
+              homeTeamId: '360',
+              homeTeamScore: '3',
+              awayTeamScore: '1',
+              opponent: { displayName: 'Coventry City' },
+            },
+            {
+              gameDate: '2026-12-08T20:00Z',
+              gameResult: 'L',
+              atVs: '@',
+              homeTeamId: '361',
+              homeTeamScore: '2',
+              awayTeamScore: '1',
+              opponent: { displayName: 'Newcastle' },
+            },
+          ],
+        },
+      ],
+      seasonseries: [
+        {
+          type: 'head-to-head',
+          events: [
+            {
+              date: '2026-03-01T14:00:00Z',
+              competitors: [
+                { homeAway: 'home', team: { id: '360', displayName: 'Manchester United' }, score: '2' },
+                { homeAway: 'away', team: { id: '384', displayName: 'Crystal Palace' }, score: '1' },
+              ],
+            },
+          ],
+        },
+      ],
+      gameInfo: { officials: [{ displayName: 'Anthony Taylor', position: { displayName: 'Referee' } }] },
+    };
+    expect(matchNotes(match('pre'), [], sum)).toBe(
+      [
+        'Selhurst Park, London',
+        'Tabellen\nPalace: 20. plass, 8 poeng etter 14 kamper\nMan Utd: 19. plass, 11 poeng etter 14 kamper',
+        'Man Utd siste 2: T S\nT 1–2 borte mot Newcastle\nS 3–1 mot Coventry City',
+        'Siste møter\n1. mars 2026: Man Utd 2–1 Palace',
+        'Dommer: Anthony Taylor',
+      ].join('\n\n'),
+    );
   });
 });

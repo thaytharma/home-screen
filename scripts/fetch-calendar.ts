@@ -5,15 +5,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { CalendarEvent, PastFile } from '../src/lib/calendar.ts';
-import {
-  ESPN,
-  type EspnEvent,
-  findMatch,
-  type KeyEvent,
-  leagueName,
-  MAN_UTD,
-  matchNotes,
-} from '../src/lib/football.ts';
+import { ESPN, type EspnEvent, findMatch, leagueName, MAN_UTD, matchNotes, type Summary } from '../src/lib/football.ts';
 import { parseIcs } from '../src/lib/ics.ts';
 import { isSealedFile, seal, unseal } from '../src/lib/vault.ts';
 
@@ -108,8 +100,10 @@ for (const feed of FEEDS) {
 }
 
 // Man Utd: competition, ground, and for played matches the score and the goals, from ESPN.
-// The summaries (goals) are fetched only for the latest played matches, to keep the calls few.
+// The next matches get the table, the form, the last meetings and the referee.
+// Summaries are fetched only for the latest played and the next matches, to keep the calls few.
 const SUMMARIES = 8;
+const PREVIEWS = 4;
 async function getJson<T>(link: string): Promise<T> {
   const res = await fetch(link);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -128,21 +122,26 @@ try {
     .filter((x) => x.m && x.m.competitions[0].status.type.state !== 'pre')
     .sort((a, b) => b.e.start.localeCompare(a.e.start))
     .slice(0, SUMMARIES);
-  const keys = new Map<string, KeyEvent[]>();
-  for (const { m } of played) {
+  const coming = mu
+    .map((e) => ({ e, m: findMatch(espn, e.start) }))
+    .filter((x) => x.m && x.m.competitions[0].status.type.state === 'pre')
+    .sort((a, b) => a.e.start.localeCompare(b.e.start))
+    .slice(0, PREVIEWS);
+  const summaries = new Map<string, Summary>();
+  for (const { m } of [...played, ...coming]) {
     if (!m?.league?.slug) continue;
     try {
-      const j = await getJson<{ keyEvents?: KeyEvent[] }>(`${ESPN}/${m.league.slug}/summary?event=${m.id}`);
-      keys.set(m.id, j.keyEvents ?? []);
+      summaries.set(m.id, await getJson<Summary>(`${ESPN}/${m.league.slug}/summary?event=${m.id}`));
     } catch {
-      // No goals then; the score still shows.
+      // No goals or preview then; the ground and the score still show.
     }
   }
   let added = 0;
   for (const e of mu) {
     const m = findMatch(espn, e.start);
     if (!m) continue;
-    e.notes = matchNotes(m, keys.get(m.id));
+    const sum = summaries.get(m.id);
+    e.notes = matchNotes(m, sum?.keyEvents, sum);
     const league = leagueName(m);
     if (league) e.categories = [league];
     added++;
