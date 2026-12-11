@@ -343,6 +343,8 @@ describe('eventIcon', () => {
     // What is picked up can still match a kind: "dress" is shopping, "Babybox" is baby.
     expect(icon('Thay: Hente dress')).toBe('shopping-bag');
     expect(icon('T: Hente Babybox/Kiwipakke')).toBe('baby');
+    // An order from a shop is a parcel, even when the product sounds like food.
+    expect(icon('T: Hente KAOS bøyle/spisebrett')).toBe('package');
     // Someone else picks up: the parcel, not a car.
     expect(icon('Jakob henter sengen')).toBe('package');
   });

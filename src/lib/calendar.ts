@@ -406,6 +406,8 @@ const PICKUPS: [RegExp, IconName, string][] = [
   [/^\s*(mat(en)?|tgtg)\b/i, 'utensils', 'Mat'],
   [/^\s*(ved(en)?)\b/i, 'house', 'Hjemme'],
   [/^\s*((gifte)?ring(en)?)\b/i, 'shopping-bag', 'Handle'],
+  // An order from a shop is a parcel, whatever is in it ("Hente KAOS bøyle/spisebrett").
+  [/^\s*(kaos|bohus|kitchn|megaflis|royal design|skeidar|jollyroom|ikea)\b/i, 'package', 'Hente'],
 ];
 
 /** The icon and its name for an event, or null. */
