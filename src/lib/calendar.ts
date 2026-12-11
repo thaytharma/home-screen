@@ -354,11 +354,9 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
     'Reise',
   ],
   // Routes ("Oslo - Bergen", "Malta-Oslo", "Oslo (OSL) - Malaga (AGP)", "NTE to AGP"), boats and stays.
-  [
-    /^\s*[A-ZÆØÅ][a-zæøå]+ ?- ?[A-ZÆØÅ][a-zæøå]+\s*$|\([A-Z]{3}\) - |\b[A-Z]{3} to [A-Z]{3}\b|\b(ferry|ferge|båttur|opphold på|tilbake fra)\b/,
-    'luggage',
-    'Reise',
-  ],
+  // The route needs the capitals, so it has no i flag; the words below do.
+  [/^\s*[A-ZÆØÅ][a-zæøå]+ ?- ?[A-ZÆØÅ][a-zæøå]+\s*$|\([A-Z]{3}\) - |\b[A-Z]{3} to [A-Z]{3}\b/, 'luggage', 'Reise'],
+  [/\b(ferry|ferge|båttur|opphold på|tilbake fra)\b/i, 'luggage', 'Reise'],
   // Gabbie's work trips ("MV Stavanger"), but not "MV med kontoret".
   [/\bMV (?!med\b)/, 'luggage', 'Jobbreise'],
   [/^\s*(bake|lage)\b|pepperkaker|\bcurry\b|appam/i, 'chef-hat', 'Lage mat'],
