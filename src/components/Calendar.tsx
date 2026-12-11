@@ -62,14 +62,26 @@ type Props = {
   /** The picked day, from the URL. */
   day: string;
   onDay: (day: string) => void;
+  /** The open event, from the URL (/hjem/kalender/<day>/<id>). */
+  eventId?: string;
+  onOpenEvent: (day: string, id: string) => void;
+  onCloseEvent: (day: string) => void;
   onClose: () => void;
   /** Only in local dev. In prod, log out on the shared login page (/login?logout=1). */
   onLogout?: () => void;
 };
 
-export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: Props) {
+export function Calendar({
+  dataKey,
+  day: selected,
+  eventId,
+  onDay,
+  onOpenEvent,
+  onCloseEvent,
+  onClose,
+  onLogout,
+}: Props) {
   const today = dayKey(new Date());
-  const [opened, setOpened] = useState<CalendarEvent | null>(null);
   const now = useNow();
   const list = useRef<HTMLOListElement>(null);
   useFlip(list);
@@ -86,10 +98,14 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
   useEffect(() => {
     const id = setTimeout(onClose, CALENDAR_AUTO_CLOSE_MS);
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // On the document: the event page sits beside the calendar, not inside it.
+    const onTap = () => setTouched((n) => n + 1);
     document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onTap);
     return () => {
       clearTimeout(id);
       document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onTap);
     };
   }, [onClose, touched]);
 
@@ -125,6 +141,15 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
   const eventsOn = (key: string) => byDay.get(key) ?? NO_EVENTS;
   const weeks = useMemo(() => monthGrid(month), [month]);
   const dayEvents = eventsOn(selected);
+  // The event page: found on its day, or anywhere (a filter may hide it on the day).
+  const opened = eventId
+    ? (dayEvents.find((e) => e.id === eventId) ?? allEvents.find((e) => e.id === eventId) ?? null)
+    : null;
+  // An id that is not in the calendar (deleted, or an old link): back to the day.
+  const loaded = Boolean(data || error);
+  useEffect(() => {
+    if (eventId && loaded && !opened && (!pastInfo || past.length)) onCloseEvent(selected);
+  }, [eventId, loaded, opened, pastInfo, past.length, onCloseEvent, selected]);
   // Near days get a word as the title, with the date to the right.
   const near: Record<string, string> = {
     [addDays(today, -1)]: 'I går',
@@ -140,7 +165,6 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
 
   const pick = (key: string) => {
     onDay(key);
-    setOpened(null);
     if (!key.startsWith(month)) setMonth(key.slice(0, 7));
     if (weekStart(key) !== week) setWeek(weekStart(key));
   };
@@ -159,179 +183,175 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
     mode === 'week' ? `Uke ${weekNumber(week)}` : `${monthName.format(asDate(`${month}-01`))} ${month.slice(0, 4)}`;
 
   return (
-    <div
-      className="overlay calendar"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Kalender"
-      onPointerDown={() => setTouched((n) => n + 1)}
-    >
-      <header className="overlay-head">
-        {/* The time as the title, like the main screen, with today's date under it.
+    <>
+      <section className="overlay calendar page" hidden={Boolean(eventId)} aria-label="Kalender">
+        <header className="overlay-head">
+          {/* The time as the title, like the main screen, with today's date under it.
             A tap goes back to the main screen, the same way the clock opened the calendar. */}
-        <button type="button" className="title-button calendar-when" onClick={onClose}>
-          <time className="clock" dateTime={now.toISOString()}>
-            {formatClock(now)}
-          </time>
-          <span className="calendar-date">{capitalFirst(todayTitle.format(now))}</span>
-        </button>
-        <div className="overlay-actions">
-          <div className="legend" role="group" aria-label="Vis bare">
-            {PEOPLE.map((w) => (
-              <button
-                type="button"
-                key={w}
-                className={`who-${w}${only && only !== w ? ' off' : ''}`}
-                aria-pressed={only === w}
-                onClick={() => pickPerson(w)}
-              >
-                <i aria-hidden />
-                {WHO_LABEL[w]}
-              </button>
-            ))}
-            {only &&
-              SUB_FILTERS[only].map((s) => (
+          <button type="button" className="title-button calendar-when" onClick={onClose}>
+            <time className="clock" dateTime={now.toISOString()}>
+              {formatClock(now)}
+            </time>
+            <span className="calendar-date">{capitalFirst(todayTitle.format(now))}</span>
+          </button>
+          <div className="overlay-actions">
+            <div className="legend" role="group" aria-label="Vis bare">
+              {PEOPLE.map((w) => (
                 <button
                   type="button"
-                  key={s}
-                  className={`sub who-${s === 'sats' ? 'gabbie' : s}${sub && sub !== s ? ' off' : ''}`}
-                  aria-pressed={sub === s}
-                  onClick={() => setSub((o) => (o === s ? null : s))}
+                  key={w}
+                  className={`who-${w}${only && only !== w ? ' off' : ''}`}
+                  aria-pressed={only === w}
+                  onClick={() => pickPerson(w)}
                 >
                   <i aria-hidden />
-                  {SUB_LABEL[s]}
+                  {WHO_LABEL[w]}
                 </button>
               ))}
-          </div>
-          {onLogout && (
-            <button type="button" className="pill subtle" onClick={onLogout}>
-              Logg ut
-            </button>
-          )}
-          <button type="button" className="pill" onClick={onClose}>
-            Lukk
-          </button>
-        </div>
-      </header>
-
-      <div className="calendar-body">
-        <section className={`month mode-${mode}`} aria-label={title}>
-          <div className="month-head">
-            {mode === 'week' ? (
-              <CalendarTitle main={`Uke ${weekNumber(week)}`} sub={rangeText(days[0], days[6])} />
-            ) : (
-              <CalendarTitle
-                main={capitalFirst(monthName.format(asDate(`${month}-01`)))}
-                sub={yearName.format(asDate(`${month}-01`))}
-              />
+              {only &&
+                SUB_FILTERS[only].map((s) => (
+                  <button
+                    type="button"
+                    key={s}
+                    className={`sub who-${s === 'sats' ? 'gabbie' : s}${sub && sub !== s ? ' off' : ''}`}
+                    aria-pressed={sub === s}
+                    onClick={() => setSub((o) => (o === s ? null : s))}
+                  >
+                    <i aria-hidden />
+                    {SUB_LABEL[s]}
+                  </button>
+                ))}
+            </div>
+            {onLogout && (
+              <button type="button" className="pill subtle" onClick={onLogout}>
+                Logg ut
+              </button>
             )}
-            <div className="month-nav">
-              <div className="mode-switch" role="group" aria-label="Visning">
-                <button type="button" aria-pressed={mode === 'week'} onClick={() => switchMode('week')}>
-                  Uke
+            <button type="button" className="pill" onClick={onClose}>
+              Lukk
+            </button>
+          </div>
+        </header>
+
+        <div className="calendar-body">
+          <section className={`month mode-${mode}`} aria-label={title}>
+            <div className="month-head">
+              {mode === 'week' ? (
+                <CalendarTitle main={`Uke ${weekNumber(week)}`} sub={rangeText(days[0], days[6])} />
+              ) : (
+                <CalendarTitle
+                  main={capitalFirst(monthName.format(asDate(`${month}-01`)))}
+                  sub={yearName.format(asDate(`${month}-01`))}
+                />
+              )}
+              <div className="month-nav">
+                <div className="mode-switch" role="group" aria-label="Visning">
+                  <button type="button" aria-pressed={mode === 'week'} onClick={() => switchMode('week')}>
+                    Uke
+                  </button>
+                  <button type="button" aria-pressed={mode === 'month'} onClick={() => switchMode('month')}>
+                    Måned
+                  </button>
+                </div>
+                {/* Always shown (only disabled), so the grid never moves when you pick a day. */}
+                <button type="button" className="pill small" onClick={() => pick(today)} disabled={onToday}>
+                  I dag
                 </button>
-                <button type="button" aria-pressed={mode === 'month'} onClick={() => switchMode('month')}>
-                  Måned
+                <button type="button" className="pill icon" onClick={() => step(-1)} aria-label={`Forrige ${unit}`}>
+                  ‹
+                </button>
+                <button type="button" className="pill icon" onClick={() => step(1)} aria-label={`Neste ${unit}`}>
+                  ›
                 </button>
               </div>
-              {/* Always shown (only disabled), so the grid never moves when you pick a day. */}
-              <button type="button" className="pill small" onClick={() => pick(today)} disabled={onToday}>
-                I dag
-              </button>
-              <button type="button" className="pill icon" onClick={() => step(-1)} aria-label={`Forrige ${unit}`}>
-                ‹
-              </button>
-              <button type="button" className="pill icon" onClick={() => step(1)} aria-label={`Neste ${unit}`}>
-                ›
-              </button>
             </div>
-          </div>
-          {mode === 'week' ? (
-            <ol className="week-list">
-              {days.map((key, i) => (
-                <WeekDay
-                  key={key}
-                  day={key}
-                  weekday={WEEKDAYS[i]}
-                  events={eventsOn(key)}
-                  today={key === today}
-                  selected={key === selected}
-                  now={now}
-                  onPick={() => pick(key)}
+            {mode === 'week' ? (
+              <ol className="week-list">
+                {days.map((key, i) => (
+                  <WeekDay
+                    key={key}
+                    day={key}
+                    weekday={WEEKDAYS[i]}
+                    events={eventsOn(key)}
+                    today={key === today}
+                    selected={key === selected}
+                    now={now}
+                    onPick={() => pick(key)}
+                  />
+                ))}
+              </ol>
+            ) : (
+              <div className="month-grid">
+                {WEEKDAYS.map((d) => (
+                  <span key={d} className="weekday" aria-hidden>
+                    {d}
+                  </span>
+                ))}
+                {weeks.flat().map((d) => (
+                  <button
+                    type="button"
+                    key={d.key}
+                    aria-pressed={d.key === selected}
+                    aria-label={dayTitle.format(asDate(d.key))}
+                    className={[
+                      'day',
+                      d.inMonth ? '' : 'other',
+                      d.key === today ? 'today' : '',
+                      d.key === selected ? 'selected' : '',
+                    ].join(' ')}
+                    onClick={() => pick(d.key)}
+                  >
+                    <span className="day-number">{Number(d.key.slice(8))}</span>
+                    <span className="dots" aria-hidden>
+                      {(people.get(d.key) ?? []).map((w) => (
+                        <i key={w} className={`who-${w}`} />
+                      ))}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* The day, built like a departure board: a time badge, the title, the end time. */}
+          <section className="card board agenda" aria-label={heading ?? dayTitle.format(asDate(selected))}>
+            <header className="card-head">
+              <h2>{heading ?? capitalFirst(dayTitle.format(asDate(selected)))}</h2>
+              {heading && <span className="walk">{capitalFirst(dayTitle.format(asDate(selected)))}</span>}
+            </header>
+            {phase !== 'done' && (
+              <SkeletonRows count={6} badge="time" label="Henter kalenderen" hold={phase === 'wait'} />
+            )}
+            {phase === 'done' && error === NOT_SET_UP && !data && (
+              <p className="muted">Kalenderen er ikke satt opp ennå.</p>
+            )}
+            {phase === 'done' && error && error !== NOT_SET_UP && !data && (
+              <p className="stale">Fikk ikke hentet kalenderen.</p>
+            )}
+            {phase === 'done' && data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
+            <ol className="departures events" ref={list}>
+              {dayEvents.map((e) => (
+                <EventRow
+                  key={`${e.id}-${selected}`}
+                  event={e}
+                  day={selected}
+                  past={isPast(e, now)}
+                  onOpen={() => onOpenEvent(selected, e.id)}
                 />
               ))}
             </ol>
-          ) : (
-            <div className="month-grid">
-              {WEEKDAYS.map((d) => (
-                <span key={d} className="weekday" aria-hidden>
-                  {d}
-                </span>
-              ))}
-              {weeks.flat().map((d) => (
-                <button
-                  type="button"
-                  key={d.key}
-                  aria-pressed={d.key === selected}
-                  aria-label={dayTitle.format(asDate(d.key))}
-                  className={[
-                    'day',
-                    d.inMonth ? '' : 'other',
-                    d.key === today ? 'today' : '',
-                    d.key === selected ? 'selected' : '',
-                  ].join(' ')}
-                  onClick={() => pick(d.key)}
-                >
-                  <span className="day-number">{Number(d.key.slice(8))}</span>
-                  <span className="dots" aria-hidden>
-                    {(people.get(d.key) ?? []).map((w) => (
-                      <i key={w} className={`who-${w}`} />
-                    ))}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* The day, built like a departure board: a time badge, the title, the end time. */}
-        <section className="card board agenda" aria-label={heading ?? dayTitle.format(asDate(selected))}>
-          <header className="card-head">
-            <h2>{heading ?? capitalFirst(dayTitle.format(asDate(selected)))}</h2>
-            {heading && <span className="walk">{capitalFirst(dayTitle.format(asDate(selected)))}</span>}
-          </header>
-          {phase !== 'done' && (
-            <SkeletonRows count={6} badge="time" label="Henter kalenderen" hold={phase === 'wait'} />
-          )}
-          {phase === 'done' && error === NOT_SET_UP && !data && (
-            <p className="muted">Kalenderen er ikke satt opp ennå.</p>
-          )}
-          {phase === 'done' && error && error !== NOT_SET_UP && !data && (
-            <p className="stale">Fikk ikke hentet kalenderen.</p>
-          )}
-          {phase === 'done' && data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
-          <ol className="departures events" ref={list}>
-            {dayEvents.map((e) => (
-              <EventRow
-                key={`${e.id}-${selected}`}
-                event={e}
-                day={selected}
-                past={isPast(e, now)}
-                onOpen={() => setOpened(e)}
-              />
-            ))}
-          </ol>
-        </section>
-      </div>
+          </section>
+        </div>
+      </section>
       {opened && (
         <EventDetail
           event={opened}
           when={whenText(opened, selected, heading)}
-          onClose={() => setOpened(null)}
+          onClose={() => onCloseEvent(selected)}
           onHome={onClose}
         />
       )}
-    </div>
+    </>
   );
 }
 

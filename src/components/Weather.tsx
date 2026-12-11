@@ -78,7 +78,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
   useFlip(daysList);
 
   return (
-    <div className="overlay stop-full" role="dialog" aria-modal="true" aria-label={`Været på ${place}`}>
+    <section className="overlay stop-full page" aria-label={`Været på ${place}`}>
       <header className="overlay-head">
         {/* The title also goes back to the main screen. */}
         <h1>
@@ -176,7 +176,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
         )}
       </div>
       <p className="credit">Data fra MET Norge</p>
-    </div>
+    </section>
   );
 }
 

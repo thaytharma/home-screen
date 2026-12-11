@@ -9,6 +9,11 @@ describe('route', () => {
     expect(parseRoute('/hjem/kalender')).toEqual({ view: 'calendar' });
     expect(parseRoute('/hjem/kalender/2026-12-10')).toEqual({ view: 'calendar', day: '2026-12-10' });
     expect(parseRoute('/hjem/kalender/i-morgen')).toEqual({ view: 'calendar' });
+    expect(parseRoute('/hjem/kalender/2026-12-10/abc%2F1%40icloud')).toEqual({
+      view: 'calendar',
+      day: '2026-12-10',
+      event: 'abc/1@icloud',
+    });
     expect(parseRoute('/hjem/stopp/falck-ytters-plass')).toEqual({ view: 'stop', stop: 'falck-ytters-plass' });
     expect(parseRoute('/hjem/%E0%A4%A')).toEqual({ view: 'home' });
     expect(parseRoute('/hjem/noe-annet')).toEqual({ view: 'home' });
@@ -19,6 +24,7 @@ describe('route', () => {
       { view: 'home' },
       { view: 'weather' },
       { view: 'calendar', day: '2027-01-21' },
+      { view: 'calendar', day: '2027-01-21', event: 'MU-x/y@z 1' },
       { view: 'stop', stop: 'st-hanshaugen' },
     ] as const) {
       expect(parseRoute(routePath(r))).toEqual(r);

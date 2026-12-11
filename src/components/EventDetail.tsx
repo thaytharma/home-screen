@@ -53,7 +53,7 @@ export function EventDetail({ event, when, onClose, onHome }: Props) {
   );
 
   return (
-    <div className={`event-detail who-${who ?? 'other'}`} role="dialog" aria-modal="true" aria-label={title}>
+    <section className={`event-detail page who-${who ?? 'other'}`} aria-label={title}>
       <header className="overlay-head">
         <div className="event-detail-title">
           <h1>
@@ -113,6 +113,6 @@ export function EventDetail({ event, when, onClose, onHome }: Props) {
           <section className="card event-detail-only">{details}</section>
         </div>
       )}
-    </div>
+    </section>
   );
 }

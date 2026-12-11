@@ -37,10 +37,13 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
     if (pastInfo) fetchPast(dataKey, pastInfo).catch(() => {});
   }, [dataKey, pastInfo]);
   // The open view comes from the URL (see lib/route.ts).
-  const { route, go, home } = useRoute();
+  const { route, go, home, back } = useRoute();
   const stop = route.view === 'stop' ? config.boards.find((b) => slug(b.title) === route.stop) : undefined;
   const calendarDay = route.view === 'calendar' ? route.day : undefined;
+  const calendarEvent = route.view === 'calendar' ? route.event : undefined;
   const pickDay = useCallback((day: string) => go({ view: 'calendar', day }, true), [go]);
+  const openEvent = useCallback((day: string, event: string) => go({ view: 'calendar', day, event }), [go]);
+  const closeEvent = useCallback((day: string) => back({ view: 'calendar', day }), [back]);
   const openCalendar = () =>
     go({ view: 'calendar', day: lastCalendarDay(CALENDAR_AUTO_CLOSE_MS) ?? dayKey(new Date()) });
   const [wakeUntil, setWakeUntil] = useState(0);
@@ -58,57 +61,65 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   useWakeLock();
   const night = isNight(now);
   const awake = Date.now() < wakeUntil;
+  // Each view is its own page: the main screen is hidden (kept, so it comes back
+  // at once with its data) and the view takes the whole screen.
+  const onHome = route.view === 'home';
   return (
-    <main className="screen">
-      <header className="top">
-        <div className="when">
-          {/* Only the clock and the date open the calendar, not the space between them. */}
-          <div className="top-row">
-            <button type="button" className="clock-button" onClick={openCalendar} aria-label="Vis kalender">
-              <time className="clock" dateTime={now.toISOString()}>
-                {formatClock(now)}
-              </time>
-            </button>
-            {/* Top right, on two lines: "Torsdag" over "10. desember". Same action as the clock,
+    <>
+      <main className="screen page" hidden={!onHome}>
+        <header className="top">
+          <div className="when">
+            {/* Only the clock and the date open the calendar, not the space between them. */}
+            <div className="top-row">
+              <button type="button" className="clock-button" onClick={openCalendar} aria-label="Vis kalender">
+                <time className="clock" dateTime={now.toISOString()}>
+                  {formatClock(now)}
+                </time>
+              </button>
+              {/* Top right, on two lines: "Torsdag" over "10. desember". Same action as the clock,
                 so screen readers and the keyboard only get the clock button. */}
-            <button type="button" className="clock-button" onClick={openCalendar} tabIndex={-1} aria-hidden>
-              <span className="date">
-                <span className="weekday-name">{weekday.format(now)}</span>
-                <span>{dayMonth.format(now)}</span>
-              </span>
-            </button>
+              <button type="button" className="clock-button" onClick={openCalendar} tabIndex={-1} aria-hidden>
+                <span className="date">
+                  <span className="weekday-name">{weekday.format(now)}</span>
+                  <span>{dayMonth.format(now)}</span>
+                </span>
+              </button>
+            </div>
           </div>
-        </div>
-      </header>
-      <Precipitation now={nowcast.data ? precipitationNow(nowcast.data, now) : null} />
-      <div className="boards">
-        {config.boards.map((b) => (
-          <Board
-            key={b.title}
-            board={b}
+        </header>
+        <Precipitation now={nowcast.data ? precipitationNow(nowcast.data, now) : null} />
+        <div className="boards">
+          {config.boards.map((b) => (
+            <Board
+              key={b.title}
+              board={b}
+              now={now}
+              airportBus={airportBus}
+              onOpen={() => go({ view: 'stop', stop: slug(b.title) })}
+              skeleton={skeleton}
+              onSettled={() => boardSettled(b.title)}
+            />
+          ))}
+          <WeatherPanel
+            weather={weather}
+            nowcast={nowcast}
             now={now}
-            airportBus={airportBus}
-            onOpen={() => go({ view: 'stop', stop: slug(b.title) })}
+            place={config.home.name}
+            onOpen={() => go({ view: 'weather' })}
             skeleton={skeleton}
-            onSettled={() => boardSettled(b.title)}
           />
-        ))}
-        <WeatherPanel
-          weather={weather}
-          nowcast={nowcast}
-          now={now}
-          place={config.home.name}
-          onOpen={() => go({ view: 'weather' })}
-          skeleton={skeleton}
-        />
-      </div>
+        </div>
+      </main>
       {route.view === 'weather' && <WeatherFull weather={weather} now={now} place={config.home.name} onClose={home} />}
       {stop && <StopFull board={stop} now={now} airportBus={airportBus} onClose={home} />}
       {route.view === 'calendar' && (
         <Calendar
           dataKey={dataKey}
           day={calendarDay ?? dayKey(now)}
+          eventId={calendarEvent}
           onDay={pickDay}
+          onOpenEvent={openEvent}
+          onCloseEvent={closeEvent}
           onClose={home}
           onLogout={import.meta.env.DEV ? onLogout : undefined}
         />
@@ -125,7 +136,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
           onClick={() => setWakeUntil(Date.now() + NIGHT_WAKE_MS)}
         />
       )}
-    </main>
+    </>
   );
 }
 

@@ -2,6 +2,7 @@
 //   /hjem/                       main screen
 //   /hjem/vær                    full weather
 //   /hjem/kalender/2026-12-10    calendar on a day
+//   /hjem/kalender/2026-12-10/<event id>  one event
 //   /hjem/stopp/falck-ytters-plass  all departures from one stop
 // Uses the history API only: no router library, and it works on iOS 12.
 import { useCallback, useEffect, useState } from 'react';
@@ -9,7 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 export type Route =
   | { view: 'home' }
   | { view: 'weather' }
-  | { view: 'calendar'; day?: string }
+  | { view: 'calendar'; day?: string; event?: string }
   | { view: 'stop'; stop: string };
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -19,8 +20,14 @@ const DAY_KEY = 'hjem.calendarDay';
 const MODE_KEY = 'hjem.calendarMode';
 // Marks the history steps this page load made. Only those are closed with a back
 // step; any other step (from before a reload, or another page) could leave the app.
+// depth counts our steps above the main screen, so Home can go back all of them.
 const PAGE_ID = `${Date.now()}-${Math.random()}`;
-type StepState = { hjem?: string } | null;
+type StepState = { hjem?: string; depth?: number } | null;
+
+const ownDepth = (): number => {
+  const state = window.history.state as StepState;
+  return state?.hjem === PAGE_ID ? (state.depth ?? 1) : 0;
+};
 
 /** "Falck Ytters plass" → "falck-ytters-plass". */
 export function slug(title: string): string {
@@ -34,23 +41,31 @@ export function slug(title: string): string {
 }
 
 export function parseRoute(pathname: string): Route {
-  let path = pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname;
+  const path = pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname;
+  let parts: string[];
   try {
-    path = decodeURIComponent(path);
+    // Each part on its own: an event id can hold an escaped "/".
+    parts = path.split('/').filter(Boolean).map(decodeURIComponent);
   } catch {
     // A broken escape: treat it as the main screen.
     return { view: 'home' };
   }
-  const [first = '', second = ''] = path.split('/').filter(Boolean);
+  const [first = '', second = '', third = ''] = parts;
   if (first === 'vær' || first === 'vaer') return { view: 'weather' };
-  if (first === 'kalender') return DAY.test(second) ? { view: 'calendar', day: second } : { view: 'calendar' };
+  if (first === 'kalender') {
+    if (!DAY.test(second)) return { view: 'calendar' };
+    return third ? { view: 'calendar', day: second, event: third } : { view: 'calendar', day: second };
+  }
   if (first === 'stopp' && second) return { view: 'stop', stop: second };
   return { view: 'home' };
 }
 
 export function routePath(route: Route): string {
   if (route.view === 'weather') return `${BASE}/vær`;
-  if (route.view === 'calendar') return `${BASE}/kalender${route.day ? `/${route.day}` : ''}`;
+  if (route.view === 'calendar') {
+    if (!route.day) return `${BASE}/kalender`;
+    return `${BASE}/kalender/${route.day}${route.event ? `/${encodeURIComponent(route.event)}` : ''}`;
+  }
   if (route.view === 'stop') return `${BASE}/stopp/${route.stop}`;
   return `${BASE}/`;
 }
@@ -114,7 +129,7 @@ function initialRoute(): Route {
   const restored = saved ? parseRoute(saved) : route;
   // The restored view goes on top of /hjem/ as its own step, so closing it (a
   // back step) lands on the main screen and never on the page before this one.
-  if (restored.view !== 'home') window.history.pushState({ hjem: PAGE_ID }, '', routePath(restored));
+  if (restored.view !== 'home') window.history.pushState({ hjem: PAGE_ID, depth: 1 }, '', routePath(restored));
   return restored;
 }
 
@@ -134,23 +149,32 @@ export function useRoute() {
   /** Open a view. replace: change the URL without a new history step (a picked day). */
   const go = useCallback((next: Route, replace = false) => {
     const path = routePath(next);
-    // pathname is percent-encoded ("v%C3%A6r"), so compare the encoded form.
-    if (encodeURI(path) !== window.location.pathname) {
+    // Compare as routes: the pathname is percent-encoded ("v%C3%A6r").
+    if (routePath(parseRoute(window.location.pathname)) !== path) {
       if (replace) window.history.replaceState(window.history.state, '', path);
-      else window.history.pushState({ hjem: PAGE_ID }, '', path);
+      else window.history.pushState({ hjem: PAGE_ID, depth: ownDepth() + 1 }, '', path);
     }
     setRoute(next);
   }, []);
 
-  /** Back to the main screen: a browser back step when we opened the view, so Back works too. */
+  /** Back to the main screen: back over all our steps, so the browser's Back stays in line. */
   const home = useCallback(() => {
-    const state = window.history.state as StepState;
-    if (state?.hjem === PAGE_ID) window.history.back();
+    const depth = ownDepth();
+    if (depth > 0) window.history.go(-depth);
     else {
       window.history.replaceState(null, '', routePath({ view: 'home' }));
       setRoute({ view: 'home' });
     }
   }, []);
 
-  return { route, go, home };
+  /** One step back (an event back to its calendar), or to `fallback` when we did not open it. */
+  const back = useCallback((fallback: Route) => {
+    if (ownDepth() > 1) window.history.back();
+    else {
+      window.history.replaceState(window.history.state, '', routePath(fallback));
+      setRoute(fallback);
+    }
+  }, []);
+
+  return { route, go, home, back };
 }

@@ -43,6 +43,47 @@ ul {
   list-style: none;
 }
 
+/* Views hide with the hidden attribute; their own display rules must not show them. */
+[hidden] {
+  display: none !important;
+}
+
+/* Each view is its own page. It comes in with a short fade and a small rise, so a
+   change of page feels soft but stays quick. Only opacity and transform: cheap on the old iPad. */
+.page {
+  -webkit-animation: page-in 180ms ease-out both;
+  animation: page-in 180ms ease-out both;
+}
+
+@-webkit-keyframes page-in {
+  from {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    -webkit-transform: none;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    -webkit-animation: none;
+    animation: none;
+  }
+}
+
 .screen {
   display: flex;
   flex-direction: column;

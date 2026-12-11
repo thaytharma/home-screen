@@ -61,18 +61,18 @@ function Harness() {
 describe('weather', () => {
   it('shows the weather card like Yr, opens the full view on tap and closes it', () => {
     render(<Harness />);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Testgata' })).toBeInTheDocument();
     expect(screen.getByText('føles -4°')).toBeInTheDocument();
     expect(screen.getByText('Klarvær')).toBeInTheDocument();
     expect(screen.getByText('Opphold de neste minuttene.')).toBeInTheDocument();
     expect(screen.getByText('Klarvær nå og skyet i ettermiddag.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Vis hele værvarselet' }));
-    expect(screen.getByRole('dialog', { name: 'Været på Testgata' })).toBeInTheDocument();
-    expect(within(screen.getByRole('dialog')).getByRole('heading', { level: 1, name: 'Testgata' })).toBeInTheDocument();
-    expect(within(screen.getByRole('dialog')).getByText('0.3 mm')).toBeInTheDocument();
+    const full = screen.getByRole('heading', { level: 1, name: 'Testgata' }).closest('section') as HTMLElement;
+    expect(full).toHaveClass('page');
+    expect(within(full).getByText('0.3 mm')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Lukk' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 
   it('closes the full view by itself after a minute', () => {
@@ -82,7 +82,7 @@ describe('weather', () => {
     act(() => {
       vi.advanceTimersByTime(WEATHER_AUTO_CLOSE_MS);
     });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     vi.useRealTimers();
   });
 });
