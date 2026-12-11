@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { SKELETON_DELAY_MS, useSkeleton } from '../hooks';
 import { dotSize, type Point, tilesAround, worldPixel } from '../lib/places';
 
@@ -22,6 +22,12 @@ type Props = {
   markers?: Marker[];
   /** The dots are still loading: the map stays a skeleton until they come. */
   pending?: boolean;
+  /** Where the pin goes, when the map is panned away from it. Default: the centre. */
+  pin?: Point;
+  /** The layer with the tiles, dots and pin: a drag or pinch moves it with a transform. */
+  layerRef?: RefObject<HTMLSpanElement>;
+  /** The dot drawn larger, with a white ring. */
+  selected?: string | null;
 };
 
 /** Map tiles around a point, with a pin in the middle. Sized by its CSS. */
@@ -34,6 +40,9 @@ export function PlaceMap({
   label,
   markers = [],
   pending = false,
+  pin,
+  layerRef,
+  selected = null,
 }: Props) {
   const box = useRef<HTMLDivElement & HTMLAnchorElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -61,32 +70,37 @@ export function PlaceMap({
   const done = (url: string) => setLoaded((old) => (old.has(url) ? old : new Set(old).add(url)));
   const ready = tiles.length > 0 && tiles.every((t) => loaded.has(t.url));
   const phase = useSkeleton(!ready || pending, { delay: SKELETON_DELAY_MS, maxMs: MAP_SKELETON_MAX_MS });
+  const pinAt = pin ? offset(point, pin, zoom) : null;
   const content = (
     <>
-      <span
-        className="place-tiles"
-        style={{
-          width: layerW,
-          height: layerH,
-          marginLeft: -layerW / 2,
-          marginTop: -layerH / 2,
-          transform: scale === 1 ? undefined : `scale(${scale})`,
-        }}
-      >
-        {tiles.map((t) => (
-          <img
-            key={t.url}
-            src={t.url}
-            alt=""
-            style={{ left: t.left, top: t.top }}
-            draggable={false}
-            onLoad={() => done(t.url)}
-            onError={() => done(t.url)}
-          />
-        ))}
+      <span className="place-layer" ref={layerRef}>
+        <span
+          className="place-tiles"
+          style={{
+            width: layerW,
+            height: layerH,
+            marginLeft: -layerW / 2,
+            marginTop: -layerH / 2,
+            transform: scale === 1 ? undefined : `scale(${scale})`,
+          }}
+        >
+          {tiles.map((t) => (
+            <img
+              key={t.url}
+              src={t.url}
+              alt=""
+              style={{ left: t.left, top: t.top }}
+              draggable={false}
+              onLoad={() => done(t.url)}
+              onError={() => done(t.url)}
+            />
+          ))}
+        </span>
+        {phase === 'done' && markers.length > 0 && (
+          <MarkerDots centre={point} zoom={zoom} markers={markers} selected={selected} />
+        )}
+        <span className="place-pin" style={pinAt ? { left: pinAt.left, top: pinAt.top } : undefined} />
       </span>
-      {phase === 'done' && markers.length > 0 && <MarkerDots centre={point} zoom={zoom} markers={markers} />}
-      <span className="place-pin" />
       {attribution && <span className="place-credit">© Esri, OpenStreetMap</span>}
       <MapCover phase={phase} />
     </>
@@ -121,28 +135,42 @@ export function MapSkeleton({ className = '' }: { className?: string }) {
 }
 
 // calc() from the centre, so the dots need no size: they stay right when the map resizes.
-function MarkerDots({ centre, zoom, markers }: { centre: Point; zoom: number; markers: Marker[] }) {
+function offset(centre: Point, point: Point, zoom: number): { left: string; top: string } {
   const c = worldPixel(centre, zoom);
-  const size = dotSize(zoom);
-  const ring = size < 10 ? 1 : 2;
+  const p = worldPixel(point, zoom);
+  return { left: `calc(50% + ${Math.round(p.x - c.x)}px)`, top: `calc(50% + ${Math.round(p.y - c.y)}px)` };
+}
+
+function MarkerDots({
+  centre,
+  zoom,
+  markers,
+  selected,
+}: {
+  centre: Point;
+  zoom: number;
+  markers: Marker[];
+  selected: string | null;
+}) {
+  const base = dotSize(zoom);
   return (
     <>
       {markers.map((m) => {
-        const p = worldPixel(m.point, zoom);
+        const on = m.id === selected;
+        const size = on ? 18 : base;
         return (
           <span
             key={m.id}
-            className="place-dot"
+            className={on ? 'place-dot selected' : 'place-dot'}
             title={m.label}
             style={{
-              left: `calc(50% + ${Math.round(p.x - c.x)}px)`,
-              top: `calc(50% + ${Math.round(p.y - c.y)}px)`,
+              ...offset(centre, m.point, zoom),
               background: m.colour,
               width: size,
               height: size,
               marginLeft: -size / 2,
               marginTop: -size / 2,
-              borderWidth: ring,
+              borderWidth: on ? 3 : base < 10 ? 1 : 2,
             }}
           />
         );

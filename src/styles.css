@@ -2922,6 +2922,68 @@ span.place-map {
   margin-top: 8px;
 }
 
+/* The map moves with a drag or pinch: no page scroll or zoom under it, a grab cursor on desktop. */
+.scooter-map-card .scooter-map-wrap {
+  touch-action: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.scooter-map-wrap:active {
+  cursor: grabbing;
+}
+
+/* Tiles, dots and pin move together while the fingers move (transform only). */
+.place-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  will-change: transform;
+}
+
+.place-dot.selected {
+  z-index: 1;
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.45);
+}
+
+/* The tapped scooter, at the bottom of the map: the same row as in the list. */
+.map-info {
+  position: absolute;
+  right: 10px;
+  bottom: 28px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(20, 26, 34, 0.94);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  cursor: default;
+}
+
+.map-info-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-info-walk {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .place-dot {
   position: absolute;
   width: 12px;

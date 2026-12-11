@@ -1,4 +1,15 @@
-import { dotSize, mapsUrl, placeLines, placeName, searchTexts, tilesAround, worldPixel } from './places';
+import {
+  clampCentre,
+  dotSize,
+  fromWorldPixel,
+  mapsUrl,
+  movedCentre,
+  placeLines,
+  placeName,
+  searchTexts,
+  tilesAround,
+  worldPixel,
+} from './places';
 
 const place = 'SATS Bislett\nPilestredet 75C, 0354 Oslo, Norge';
 
@@ -47,5 +58,34 @@ describe('dotSize', () => {
     expect(dotSize(16)).toBe(12);
     expect(dotSize(15)).toBe(10);
     expect(dotSize(14)).toBe(7);
+  });
+});
+
+describe('map moves', () => {
+  const home = { lat: 59.926922, lon: 10.744872 };
+
+  it('turns a world pixel back into the same point', () => {
+    const p = fromWorldPixel(worldPixel(home, 16), 16);
+    expect(p.lat).toBeCloseTo(home.lat, 6);
+    expect(p.lon).toBeCloseTo(home.lon, 6);
+  });
+
+  it('moves the centre the other way of a drag', () => {
+    const c = movedCentre(home, 16, { dx: 100, dy: 0, scale: 1, ox: 0, oy: 0 }, 400, 400);
+    const shift = worldPixel(c, 16).x - worldPixel(home, 16).x;
+    expect(shift).toBeCloseTo(-100, 3);
+  });
+
+  it('keeps the pinch point still when zooming in', () => {
+    // Pinch 2× around a point 100 px right of the centre: the new centre moves 50 px towards it.
+    const c = movedCentre(home, 16, { dx: 0, dy: 0, scale: 2, ox: 300, oy: 200 }, 400, 400);
+    expect(worldPixel(c, 16).x - worldPixel(home, 16).x).toBeCloseTo(50, 3);
+  });
+
+  it('keeps the centre within the given distance of home', () => {
+    const far = { lat: home.lat + 0.05, lon: home.lon };
+    const c = clampCentre(far, home, 1000);
+    expect((c.lat - home.lat) * 111_320).toBeCloseTo(1000, 0);
+    expect(clampCentre(home, home, 1000)).toEqual(home);
   });
 });

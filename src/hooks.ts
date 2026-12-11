@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CalendarEvent } from './lib/calendar';
 import { fetchJourney, type Journey, wantsJourney } from './lib/journey';
-import { locate, type Point } from './lib/places';
+import { locate, type MapMove, type Point } from './lib/places';
 import { fetchTripPages, savedTripPages, type TripPage } from './lib/trips';
 import { fetchEventWeather, type WeatherPoint, wantsEventWeather } from './lib/weather';
 
@@ -334,4 +334,140 @@ export function useSkeleton(
 
   // Loaded within the delay: straight to the content, without one frame of skeleton.
   return phase === 'wait' && !loading ? 'done' : phase;
+}
+
+type GestureHandlers = { onMove: (move: MapMove) => void; onTap: (x: number, y: number) => void };
+
+// Drag, pinch and wheel on a map. While the fingers move, only the layer moves (a transform, no
+// React render: smooth on the old iPad); on release onMove gets the whole move once. A short touch
+// that hardly moves is a tap. Touch and mouse events, not pointer events: iOS 12 has none.
+// Native listeners with passive: false, so the page does not scroll or zoom under the map.
+export function useMapGestures(
+  box: RefObject<HTMLElement | null>,
+  layer: RefObject<HTMLElement | null>,
+  handlers: GestureHandlers,
+): void {
+  const latest = useRef(handlers);
+  latest.current = handlers;
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    let origin = { x: 0, y: 0 };
+    let startDist = 0;
+    let startAt = 0;
+    let fingers = 0;
+    let move: MapMove | null = null;
+    let rect = el.getBoundingClientRect();
+    const local = (x: number, y: number) => ({ x: x - rect.left, y: y - rect.top });
+    const centreOf = (list: TouchList) => {
+      const a = local(list[0].clientX, list[0].clientY);
+      if (list.length < 2) return { ...a, dist: 0 };
+      const b = local(list[1].clientX, list[1].clientY);
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, dist: Math.hypot(a.x - b.x, a.y - b.y) };
+    };
+    const show = (m: MapMove) => {
+      const l = layer.current;
+      if (!l) return;
+      l.style.transformOrigin = `${m.ox}px ${m.oy}px`;
+      l.style.transform = `translate(${m.dx}px, ${m.dy}px) scale(${m.scale})`;
+    };
+    const start = (list: TouchList) => {
+      rect = el.getBoundingClientRect();
+      const c = centreOf(list);
+      origin = { x: c.x, y: c.y };
+      startDist = c.dist;
+      fingers = list.length;
+      move = null;
+    };
+    const commit = () => {
+      if (move && (Math.abs(move.dx) > 1 || Math.abs(move.dy) > 1 || Math.abs(move.scale - 1) > 0.01)) {
+        latest.current.onMove(move);
+      }
+      move = null;
+    };
+    const onStart = (e: TouchEvent) => {
+      if ((e.target as Element).closest('button')) return;
+      e.preventDefault();
+      if (move) commit();
+      start(e.touches);
+      if (e.touches.length === 1) startAt = Date.now();
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!fingers) return;
+      e.preventDefault();
+      if (e.touches.length !== fingers) {
+        commit();
+        start(e.touches);
+        return;
+      }
+      const c = centreOf(e.touches);
+      const scale = startDist > 0 && c.dist > 0 ? c.dist / startDist : 1;
+      move = { dx: c.x - origin.x, dy: c.y - origin.y, scale, ox: origin.x, oy: origin.y };
+      show(move);
+    };
+    const onEnd = (e: TouchEvent) => {
+      if (!fingers) return;
+      if (e.touches.length > 0) {
+        commit();
+        start(e.touches);
+        return;
+      }
+      const tap =
+        fingers === 1 && Date.now() - startAt < 500 && (!move || (Math.abs(move.dx) < 8 && Math.abs(move.dy) < 8));
+      fingers = 0;
+      if (tap) {
+        move = null;
+        latest.current.onTap(origin.x, origin.y);
+      } else commit();
+    };
+    // Mouse: drag with the button down, a click is a tap, the wheel zooms around the cursor.
+    let mouse = false;
+    const onDown = (e: MouseEvent) => {
+      if (e.button !== 0 || (e.target as Element).closest('button')) return;
+      e.preventDefault();
+      rect = el.getBoundingClientRect();
+      origin = local(e.clientX, e.clientY);
+      move = null;
+      mouse = true;
+    };
+    const onMouseMove = (e: MouseEvent) => {
+      if (!mouse) return;
+      const p = local(e.clientX, e.clientY);
+      move = { dx: p.x - origin.x, dy: p.y - origin.y, scale: 1, ox: origin.x, oy: origin.y };
+      show(move);
+    };
+    const onUp = () => {
+      if (!mouse) return;
+      mouse = false;
+      if (!move || (Math.abs(move.dx) < 4 && Math.abs(move.dy) < 4)) {
+        move = null;
+        latest.current.onTap(origin.x, origin.y);
+      } else commit();
+    };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      rect = el.getBoundingClientRect();
+      const p = local(e.clientX, e.clientY);
+      latest.current.onMove({ dx: 0, dy: 0, scale: Math.exp(-e.deltaY / 300), ox: p.x, oy: p.y });
+    };
+    const opts = { passive: false };
+    el.addEventListener('touchstart', onStart, opts);
+    el.addEventListener('touchmove', onTouchMove, opts);
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onEnd);
+    el.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onUp);
+    el.addEventListener('wheel', onWheel, opts);
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onEnd);
+      el.removeEventListener('mousedown', onDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onUp);
+      el.removeEventListener('wheel', onWheel);
+    };
+  }, [box, layer]);
 }

@@ -133,3 +133,31 @@ export function tilesAround(point: Point, zoom: number, width: number, height: n
 export function dotSize(zoom: number): number {
   return Math.round(Math.max(7, Math.min(12, 12 - (16 - zoom) * 2.5)));
 }
+
+/** The point at a world pixel: the inverse of worldPixel. */
+export function fromWorldPixel(px: { x: number; y: number }, zoom: number): Point {
+  const size = TILE * 2 ** zoom;
+  const n = Math.PI * (1 - (2 * px.y) / size);
+  return { lat: (Math.atan(Math.sinh(n)) * 180) / Math.PI, lon: (px.x / size) * 360 - 180 };
+}
+
+/** Keeps a map centre within maxM metres of home, so the map cannot wander off the data. */
+export function clampCentre(centre: Point, home: Point, maxM: number): Point {
+  const dy = (centre.lat - home.lat) * 111_320;
+  const dx = (centre.lon - home.lon) * 111_320 * Math.cos((home.lat * Math.PI) / 180);
+  const d = Math.sqrt(dx * dx + dy * dy);
+  if (d <= maxM) return centre;
+  const f = maxM / d;
+  return { lat: home.lat + (centre.lat - home.lat) * f, lon: home.lon + (centre.lon - home.lon) * f };
+}
+
+/** A drag and pinch on a map, in px from its top-left: moved by (dx, dy), scaled by scale around (ox, oy). */
+export type MapMove = { dx: number; dy: number; scale: number; ox: number; oy: number };
+
+/** The new centre after a move: the point that ends up in the middle of a w × h map. */
+export function movedCentre(centre: Point, zoom: number, move: MapMove, w: number, h: number): Point {
+  const qx = move.ox + (w / 2 - move.ox - move.dx) / move.scale;
+  const qy = move.oy + (h / 2 - move.oy - move.dy) / move.scale;
+  const c = worldPixel(centre, zoom);
+  return fromWorldPixel({ x: c.x + qx - w / 2, y: c.y + qy - h / 2 }, zoom);
+}
