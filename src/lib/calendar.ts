@@ -287,7 +287,7 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   // Reminders to do something: a title that starts with an action word ("Endre skattekort",
   // "Bestille Bolt"). Before all other kinds, since the action is the point.
   [
-    /^(\s*[^:]{1,20}:)?\s*(endre|bytte|kansellere|avbestille|bestille|avslutte|si opp|fornye|huske|husk|sjekke|ringe|sende|melde|betale)\b/i,
+    /^(\s*[^:]{1,20}:)?\s*(endre|bytte|kansellere|avbestille|bestille|avslutte|si opp|fornye|huske|husk|sjekke|ringe|sende|melde|betale|kontakte)\b/i,
     'circle-check',
     'Påminnelse',
   ],
@@ -312,7 +312,7 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   ],
   // Pregnancy check-ups and courses, before baby: "Jordmor @ Helsestasjon" is a check-up.
   [
-    /\b(jordmor|ultralyd|svangerskap|gravid|pregnancy|fødselsforbered|ammekurs|amming|doula|fødsel(?!sdag))/i,
+    /\b(jordmor|ultralyd|utralyd|svangerskap|gravid|pregnancy|fødselsforbered|ammekurs|amming|doula|fødsel(?!sdag))/i,
     'heart-pulse',
     'Svangerskap',
   ],
@@ -324,15 +324,21 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/massasje|massaje|massage|osteopat|kiropraktor|naprapat/i, 'hand-heart', 'Massasje'],
   [/frisør|hårinstitutt|hårklipp|\bklipp|barber|\bshave\b|skjegg/i, 'scissors', 'Frisør'],
   [/negler|voksing|microneedling|beauty|vipper|hudpleie|\bprp\b/i, 'sparkles', 'Velvære'],
-  [/vitamin|medisin|minox|tablett|\bpille|biotin|melatonin|lipitor/i, 'pill', 'Medisin'],
+  [/vitamin|medisin|minox|tablett|\bpille|biotin|melatonin|lipitor|medskrin/i, 'pill', 'Medisin'],
   [/drikke (mye )?vann/i, 'glass-water', 'Vann'],
   // Flybussen is a bus and Flytoget a train, so those come before the plane.
   [/\bflybuss|\bbuss(en)?\b/i, 'bus', 'Buss'],
   [/\bflytog|\b(tog|toget|train)\b/i, 'train', 'Tog'],
   [/\b(fly|flyet|flight|flyreise|flytur)\b|\bgardermoen\b/i, 'plane', 'Fly'],
-  [/overnatting|hotell?\b|\breise\b|\bturen\b|-tur\b|koffert|pakke bag/i, 'luggage', 'Reise'],
   [
-    /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|\b(kfc|restaurant|pizza|sushi|taco|burger)\b/i,
+    /overnatting|hotell?\b|\breise\b|\bturen\b|-tur\b|koffert|pakke bag|cabin|hytte|sør-amerika|\boslo-[a-zæøå]/i,
+    'luggage',
+    'Reise',
+  ],
+  // Gabbie's work trips ("MV Stavanger"), but not "MV med kontoret".
+  [/\bMV (?!med\b)/, 'luggage', 'Jobbreise'],
+  [
+    /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|hente mat|takeaway|\b(kfc|restaurant|pizza|sushi|taco|burger)\b/i,
     'utensils',
     'Mat',
   ],
@@ -347,29 +353,35 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   // Before the office: "Sommerfest med DNB", "Kjøpe DNB-aksjer" and "Tur etter jobb" are not work.
   [/vielse|bryllup|anniversary|jubileum|kjæresten/i, 'heart', 'Kjæreste'],
   [/fest\b|party|after ?work|\but med\b/i, 'party-popper', 'Fest'],
-  [/\bspare\b|nedbetaling|aksje|akjse|\bbank\b|betale|faktura|refusjon/i, 'wallet', 'Penger'],
+  [/\bspare\b|ta ut penger|nedbetaling|aksje|akjse|\bbank\b|betale|faktura|refusjon/i, 'wallet', 'Penger'],
   [/\b(tur|gåtur|spasertur|bading)\b/i, 'footprints', 'Tur'],
   [/møte\b|intervju|samtale|\bcall\b|workshop|siste jobbdag/i, 'briefcase', 'Møte'],
-  [/hjemmekontor|\b(kontor|kontoret|jobb|office|dnb)\b/i, 'building', 'Kontoret'],
+  [/hjemmekontor|\b(kontor|kontoret|jobb|office|dnb|ndc oslo)\b|s&i days|gathering/i, 'building', 'Kontoret'],
   [
     /konsert|pre-sales?|billett|\bticket|stand ?up|teater|\bkino\b|forestilling|musikal|festival|tusenfryd/i,
     'ticket',
     'Billetter',
   ],
   [
-    /elektriker|rørlegger|snekker|befaring|montering|\bmaling|reparer|ingen strøm|plissegardin/i,
+    /elektriker|rørlegger|snekker|befaring|montering|\bmaling|reparer|ingen strøm|plissegardin|vindusbytte|\bjacek\b/i,
     'wrench',
     'Håndverker',
   ],
   [/visning|nøkkel|nøklene|flytte|verdivurdering|overtakelse/i, 'key-round', 'Bolig'],
   [/hente bilen|\bbil(en)?\b|hertz|\bbolt\b|taxi|uber|leiebil/i, 'car', 'Bil'],
-  [/ikea|jollyroom|kjøpe|bestille|handle|shopping|\bdress\b|hente ring|boozt|\bretur\b/i, 'shopping-bag', 'Handle'],
+  [
+    /ikea|jollyroom|\b(power|hth|storo|strømmen|garderobe)\b|david andersen|kjøpe|bestille|handle|shopping|\bdress\b|hente ring|boozt|\bretur\b/i,
+    'shopping-bag',
+    'Handle',
+  ],
   [/\bpakke\b|\bpakken\b|posten/i, 'package', 'Pakke'],
   // "Med Bianca", "foreldre på besøk", "Hos Lorena".
-  [/besøk|foreldre|familie|(^|:)\s*(med|hos)\s|\bhos\b/i, 'users', 'Besøk'],
+  [/\bm19\b|tharma\/malar|besøk|foreldre|familie|(^|:)\s*(med|hos)\s|\bhos\b/i, 'users', 'Besøk'],
   [/madrass|juletre|rydde|vaske|støvsug|dugnad|hente ved|\b(hjemme|hjem|seng)\b/i, 'house', 'Hjemme'],
   // The camera emoji in a title, written as code so the source has no emoji.
   [/\uD83D\uDCF7|\bfoto/i, 'camera', 'Foto'],
+  // Series to watch.
+  [/squid game|\bsilo\b|\bspillet\b|laste ned|forræder|netflix|\bhbo\b|\bserie(n)?\b/i, 'tv', 'TV'],
 ];
 
 /** The icon for events that match no kind. */

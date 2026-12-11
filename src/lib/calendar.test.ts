@@ -207,6 +207,18 @@ describe('eventIcon', () => {
 
   it('finds the kind of event in the title or the place', () => {
     expect(icon('Devika sin bursdag')).toBe('cake');
+    expect(icon('Gabbie: MV Stavanger')).toBe('luggage');
+    expect(icon('MV med kontoret')).toBe('building');
+    expect(icon('Thay&Gabbie: Cabin trip', 'Kragerø')).toBe('luggage');
+    expect(icon('T&G: Squid Game')).toBe('tv');
+    expect(icon('T&G: Silo')).toBe('tv');
+    expect(icon('Thay: Medskrin')).toBe('pill');
+    expect(icon('T&G: M19')).toBe('users');
+    expect(icon('T&G: Vindusbytte (kjeller)')).toBe('wrench');
+    expect(icon('Thay&Gabbie: Power')).toBe('shopping-bag');
+    expect(icon('T&G: Hente mat (Jaffna)')).toBe('utensils');
+    expect(icon('T: Kontakte Fariba')).toBe('circle-check');
+    expect(icon('T&G: Utralyd')).toBe('heart-pulse');
     expect(icon('Happy Birthday!')).toBe('cake');
     expect(icon('G: Reformer Pilates', 'SATS Bislett')).toBe('dumbbell');
     expect(icon('T: Legetime')).toBe('stethoscope');

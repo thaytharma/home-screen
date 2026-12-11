@@ -516,6 +516,10 @@ export const ICONS = {
     ['circle', { cx: '19.5', cy: '17.5', r: '2.5' }],
     ['circle', { cx: '4.5', cy: '17.5', r: '2.5' }],
   ],
+  tv: [
+    ['path', { d: 'm17 2-5 5-5-5' }],
+    ['rect', { width: '20', height: '15', x: '2', y: '7', rx: '2' }],
+  ],
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;
