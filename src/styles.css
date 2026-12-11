@@ -712,6 +712,12 @@ ul {
   font-weight: 500;
 }
 
+/* A second line under a time or a temperature ("føles -4°"): a little air, so the two lines do not touch. */
+.time > .aimed {
+  margin-top: 0.2em;
+  line-height: 1.1;
+}
+
 .time small {
   margin-right: 4px;
   font-size: 0.7rem;
