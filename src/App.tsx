@@ -32,7 +32,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const airportBus = airportBusActive(calendar.data?.events ?? [], now);
   // Match day for Man Utd or Norway: a bouncing football next to the clock.
   const teams = matchDay(calendar.data?.events ?? [], now);
-  const teamNames = { mu: 'Manchester United', nor: 'Norge' };
+  const teamNames = { mu: 'Manchester United', nor: 'Herrelandslaget' };
   // Get the older events ready in the background, so the calendar opens with them.
   const pastInfo = calendar.data?.past;
   useEffect(() => {
