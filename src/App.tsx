@@ -147,6 +147,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
           onCloseEvent={closeEvent}
           onClose={home}
           onLogout={import.meta.env.DEV ? onLogout : undefined}
+          home={config.home}
         />
       )}
       {night && (

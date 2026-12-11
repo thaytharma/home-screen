@@ -10,7 +10,7 @@ import {
   usePlace,
   useSkeleton,
 } from '../hooks';
-import { placeName } from '../lib/places';
+import { type Point, placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
 import { formatClock } from '../lib/time';
 import { EventDetail } from './EventDetail';
@@ -81,6 +81,8 @@ type Props = {
   onClose: () => void;
   /** Only in local dev. In prod, log out on the shared login page (/login?logout=1). */
   onLogout?: () => void;
+  /** Home, for the trip to an event. */
+  home?: Point;
 };
 
 export function Calendar({
@@ -93,6 +95,7 @@ export function Calendar({
   onCloseEvent,
   onClose,
   onLogout,
+  home,
 }: Props) {
   const today = dayKey(new Date());
   const now = useNow();
@@ -363,6 +366,7 @@ export function Calendar({
               onClose={() => onCloseEvent(selected)}
               onHome={onClose}
               inline
+              home={home}
             />
           )}
           {/* The day, built like a departure board: a time badge, the title, the end time. */}
@@ -429,6 +433,7 @@ export function Calendar({
           when={whenText(opened, selected, heading)}
           onClose={() => onCloseEvent(selected)}
           onHome={onClose}
+          home={home}
         />
       )}
     </>

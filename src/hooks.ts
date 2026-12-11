@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CalendarEvent } from './lib/calendar';
+import { fetchJourney, type Journey, wantsJourney } from './lib/journey';
 import { locate, type Point } from './lib/places';
 
 /**
@@ -207,6 +208,40 @@ export function usePlace(event: CalendarEvent): { point: Point | null; done: boo
     };
   }, [geo, location]);
   return state;
+}
+
+const JOURNEY_REFRESH_MS = 2 * 60_000;
+
+/** The trip from home to an open event, updated every 2 min (delays change). Null: no trip to show. */
+export function useJourney(event: CalendarEvent, home: Point | undefined, to: Point | null): Journey | null {
+  const [journey, setJourney] = useState<Journey | null>(null);
+  const want = !!home && !!to && wantsJourney(event, home, to, new Date());
+  const { start } = event;
+  // Plain numbers as deps: the point and home objects can be new on each render.
+  const toLat = to?.lat;
+  const toLon = to?.lon;
+  const homeLat = home?.lat;
+  const homeLon = home?.lon;
+  useEffect(() => {
+    setJourney(null);
+    if (!want || homeLat === undefined || homeLon === undefined || toLat === undefined || toLon === undefined) return;
+    let controller = new AbortController();
+    const run = () => {
+      controller.abort();
+      controller = new AbortController();
+      fetchJourney({ lat: homeLat, lon: homeLon }, { lat: toLat, lon: toLon }, new Date(start), controller.signal)
+        .then(setJourney)
+        // No trip is fine: the event shows without it.
+        .catch(() => undefined);
+    };
+    run();
+    const id = setInterval(run, JOURNEY_REFRESH_MS);
+    return () => {
+      controller.abort();
+      clearInterval(id);
+    };
+  }, [want, homeLat, homeLon, toLat, toLon, start]);
+  return journey;
 }
 
 // Skeleton timing. Below about 300 ms a load feels instant, so an opened view

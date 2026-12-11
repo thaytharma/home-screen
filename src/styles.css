@@ -3671,3 +3671,64 @@ span.place-map {
 .match-list.small {
   font-size: 0.9rem;
 }
+
+/* The trip from home to an event: when to leave, then the legs like the bus boards. */
+.journey {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.journey-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+}
+
+.journey-head > * {
+  margin-right: 0.6em;
+}
+
+.journey-leave {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.journey-in {
+  color: var(--who);
+  font-weight: 600;
+}
+
+.journey.late .journey-in {
+  color: #ff6b6b;
+}
+
+.journey-legs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.journey-legs li {
+  display: flex;
+  align-items: center;
+  margin: 2px 0.9em 2px 0;
+}
+
+.journey-walk .icon {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.25em;
+}
+
+.journey-ride .line {
+  margin-right: 0.4em;
+  font-size: 0.85rem;
+}

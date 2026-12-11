@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { usePlace } from '../hooks';
+import { useJourney, useNow, usePlace } from '../hooks';
 import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, mapPlace, WHO_LABEL, whoOf } from '../lib/calendar';
-import { mapsUrl, placeLines } from '../lib/places';
+import { type Journey, leaveIn } from '../lib/journey';
+import { mapsUrl, type Point, placeLines } from '../lib/places';
+import { formatClock } from '../lib/time';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
 import { MapSkeleton, PlaceMap } from './PlaceMap';
@@ -17,15 +19,18 @@ type Props = {
   onHome: () => void;
   /** In the calendar, in place of the day list (larger screens), not a page of its own. */
   inline?: boolean;
+  /** Home, for the trip to the event. */
+  home?: Point;
 };
 
 /** One event: the details, and with a place a big map. The map and the place open Google Maps. */
-export function EventDetail({ event, when, onClose, onHome, inline = false }: Props) {
+export function EventDetail({ event, when, onClose, onHome, inline = false, home }: Props) {
   const { who, title } = whoOf(event.title);
   // Man Utd matches get no map: the stadium only shows as a detail.
   const location = mapPlace(event) ?? '';
   const { point, done } = usePlace({ ...event, location, geo: location ? event.geo : undefined });
   const url = mapsUrl(location);
+  const journey = useJourney(event, home, point);
   const facts = eventFacts(event);
   // A match shows the full match view; the plain notes only when ESPN gives nothing.
   const [matchFailed, setMatchFailed] = useState(false);
@@ -33,6 +38,7 @@ export function EventDetail({ event, when, onClose, onHome, inline = false }: Pr
   if (!location && event.location) facts.splice(1, 0, { label: 'Sted', value: placeLines(event.location)[0] });
   const details = (
     <>
+      {journey && <JourneyBlock journey={journey} />}
       {event.match && !matchFailed && (
         <MatchView league={event.match.league} id={event.match.id} onFail={() => setMatchFailed(true)} />
       )}
@@ -178,5 +184,55 @@ export function EventDetail({ event, when, onClose, onHome, inline = false }: Pr
         </div>
       )}
     </section>
+  );
+}
+
+const MODE_LABEL: Record<string, string> = {
+  bus: 'Buss',
+  tram: 'Trikk',
+  metro: 'T-bane',
+  rail: 'Tog',
+  water: 'Båt',
+  coach: 'Buss',
+};
+
+/** When to leave home, and the legs: walk, line badges like the bus boards. */
+function JourneyBlock({ journey }: { journey: Journey }) {
+  const now = useNow(30_000);
+  const late = journey.leave.getTime() <= now.getTime();
+  const left = leaveIn(journey.leave, now);
+  return (
+    <div className={`journey${late ? ' late' : ''}`}>
+      <p className="journey-head">
+        <span className="journey-leave">Dra {formatClock(journey.leave)}</span>
+        {left && <span className="journey-in">{left}</span>}
+        <span className="muted">
+          {journey.minutes} min, fram {formatClock(journey.arrive)}
+        </span>
+      </p>
+      <ol className="journey-legs" aria-label="Reisen">
+        {journey.legs.map((l, i) =>
+          l.mode === 'foot' ? (
+            // biome-ignore lint/suspicious/noArrayIndexKey: legs keep their order
+            <li key={i} className="journey-walk">
+              <Icon name="footprints" label="Gå" />
+              {l.minutes} min
+            </li>
+          ) : (
+            // biome-ignore lint/suspicious/noArrayIndexKey: legs keep their order
+            <li key={i} className="journey-ride">
+              <span
+                className={`line mode-${l.mode}`}
+                style={l.colour ? { background: `#${l.colour}`, color: `#${l.textColour ?? 'FFFFFF'}` } : undefined}
+                title={MODE_LABEL[l.mode]}
+              >
+                {l.line ?? MODE_LABEL[l.mode] ?? l.mode}
+              </span>
+              <span className="journey-stop">fra {l.from}</span>
+            </li>
+          ),
+        )}
+      </ol>
+    </div>
   );
 }
