@@ -2411,6 +2411,14 @@ a.place-map {
   flex: none;
 }
 
+/* The back arrow sits in the corner: the chevron lines up with the map and the text below,
+   and its middle with the title line. Plain, with a hover circle, so no ring touches the edge. */
+.event-panel .event-panel-head .pill.round {
+  margin: -9px -4px 0 -19px;
+  background: none;
+  box-shadow: none;
+}
+
 .event-panel-head h2 {
   margin: 0;
   font-size: 1.3rem;
