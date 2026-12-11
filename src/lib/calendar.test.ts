@@ -183,6 +183,11 @@ describe('whoOf', () => {
     expect(whoOf('NOR: Norge vs England')).toEqual({ who: 'nor', title: 'Norge vs England' });
     expect(whoOf('Julaften')).toEqual({ who: null, title: 'Julaften' });
     expect(whoOf('Tannlege: kl 9')).toEqual({ who: null, title: 'Tannlege: kl 9' });
+    expect(whoOf('Thay: Hente skjorte')).toEqual({ who: 'thay', title: 'Hente skjorte' });
+    expect(whoOf('Gabbie: Yoga')).toEqual({ who: 'gabbie', title: 'Yoga' });
+    expect(whoOf('Thay&Gabbie: Hente teppe')).toEqual({ who: 'both', title: 'Hente teppe' });
+    expect(whoOf('Gabbie & Thay: Middag')).toEqual({ who: 'both', title: 'Middag' });
+    expect(whoOf('Thanu: Bursdag')).toEqual({ who: null, title: 'Thanu: Bursdag' });
   });
 
   it('lists whose events each day has', () => {
@@ -347,6 +352,30 @@ describe('eventIcon', () => {
     expect(icon('T: Hente KAOS bøyle/spisebrett')).toBe('package');
     // Someone else picks up: the parcel, not a car.
     expect(icon('Jakob henter sengen')).toBe('package');
+  });
+
+  it('finds trips, cooking, church, money and repairs', () => {
+    expect(icon('G: Oslo - Bergen')).toBe('luggage');
+    expect(icon('T&G: Malta-Oslo')).toBe('luggage');
+    expect(icon('T&G: Oslo (OSL) - Malaga (AGP)')).toBe('luggage');
+    expect(icon('T&G: Ferry til Malta')).toBe('luggage');
+    expect(icon('T&G: Lage rolls')).toBe('chef-hat');
+    expect(icon('T&G: Bake pepperkaker')).toBe('chef-hat');
+    expect(icon('G: Kirke')).toBe('church');
+    expect(icon('G: Gudstjenesten Askeonsdag')).toBe('church');
+    // A street name in the address is not a church.
+    expect(icon('Hente uro', 'Kirkegata 17, Oslo')).toBe('package');
+    expect(icon('T&G: Signere boliglån')).toBe('wallet');
+    expect(icon('T: Overføre 15K til Boligkonto')).toBe('wallet');
+    expect(icon('T&G: Preppe vinduer')).toBe('wrench');
+    expect(icon('T&G: Montere kommode')).toBe('wrench');
+    expect(icon('T&G: Withu sin reception')).toBe('party-popper');
+    expect(icon('T&G: Se Jailer del 1')).toBe('tv');
+    expect(icon('Thay: Kry - Timeavtale')).toBe('stethoscope');
+    expect(icon('T: Legetime')).toBe('stethoscope');
+    // The full-name tag is removed before matching too.
+    expect(icon('Thay&Gabbie: Hente teppe')).toBe('package');
+    expect(icon('MU: Man Utd vs Arsenal')).toBe('football');
   });
 
   it('gives calls the phone', () => {

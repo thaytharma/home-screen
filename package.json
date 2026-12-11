@@ -12,7 +12,9 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check .",
-    "config:encrypt": "node scripts/encrypt-config.ts"
+    "config:encrypt": "node scripts/encrypt-config.ts",
+    "icons": "ICON_CHECK=1 vitest run src/lib/icons-real",
+    "icons:save": "ICON_CHECK=save vitest run src/lib/icons-real"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

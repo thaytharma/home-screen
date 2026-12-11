@@ -49,7 +49,7 @@ export type PastFile = SealedFile & { version: string };
 
 // The calendar job (.github/workflows/calendar.yml) pushes this file to the
 // calendar branch. GitHub serves raw files with CORS open, at no cost.
-const CALENDAR_URL = 'https://raw.githubusercontent.com/thaytharma/home-screen/calendar/calendar.enc.json';
+export const CALENDAR_URL = 'https://raw.githubusercontent.com/thaytharma/home-screen/calendar/calendar.enc.json';
 export const NOT_SET_UP = 'not-set-up';
 
 export async function fetchCalendar(key: StoredKey, signal?: AbortSignal): Promise<CalendarData> {
@@ -257,12 +257,16 @@ export const WHO_LABEL: Record<Who, string> = {
   nor: 'Herrelandslaget',
 };
 
+// "T:", "G:", "T&G:" or the names in full ("Thay:", "Gabbie:", "Thay&Gabbie:").
+const PERSON = '(?:thay|gabbie|t|g)';
+const WHO_TAG = new RegExp(`^\\s*(${PERSON}\\s*&\\s*${PERSON}|mu|nor|${PERSON})\\s*:\\s*`, 'i');
+
 export function whoOf(title: string): { who: Who | null; title: string } {
-  const m = title.match(/^\s*(T\s*&\s*G|G\s*&\s*T|MU|NOR|T|G)\s*:\s*/i);
+  const m = title.match(WHO_TAG);
   if (!m) return { who: null, title };
-  const tag = m[1].replace(/\s/g, '').toUpperCase();
+  const tag = m[1].replace(/\s/g, '').toLowerCase();
   const who: Who =
-    tag === 'MU' ? 'mu' : tag === 'NOR' ? 'nor' : tag.length > 1 ? 'both' : tag === 'T' ? 'thay' : 'gabbie';
+    tag === 'mu' ? 'mu' : tag === 'nor' ? 'nor' : tag.includes('&') ? 'both' : tag[0] === 't' ? 'thay' : 'gabbie';
   return { who, title: title.slice(m[0].length) || title };
 }
 
@@ -285,13 +289,12 @@ export function peopleByDay(events: CalendarEvent[]): Map<string, (Who | 'other'
 // A line icon for the kind of event, from words in the title or place. First match
 // wins, so the order matters: "Julelunsj @ DNB" is food, not the office.
 const EVENT_ICONS: [RegExp, IconName, string][] = [
-  [/^\s*MU\s*:/i, 'football', 'Manchester United-kamp'],
   // Calls ("Ringe legen", "Ring mamma"), before the other reminders.
-  [/^(\s*[^:]{1,20}:)?\s*(ringe|ring)\b/i, 'phone', 'Ringe'],
+  [/^\s*(ringe|ring)\b/i, 'phone', 'Ringe'],
   // Reminders to do something: a title that starts with an action word ("Endre skattekort",
   // "Bestille Bolt"). Before all other kinds, since the action is the point.
   [
-    /^(\s*[^:]{1,20}:)?\s*(endre|bytte|kansellere|avbestille|bestille|avslutte|si opp|fornye|huske|husk|sjekke|ringe|sende|melde|betale|kontakte)\b/i,
+    /^\s*(endre|bytte|kansellere|avbestille|bestille|avslutte|si opp|fornye|huske|husk|sjekke|ringe|sende|melde|betale|kontakte)\b/i,
     'circle-check',
     'Påminnelse',
   ],
@@ -305,10 +308,10 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   // Other ball sports before football: "Volleyball-kamp" is volleyball.
   [/tennis/i, 'tennis-ball', 'Tennis'],
   [/volleyball|volleyb|\bvolley\b/i, 'volleyball', 'Volleyball'],
-  [/^\s*NOR\s*:|\bfotball|football|cageball|\bkamp\b|\bunited\b/i, 'football', 'Fotballkamp'],
+  [/\bfotball|football|cageball|\bkamp\b|\bunited\b/i, 'football', 'Fotballkamp'],
   [/\b(bursdag|burdag|birthday|bday)/i, 'cake', 'Bursdag'],
   // Running before training: "Løping @ SATS" is running.
-  [/løping|løpet\b|stafett|jogg|afterrun|\brunning\b/i, 'run', 'Løping'],
+  [/løping|løpet\b|stafett|jogg|afterrun|\brunning\b|trail run/i, 'run', 'Løping'],
   // "trening" anywhere: Styrketrening, Treningsøkt.
   [
     /\bsats\b|trening|\b(gym|yoga|pilates|crossfit|spinning|hiit|bodypump|les mills|cycling|sykling|svømming)|fitness/i,
@@ -327,15 +330,19 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
     'heart-pulse',
     'Svangerskap',
   ],
-  [/\b(termin|baby|babyen|barnehage|helsestasjon)/i, 'baby', 'Baby'],
+  [/\b(termin|baby|babyen|barnehage|helsestasjon|barnevogn|barngevogn|bilsete|barnas|nøstebarn)/i, 'baby', 'Baby'],
   [/vaksin|influensa/i, 'syringe', 'Vaksine'],
   // The dentist before the doctor: "tannlege" ends in "lege".
   [/tannlege|tannrens|tannhelse|tannpleier|dentist/i, 'dental', 'Tannlege'],
-  [/\b(lege|psykolog|pyskolog|fysio|ortoped|aleris|røntgen|mr|dr\.?\s?dropin)/i, 'stethoscope', 'Lege'],
+  [
+    /\b(lege|psykolog|pyskolog|fysio|ortoped|aleris|røntgen|mr|dr\.?\s?dropin|blodprøve)|\bkry\b/i,
+    'stethoscope',
+    'Lege',
+  ],
   [/massasje|massaje|massage|osteopat|kiropraktor|naprapat/i, 'hand-heart', 'Massasje'],
-  [/frisør|hårinstitutt|hårklipp|\bklipp|barber|\bshave\b|skjegg/i, 'scissors', 'Frisør'],
+  [/frisør|hårinstitutt|hårklipp|\bklipp|\bhåret\b|barber|\bshave\b|skjegg/i, 'scissors', 'Frisør'],
   [/negler|voksing|microneedling|beauty|vipper|hudpleie|\bprp\b/i, 'sparkles', 'Velvære'],
-  [/vitamin|medisin|minox|tablett|\bpille|biotin|melatonin|lipitor|medskrin/i, 'pill', 'Medisin'],
+  [/vitamin|medisin|minox|tablett|\bpille|biotin|melatonin|lipitor|medskrin|apotek/i, 'pill', 'Medisin'],
   [/drikke (mye )?vann/i, 'glass-water', 'Vann'],
   // Flybussen is a bus and Flytoget a train, so those come before the plane.
   [/\bflybuss|\bbuss(en)?\b/i, 'bus', 'Buss'],
@@ -346,8 +353,15 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
     'luggage',
     'Reise',
   ],
+  // Routes ("Oslo - Bergen", "Malta-Oslo", "Oslo (OSL) - Malaga (AGP)", "NTE to AGP"), boats and stays.
+  [
+    /^\s*[A-ZÆØÅ][a-zæøå]+ ?- ?[A-ZÆØÅ][a-zæøå]+\s*$|\([A-Z]{3}\) - |\b[A-Z]{3} to [A-Z]{3}\b|\b(ferry|ferge|båttur|opphold på|tilbake fra)\b/,
+    'luggage',
+    'Reise',
+  ],
   // Gabbie's work trips ("MV Stavanger"), but not "MV med kontoret".
   [/\bMV (?!med\b)/, 'luggage', 'Jobbreise'],
+  [/^\s*(bake|lage)\b|pepperkaker|\bcurry\b|appam/i, 'chef-hat', 'Lage mat'],
   [
     /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|takeaway|tgtg|too good to go|\b(kfc|restaurant|pizza|sushi|taco|burger)\b/i,
     'utensils',
@@ -363,37 +377,47 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/oncall|on-call|\bvakt\b/i, 'siren', 'Vakt'],
   // Before the office: "Sommerfest med DNB", "Kjøpe DNB-aksjer" and "Tur etter jobb" are not work.
   [/vielse|bryllup|anniversary|jubileum|kjæresten/i, 'heart', 'Kjæreste'],
-  [/fest\b|party|after ?work|\but med\b/i, 'party-popper', 'Fest'],
-  [/\bspare\b|ta ut penger|nedbetaling|aksje|akjse|\bbank\b|betale|faktura|refusjon/i, 'wallet', 'Penger'],
+  // Whole words: "Kirkegata" and "Kirkeveien" in an address are not a church.
+  [/\b(kirken?|gudstjenest\w*|askeonsdag)\b/i, 'church', 'Kirke'],
+  [/fest\b|party|after ?work|\but med\b|reception|fastelavn/i, 'party-popper', 'Fest'],
+  [
+    /\bspare\b|ta ut penger|nedbetaling|boliglån|\blån\b|overføre|boligkonto|aksje|akjse|\bbank\b|betale|faktura|refusjon/i,
+    'wallet',
+    'Penger',
+  ],
   [/\b(tur|gåtur|spasertur|bading)\b/i, 'footprints', 'Tur'],
   [/møte\b|intervju|samtale|\bcall\b|workshop|siste jobbdag/i, 'briefcase', 'Møte'],
   [/hjemmekontor|\b(kontor|kontoret|jobb|office|dnb|ndc oslo)\b|s&i days|gathering/i, 'building', 'Kontoret'],
   [
-    /konsert|pre-sales?|billett|\bticket|stand ?up|teater|\bkino\b|forestilling|musikal|festival|tusenfryd/i,
+    /konsert|karpe|julemarked|pre-sales?|billett|\bticket|stand ?up|teater|\bkino\b|forestilling|musikal|festival|tusenfryd/i,
     'ticket',
     'Billetter',
   ],
   [
-    /elektriker|rørlegger|snekker|befaring|montering|\bmaling|reparer|ingen strøm|plissegardin|vindusbytte|\bjacek\b/i,
+    /elektriker|rørlegger|snekker|befaring|montering|\bmaling|reparer|ingen strøm|plissegardin|vindusbytte|\bvindu(er|ene)?\b|\bmonter|^\s*male\b|skadedyr|\bjacek\b/i,
     'wrench',
     'Håndverker',
   ],
-  [/visning|nøkkel|nøklene|flytte|verdivurdering|overtakelse/i, 'key-round', 'Bolig'],
+  [/visning|nøkkel|nøklene|flytte|flytting|verdivurdering|overtakelse/i, 'key-round', 'Bolig'],
   [/\bbil(en)?\b|hertz|\bbolt\b|taxi|uber|leiebil/i, 'car', 'Bil'],
   [
-    /ikea|jollyroom|\b(power|hth|storo|strømmen|garderobe)\b|david andersen|kjøpe|bestille|handle|shopping|\bdress\b|boozt|\bretur\b/i,
+    /ikea|jollyroom|fargeri?rike|\b(power|hth|storo|strømmen|garderobe)\b|david andersen|kjøpe|bestille|handle|shopping|\bdress\b|boozt|\bretur\b/i,
     'shopping-bag',
     'Handle',
   ],
   // "Med Bianca", "foreldre på besøk", "Hos Lorena".
-  [/\bm19\b|tharma\/malar|besøk|foreldre|familie|(^|:)\s*(med|hos)\s|\bhos\b/i, 'users', 'Besøk'],
-  [/madrass|juletre|rydde|vaske|støvsug|dugnad|\b(hjemme|hjem|seng)\b/i, 'house', 'Hjemme'],
+  [/\bm19\b|tharma\/malar|besøk|foreldre|familie|^\s*(med|hos)\s|\bhos\b/i, 'users', 'Besøk'],
+  [/madrass|juletre|rydde|vaske|vanne|\bplante|gjenvinning|støvsug|dugnad|\b(hjemme|hjem|seng)\b/i, 'house', 'Hjemme'],
   // The camera emoji in a title, written as code so the source has no emoji.
   [/\uD83D\uDCF7|\bfoto/i, 'camera', 'Foto'],
   // Picking something up ("Hente teppe", "Jakob henter sengen"), when nothing above fits.
   [/\bhenter?\b/i, 'package', 'Hente'],
   // Series to watch.
-  [/squid game|\bsilo\b|\bspillet\b|laste ned|forræder|netflix|\bhbo\b|\bserie(n)?\b/i, 'tv', 'TV'],
+  [
+    /^\s*se\s|\bfilm(en)?\b|squid game|\bsilo\b|\bspillet\b|laste ned|forræder|netflix|\bhbo\b|\bserie(n)?\b/i,
+    'tv',
+    'TV',
+  ],
 ];
 
 /** The icon for events that match no kind. */
@@ -412,8 +436,11 @@ const PICKUPS: [RegExp, IconName, string][] = [
 
 /** The icon and its name for an event, or null. */
 export function eventIcon(e: Pick<CalendarEvent, 'title' | 'location'>): { icon: IconName; label: string } | null {
-  const text = `${e.title} ${e.location ?? ''}`;
-  const picked = /\bhenter?\b(.*)/i.exec(e.title)?.[1];
+  const { who, title } = whoOf(e.title);
+  if (who === 'mu') return { icon: 'football', label: 'Manchester United-kamp' };
+  if (who === 'nor') return { icon: 'football', label: 'Fotballkamp' };
+  const text = `${title} ${e.location ?? ''}`;
+  const picked = /\bhenter?\b(.*)/i.exec(title)?.[1];
   const hit =
     (picked !== undefined && PICKUPS.find(([re]) => re.test(picked))) || EVENT_ICONS.find(([re]) => re.test(text));
   return hit ? { icon: hit[1], label: hit[2] } : null;
