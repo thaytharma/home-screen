@@ -86,7 +86,6 @@ export function MatchView({ league, id, onFail }: Props) {
           </ul>
         </section>
       )}
-      <Media match={match} />
     </div>
   );
 }
@@ -469,49 +468,6 @@ function Form({ home, away }: { home: Team; away: Team }) {
         {home.form.length > 0 && one(home)}
         {away.form.length > 0 && one(away)}
       </div>
-    </section>
-  );
-}
-
-function Media({ match }: { match: Match }) {
-  const { video, article, news } = match;
-  if (!video && !article && news.length === 0) return null;
-  const minutes = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  return (
-    <section className="match-block">
-      <h3>Video og saker</h3>
-      <div className="media">
-        {video && (
-          <a className="media-card" href={video.href} target="_blank" rel="noreferrer">
-            <span className="media-img">
-              {video.image && <img src={video.image} alt="" loading="lazy" />}
-              <span className="media-play">
-                <Icon name="play" />
-              </span>
-              {video.seconds && <span className="media-len">{minutes(video.seconds)}</span>}
-            </span>
-            <span className="media-title">{video.title}</span>
-          </a>
-        )}
-        {article && (
-          <a className="media-card" href={article.href} target="_blank" rel="noreferrer">
-            <span className="media-img">{article.image && <img src={article.image} alt="" loading="lazy" />}</span>
-            <span className="media-title">{article.title}</span>
-          </a>
-        )}
-      </div>
-      {news.length > 0 && (
-        <ul className="match-list news">
-          {news.map((n) => (
-            <li key={n.href}>
-              <Icon name="newspaper" />
-              <a href={n.href} target="_blank" rel="noreferrer">
-                {n.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
     </section>
   );
 }

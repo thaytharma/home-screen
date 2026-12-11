@@ -60,9 +60,7 @@ describe('match', () => {
     expect(m?.stats.some((s) => s.label === 'Røde kort')).toBe(false);
   });
 
-  it('gives the video with a small picture', () => {
-    expect(m?.video?.href).toContain('espn.com/video');
-    expect(m?.video?.image).toMatch(/^https:\/\/a\.espncdn\.com\/combiner\/i\?img=.*&w=640$/);
+  it('gives ESPN pictures through the resizer', () => {
     expect(espnImage('https://a.espncdn.com/i/teamlogos/soccer/500/360.png', 96, 96)).toBe(
       'https://a.espncdn.com/combiner/i?img=%2Fi%2Fteamlogos%2Fsoccer%2F500%2F360.png&w=96&h=96',
     );

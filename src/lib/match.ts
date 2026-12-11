@@ -71,9 +71,6 @@ export type RawSummary = {
       competitors: { homeAway: string; team: { id: string; displayName: string }; score?: string }[];
     }[];
   }[];
-  videos?: { headline?: string; thumbnail?: string; duration?: number; links?: { web?: { href?: string } } }[];
-  article?: { headline?: string; images?: { url?: string }[]; links?: { web?: { href?: string } } };
-  news?: { articles?: { headline?: string; links?: { web?: { href?: string } } }[] };
 };
 
 export type Side = 'home' | 'away';
@@ -137,7 +134,6 @@ export function highlights(moments: Moment[]): Highlight[] {
   return out;
 }
 export type StatRow = { label: string; home: number; away: number; text: [string, string] };
-export type Link = { title: string; href: string; image?: string; seconds?: number };
 export type Match = {
   state: 'pre' | 'in' | 'post';
   status: string;
@@ -149,9 +145,6 @@ export type Match = {
   moments: Moment[];
   stats: StatRow[];
   meetings: { date: string; home: string; away: string; score: string }[];
-  video?: Link;
-  article?: Link;
-  news: Link[];
 };
 
 /** ESPN's image resizer: a 500 px logo is 70 KB, a 96 px one is about 9 KB. */
@@ -418,8 +411,6 @@ export function parseMatch(raw: RawSummary): Match | null {
     stats.push({ label, home: hn, away: an, text: [show(hn), show(an)] });
   }
 
-  const v = raw.videos?.[0];
-  const art = raw.article;
   const referee = raw.gameInfo?.officials?.find((o) =>
     /referee/i.test(o.position?.displayName ?? 'referee'),
   )?.displayName;
@@ -439,25 +430,6 @@ export function parseMatch(raw: RawSummary): Match | null {
     moments,
     stats,
     meetings,
-    ...(v?.links?.web?.href
-      ? {
-          video: {
-            title: v.headline ?? '',
-            href: v.links.web.href,
-            image: espnImage(v.thumbnail, 640),
-            ...(v.duration ? { seconds: v.duration } : {}),
-          },
-        }
-      : {}),
-    ...(art?.links?.web?.href
-      ? {
-          article: { title: art.headline ?? '', href: art.links.web.href, image: espnImage(art.images?.[0]?.url, 640) },
-        }
-      : {}),
-    news: (raw.news?.articles ?? [])
-      .filter((a) => a.headline && a.links?.web?.href && a.links.web.href !== art?.links?.web?.href)
-      .slice(0, 4)
-      .map((a) => ({ title: a.headline as string, href: a.links?.web?.href as string })),
   };
 }
 

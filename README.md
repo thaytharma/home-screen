@@ -49,7 +49,7 @@ key (`HOME_DATA_KEY` secret) and force-pushes two files to the `calendar` branch
 Man Utd events carry the ESPN match id (`match`). The match view
 (`MatchView.tsx`) loads ESPN's open match summary (free, no key, CORS open) when
 the event opens: score, timeline, line-ups on a pitch, bench, team stats, table,
-form, last meetings, video and stories. While a match is on, it updates every
+form and last meetings. While a match is on, it updates every
 minute. When ESPN fails, the plain notes show.
 
 The page reads them from raw.githubusercontent.com (cached there for 5 minutes).
