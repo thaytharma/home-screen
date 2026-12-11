@@ -81,9 +81,9 @@ function TempBar({ min, max, lo, hi, now }: { min: number; max: number; lo: numb
   );
 }
 
-function BoardHead({ title, children }: { title: string; children?: ReactNode }) {
+function BoardHead({ title, children, left = false }: { title: string; children?: ReactNode; left?: boolean }) {
   return (
-    <header className="card-head">
+    <header className={left ? 'card-head head-left' : 'card-head'}>
       <h2>{title}</h2>
       {children}
     </header>
@@ -195,7 +195,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
               <p className="card-foot situations" />
             </section>
             <section className="card board weather-panel weather-full" aria-label="Neste dager">
-              <BoardHead title="Neste dager">
+              <BoardHead title="Neste dager" left>
                 {today && (
                   <span className="walk" title="I dag">
                     I dag {temp(today.max)} / {temp(today.min)}

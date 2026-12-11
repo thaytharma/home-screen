@@ -2768,6 +2768,16 @@ span.place-map {
   background: var(--text);
 }
 
+/* A header whose note belongs to the title (today's high and low): next to it, on the left.
+   Margin, not gap: iOS 12. */
+.card-head.head-left {
+  justify-content: flex-start;
+}
+
+.card-head.head-left > .walk {
+  margin-left: 0.75em;
+}
+
 /* Full weather: the day's low before the bar, quieter than the high after it. */
 .day-low {
   color: var(--muted);
