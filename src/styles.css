@@ -24,6 +24,25 @@
   box-sizing: border-box;
 }
 
+/* iPhone only: a solid, full-width fixed bar at the top tells iOS to paint the
+   status bar in this colour instead of blurring the page under it. It covers only
+   the top padding. */
+.top-edge {
+  display: none;
+}
+
+.iphone .top-edge {
+  display: block;
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 50;
+  height: calc(env(safe-area-inset-top) + var(--gap));
+  background: var(--bg);
+  pointer-events: none;
+}
+
 body {
   margin: 0;
   min-height: var(--screen-h);

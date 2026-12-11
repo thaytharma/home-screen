@@ -26,6 +26,15 @@
         if (d.scrollHeight !== 1) document.documentElement.className += ' no-flex-gap';
         document.documentElement.removeChild(d);
 
+        // iPhone (iOS 26+) blurs the top of a home screen app that uses black-translucent.
+        // Without the tag, and with the solid .top-edge bar, the status bar is plain.
+        // The wall iPad keeps the tag: it has no blur and needs the full screen.
+        if (/iPhone/.test(navigator.userAgent)) {
+          var bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+          if (bar) bar.parentNode.removeChild(bar);
+          document.documentElement.className += ' iphone';
+        }
+
         // If the app fails to start, show why instead of an empty page.
         function show(msg) {
           var root = document.getElementById('root');
@@ -49,6 +58,7 @@
     </script>
   </head>
   <body>
+    <div class="top-edge" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
