@@ -11,6 +11,48 @@ export function useNow(intervalMs = 10_000): Date {
   return now;
 }
 
+// Touch and mouse events, not pointer events: Safari 12 has none.
+const ACTIVITY = ['touchstart', 'mousedown', 'mousemove', 'wheel', 'keydown', 'scroll'];
+
+/**
+ * True after ms with no touch, mouse, key or scroll on the page. Any activity makes it false at once,
+ * except on elements that match ignore: those call wake() themselves.
+ */
+export function useIdle(ms: number, ignore?: string): [boolean, () => void] {
+  const [idle, setIdle] = useState(false);
+  const wakeRef = useRef(() => {});
+  useEffect(() => {
+    let last = Date.now();
+    let isIdle = false;
+    const wake = () => {
+      last = Date.now();
+      if (isIdle) {
+        isIdle = false;
+        setIdle(false);
+      }
+    };
+    wakeRef.current = wake;
+    const onActivity = (e: Event) => {
+      const target = e.target;
+      if (ignore && target instanceof Element && target.closest(ignore)) return;
+      wake();
+    };
+    // Capture, so a scroll inside a list counts too (scroll does not bubble).
+    for (const type of ACTIVITY) window.addEventListener(type, onActivity, { capture: true, passive: true });
+    const id = setInterval(() => {
+      if (!isIdle && Date.now() - last >= ms) {
+        isIdle = true;
+        setIdle(true);
+      }
+    }, 1000);
+    return () => {
+      clearInterval(id);
+      for (const type of ACTIVITY) window.removeEventListener(type, onActivity, { capture: true });
+    };
+  }, [ms, ignore]);
+  return [idle, () => wakeRef.current()];
+}
+
 /**
  * Closes a full view after ms, and on Escape. restartOn restarts the timer
  * (a tap in the calendar), so it does not close while you look around.

@@ -7,12 +7,12 @@ import { ScootersFull } from './components/Scooters';
 import { SkeletonDashboard } from './components/Skeleton';
 import { WeatherFull, WeatherPanel } from './components/Weather';
 import { type HomeConfig, refresh } from './config';
-import { SKELETON_MAX_MS, useNow, usePolling, useSkeleton } from './hooks';
+import { SKELETON_MAX_MS, useIdle, useNow, usePolling, useSkeleton } from './hooks';
 import { useStayFresh, useWakeLock } from './lib/freshness';
 import { type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock } from './lib/time';
 import { airportBusActive, CALENDAR_AUTO_CLOSE_MS, dayKey, fetchCalendar, fetchPast } from './lib/calendar';
-import { isNight, NIGHT_WAKE_MS } from './lib/night';
+import { isNight, NIGHT_IDLE_MS } from './lib/night';
 import { lastCalendarDay, slug, useRoute } from './lib/route';
 import { fetchForecast, fetchNowcast, precipitationNow } from './lib/weather';
 
@@ -47,7 +47,6 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const closeEvent = useCallback((day: string) => back({ view: 'calendar', day }), [back]);
   const openCalendar = () =>
     go({ view: 'calendar', day: lastCalendarDay(CALENDAR_AUTO_CLOSE_MS) ?? dayKey(new Date()) });
-  const [wakeUntil, setWakeUntil] = useState(0);
   // One skeleton for the whole screen: every card waits until all boards and the
   // weather have loaded (or failed), so they do not fill in one by one.
   const [settledBoards, setSettledBoards] = useState<string[]>([]);
@@ -60,8 +59,11 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const skeleton = useSkeleton(!allSettled, { maxMs: SKELETON_MAX_MS }) !== 'done';
   useStayFresh();
   useWakeLock();
-  const night = isNight(now);
-  const awake = Date.now() < wakeUntil;
+  // Dark only at night, and only when nobody has used the page for 2 minutes.
+  // A touch on the cover itself does not count: only its click wakes the page, so the
+  // tap ends on the cover and does not open what is under it.
+  const [idle, wake] = useIdle(NIGHT_IDLE_MS, '.night-cover');
+  const night = isNight(now) && idle;
   // Each view is its own page: the main screen is hidden (kept, so it comes back
   // at once with its data) and the view takes the whole screen.
   const onHome = route.view === 'home';
@@ -136,15 +138,14 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
         />
       )}
       {night && (
-        // Last in the page, so it paints over the views too.
-        // Dark: the first tap only brightens, so it does not open anything by mistake.
-        // Brightened: taps go through to the page (the calendar, the weather).
+        // Last in the page, so it paints over the views too. The tap that wakes the
+        // page lands on the cover, not on what is under it, so it opens nothing by
+        // mistake. Then the cover goes until the page is idle again.
         <button
           type="button"
-          className={awake ? 'night-cover awake' : 'night-cover'}
+          className="night-cover"
           aria-label="Nattmodus. Trykk for å lysne skjermen."
-          tabIndex={awake ? -1 : 0}
-          onClick={() => setWakeUntil(Date.now() + NIGHT_WAKE_MS)}
+          onClick={wake}
         />
       )}
     </>

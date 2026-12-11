@@ -121,10 +121,18 @@ ul {
   backface-visibility: hidden;
 }
 
-/* After a tap: half as dark, and taps go through to the page. */
-.night-cover.awake {
-  opacity: 0.5;
-  pointer-events: none;
+/* It fades in slowly, so the page does not go black all at once. */
+.night-cover {
+  animation: night-in 2s ease both;
+}
+
+@keyframes night-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.95;
+  }
 }
 
 .top {

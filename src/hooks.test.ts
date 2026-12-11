@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { useSkeleton } from './hooks';
+import { useIdle, useSkeleton } from './hooks';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -33,5 +33,46 @@ describe('useSkeleton', () => {
     expect(result.current).toBe('show');
     act(() => vi.advanceTimersByTime(5000));
     expect(result.current).toBe('done');
+  });
+});
+
+describe('useIdle', () => {
+  it('turns idle after the time with no activity, and back on any activity', () => {
+    const { result } = renderHook(() => useIdle(120_000));
+    act(() => vi.advanceTimersByTime(119_000));
+    expect(result.current[0]).toBe(false);
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(result.current[0]).toBe(true);
+    act(() => {
+      window.dispatchEvent(new Event('touchstart'));
+    });
+    expect(result.current[0]).toBe(false);
+  });
+
+  it('restarts the wait on activity', () => {
+    const { result } = renderHook(() => useIdle(120_000));
+    act(() => vi.advanceTimersByTime(100_000));
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+    });
+    act(() => vi.advanceTimersByTime(100_000));
+    expect(result.current[0]).toBe(false);
+    act(() => vi.advanceTimersByTime(25_000));
+    expect(result.current[0]).toBe(true);
+  });
+
+  it('ignores activity on the ignored element until wake()', () => {
+    const cover = document.createElement('button');
+    cover.className = 'night-cover';
+    document.body.append(cover);
+    const { result } = renderHook(() => useIdle(1_000, '.night-cover'));
+    act(() => vi.advanceTimersByTime(2_000));
+    act(() => {
+      cover.dispatchEvent(new Event('touchstart', { bubbles: true }));
+    });
+    expect(result.current[0]).toBe(true);
+    act(() => result.current[1]());
+    expect(result.current[0]).toBe(false);
+    cover.remove();
   });
 });
