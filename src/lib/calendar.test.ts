@@ -329,6 +329,12 @@ describe('eventIcon', () => {
     expect(icon('\uD83D\uDCF7 12 months')).toBe('camera');
   });
 
+  it('gives calls the phone', () => {
+    expect(icon('Ringe legen')).toBe('phone');
+    expect(icon('T: Ring mamma')).toBe('phone');
+    expect(icon('Sjekke ringen')).toBe('circle-check');
+  });
+
   it('leaves other events and words inside other words alone', () => {
     expect(icon('Satsing på jobb')).toBe('building');
     expect(icon('Kompass')).toBeNull();

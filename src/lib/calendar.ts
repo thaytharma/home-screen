@@ -286,6 +286,8 @@ export function peopleByDay(events: CalendarEvent[]): Map<string, (Who | 'other'
 // wins, so the order matters: "Julelunsj @ DNB" is food, not the office.
 const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/^\s*MU\s*:/i, 'football', 'Manchester United-kamp'],
+  // Calls ("Ringe legen", "Ring mamma"), before the other reminders.
+  [/^(\s*[^:]{1,20}:)?\s*(ringe|ring)\b/i, 'phone', 'Ringe'],
   // Reminders to do something: a title that starts with an action word ("Endre skattekort",
   // "Bestille Bolt"). Before all other kinds, since the action is the point.
   [
