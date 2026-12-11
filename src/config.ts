@@ -40,7 +40,7 @@ export const refresh = {
   weatherMs: 15 * 60_000,
   // The radar nowcast changes every 5 minutes.
   nowcastMs: 5 * 60_000,
-  calendarMs: 10 * 60_000,
+  calendarMs: 5 * 60_000,
   // Look for a new deploy this often, and reload once a night.
   versionMs: 10 * 60_000,
   nightlyReloadHour: 4,
