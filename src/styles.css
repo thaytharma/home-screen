@@ -1585,8 +1585,9 @@ ul {
   font-weight: 500;
 }
 
-/* The details view has no time badge, so the name gets a dot like the legend. */
-.event-detail .event-who::before {
+/* The details view and the inline panel have no time badge, so the name gets a dot like the legend. */
+.event-detail .event-who::before,
+.event-panel .event-who::before {
   content: "";
   display: inline-block;
   width: 0.6em;
