@@ -540,7 +540,7 @@ ATTENDEE;PARTSTAT=DECLINED:mailto:bianca@example.com
 CREATED:20261201T100000Z
 LAST-MODIFIED:20261209T100000Z
 X-APPLE-TRAVEL-DURATION;VALUE=DURATION:PT20M
-X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=Pilestredet 1\\, Oslo;X-TITLE=Encore:geo:59.9,10.7
+X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS="Pilestredet 1\\n0179 Oslo\\nNorge";X-TITLE=Encore:geo:59.9,10.7
 BEGIN:VALARM
 TRIGGER:-PT15M
 ACTION:DISPLAY
@@ -568,7 +568,7 @@ END:VCALENDAR`;
       ],
       alarms: [15, 1440],
       travelMinutes: 20,
-      address: 'Pilestredet 1, Oslo',
+      address: 'Pilestredet 1, 0179 Oslo, Norge',
       repeat: 'Annenhver uke på fredag til 1. mars 2027',
       created: '2026-12-01T10:00:00.000Z',
       modified: '2026-12-09T10:00:00.000Z',

@@ -37,7 +37,9 @@ function text(c: ICAL.Component, name: string): string | undefined {
 
 function param(p: ICAL.Property, name: string): string {
   const v = p.getParameter(name);
-  return (Array.isArray(v) ? v[0] : (v ?? '')).trim();
+  const raw = Array.isArray(v) ? v[0] : (v ?? '');
+  // ical.js keeps text escapes in parameters (Apple puts \n in X-ADDRESS).
+  return raw.replace(/\\([nN,;\\])/g, (_: string, c: string) => (c === 'n' || c === 'N' ? '\n' : c)).trim();
 }
 
 // The name, else the part of the e-mail before @. E-mails are not kept.
