@@ -25,9 +25,10 @@ function redirectToBase(req: IncomingMessage, res: ServerResponse, next: () => v
   next();
 }
 
-// The login button goes to the shared login at /login/, which lives in thay-web. Serve it from
-// the thay-web checkout next to this repo, so the login works locally as it does live.
-const SHARED_LOGIN = join(import.meta.dirname, '../thay-web/public/login');
+// The shared login (/login/) and the settings page (/innstillinger/) live in thay-web. Serve them
+// from the thay-web checkout next to this repo, so they work locally as they do live.
+const THAY_WEB = join(import.meta.dirname, '../thay-web/public');
+const SHARED_PAGES = ['login', 'innstillinger'];
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.jpg': 'image/jpeg',
@@ -39,19 +40,21 @@ const TYPES: Record<string, string> = {
 };
 function sharedLogin(req: IncomingMessage, res: ServerResponse, next: () => void) {
   const [path] = (req.url ?? '/').split('?');
-  if (path !== '/login' && !path.startsWith('/login/')) return next();
-  if (path === '/login') {
+  const page = SHARED_PAGES.find((p) => path === `/${p}` || path.startsWith(`/${p}/`));
+  if (!page) return next();
+  if (path === `/${page}`) {
     res.statusCode = 301;
-    res.setHeader('Location', req.url?.replace('/login', '/login/') ?? '/login/');
+    res.setHeader('Location', req.url?.replace(`/${page}`, `/${page}/`) ?? `/${page}/`);
     res.end();
     return;
   }
-  const rel = normalize(decodeURIComponent(path.slice('/login/'.length)) || 'index.html');
-  const file = join(SHARED_LOGIN, rel);
+  const dir = join(THAY_WEB, page);
+  const rel = normalize(decodeURIComponent(path.slice(page.length + 2)) || 'index.html');
+  const file = join(dir, rel);
   if (rel.startsWith('..') || !existsSync(file)) {
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.end(`The shared login lives in thay-web. Clone it next to this repo: ${SHARED_LOGIN}`);
+    res.end(`/${page}/ lives in thay-web. Clone it next to this repo: ${dir}`);
     return;
   }
   res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
