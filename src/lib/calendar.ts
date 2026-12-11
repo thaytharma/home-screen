@@ -234,6 +234,28 @@ export function eventIcon(e: Pick<CalendarEvent, 'title' | 'location'>): { icon:
   return hit ? { icon: hit[1], label: hit[2] } : null;
 }
 
+/** The people you can filter on. The feeds (Man Utd, Norge) belong to Thay. */
+export type Person = 'thay' | 'both' | 'gabbie';
+/** A narrower filter that only shows when its person is picked. */
+export type SubFilter = 'mu' | 'nor' | 'sats';
+
+export const SUB_FILTERS: Record<Person, SubFilter[]> = { thay: ['mu', 'nor'], both: [], gabbie: ['sats'] };
+export const SUB_LABEL: Record<SubFilter, string> = { mu: 'Man Utd', nor: 'Norge', sats: 'SATS' };
+
+const isSats = (e: CalendarEvent) => /\bsats\b/i.test(`${e.title} ${e.location ?? ''}`);
+
+/** The events a legend pick shows: all, one person's (Thay's with the feeds), or a narrower part of them. */
+export function filterEvents(events: CalendarEvent[], person: Person | null, sub: SubFilter | null): CalendarEvent[] {
+  if (!person) return events;
+  return events.filter((e) => {
+    const who = whoOf(e.title).who;
+    const mine = person === 'thay' ? who === 'thay' || who === 'mu' || who === 'nor' : who === person;
+    if (!mine) return false;
+    if (!sub) return true;
+    return sub === 'sats' ? isSats(e) : who === sub;
+  });
+}
+
 // "Flybussen" (or "Flybuss") in the title or place of an event.
 const AIRPORT_BUS = /flybuss/i;
 /** Show the airport bus from this long before a timed event. */

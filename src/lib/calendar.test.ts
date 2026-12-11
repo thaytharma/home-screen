@@ -4,6 +4,7 @@ import {
   durationText,
   airportBusActive,
   eventIcon,
+  filterEvents,
   coveredDays,
   eventsOnDay,
   isMaybe,
@@ -185,6 +186,29 @@ describe('eventIcon', () => {
     expect(icon('T: Kontoret')).toBeNull();
     expect(icon('Kollega-lunsj')).toBeNull();
     expect(icon('Satsing på jobb')).toBeNull();
+  });
+});
+
+describe('filterEvents', () => {
+  const list = [
+    timed('2026-12-10T08:00:00Z', '2026-12-10T09:00:00Z', 'T: Kontoret'),
+    timed('2026-12-10T10:00:00Z', '2026-12-10T11:00:00Z', 'MU: Man Utd vs Arsenal'),
+    timed('2026-12-10T12:00:00Z', '2026-12-10T13:00:00Z', 'NOR: Norge vs England'),
+    { ...timed('2026-12-10T14:00:00Z', '2026-12-10T15:00:00Z', 'G: Reformer Pilates'), location: 'SATS Bislett' },
+    timed('2026-12-10T16:00:00Z', '2026-12-10T17:00:00Z', 'G: Yoga'),
+    timed('2026-12-10T18:00:00Z', '2026-12-10T19:00:00Z', 'T&G: Middag'),
+  ];
+  const titles = (p: Parameters<typeof filterEvents>[1], s: Parameters<typeof filterEvents>[2]) =>
+    filterEvents(list, p, s).map((e) => e.title);
+
+  it('gives Thay the football feeds, and each sub filter its own part', () => {
+    expect(titles(null, null)).toHaveLength(6);
+    expect(titles('thay', null)).toEqual(['T: Kontoret', 'MU: Man Utd vs Arsenal', 'NOR: Norge vs England']);
+    expect(titles('thay', 'mu')).toEqual(['MU: Man Utd vs Arsenal']);
+    expect(titles('thay', 'nor')).toEqual(['NOR: Norge vs England']);
+    expect(titles('gabbie', null)).toEqual(['G: Reformer Pilates', 'G: Yoga']);
+    expect(titles('gabbie', 'sats')).toEqual(['G: Reformer Pilates']);
+    expect(titles('both', null)).toEqual(['T&G: Middag']);
   });
 });
 

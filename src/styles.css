@@ -833,6 +833,12 @@ ul {
   background: var(--who);
 }
 
+/* A narrower filter under the picked person: a ring instead of a dot. */
+.legend button.sub i {
+  border: 2px solid var(--who);
+  background: none;
+}
+
 .pill:disabled {
   opacity: 0.35;
 }

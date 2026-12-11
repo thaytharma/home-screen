@@ -14,17 +14,21 @@ import {
   type CalendarEvent,
   dayKey,
   eventsOnDay,
+  filterEvents,
   fetchCalendar,
   isMaybe,
   isPast,
   monthGrid,
   NOT_SET_UP,
+  type Person,
   peopleByDay,
   rangeText,
   shiftMonth,
   rowTimes,
+  SUB_FILTERS,
+  SUB_LABEL,
+  type SubFilter,
   WHO_LABEL,
-  type Who,
   weekDays,
   weekNumber,
   weekStart,
@@ -45,7 +49,7 @@ const dayTitle = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', day: 'numer
 const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'];
 // Rows shown per day in the week view; the rest is "+n til".
 const WEEK_ROW_EVENTS = 3;
-const PEOPLE: Who[] = ['thay', 'both', 'gabbie', 'mu', 'nor'];
+const PEOPLE: Person[] = ['thay', 'both', 'gabbie'];
 
 const asDate = (key: string) => new Date(`${key}T12:00:00Z`);
 const capitalFirst = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
@@ -87,12 +91,15 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
   }, [onClose, touched]);
 
   // A tap on a name in the legend shows only that person's events; a second tap shows all again.
-  const [only, setOnly] = useState<Who | null>(null);
+  // A picked person shows its narrower filters (Thay: Man Utd, Norge; Gabbie: SATS).
+  const [only, setOnly] = useState<Person | null>(null);
+  const [sub, setSub] = useState<SubFilter | null>(null);
+  const pickPerson = (p: Person) => {
+    setOnly((o) => (o === p ? null : p));
+    setSub(null);
+  };
   const allEvents = data?.events ?? [];
-  const events = useMemo(
-    () => (only ? allEvents.filter((e) => whoOf(e.title).who === only) : allEvents),
-    [allEvents, only],
-  );
+  const events = useMemo(() => filterEvents(allEvents, only, sub), [allEvents, only, sub]);
   const people = useMemo(() => peopleByDay(events), [events]);
   const weeks = useMemo(() => monthGrid(month), [month]);
   const dayEvents = eventsOnDay(events, selected);
@@ -154,12 +161,25 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
                 key={w}
                 className={`who-${w}${only && only !== w ? ' off' : ''}`}
                 aria-pressed={only === w}
-                onClick={() => setOnly((o) => (o === w ? null : w))}
+                onClick={() => pickPerson(w)}
               >
                 <i aria-hidden />
                 {WHO_LABEL[w]}
               </button>
             ))}
+            {only &&
+              SUB_FILTERS[only].map((s) => (
+                <button
+                  type="button"
+                  key={s}
+                  className={`sub who-${s === 'sats' ? 'gabbie' : s}${sub && sub !== s ? ' off' : ''}`}
+                  aria-pressed={sub === s}
+                  onClick={() => setSub((o) => (o === s ? null : s))}
+                >
+                  <i aria-hidden />
+                  {SUB_LABEL[s]}
+                </button>
+              ))}
           </div>
           {onLogout && (
             <button type="button" className="pill subtle" onClick={onLogout}>
