@@ -26,7 +26,7 @@ export function easter(year: number): string {
 }
 
 // Every red day (day off) has the same icon.
-const OFF: IconName = 'sofa';
+const OFF: IconName = 'calendar-star';
 
 const cache = new Map<number, Map<string, Holiday>>();
 
