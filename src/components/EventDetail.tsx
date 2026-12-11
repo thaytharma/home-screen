@@ -10,6 +10,7 @@ import { Icon } from './Icon';
 import { MapSkeleton, PlaceMap } from './PlaceMap';
 import { CloseButton } from './CloseButton';
 import { MatchView } from './MatchView';
+import { TripDetails } from './TripDetails';
 
 type Props = {
   event: CalendarEvent;
@@ -42,6 +43,7 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
     <>
       {weather && <EventWeather point={weather} />}
       {journey && <JourneyBlock journey={journey} />}
+      {event.tripPage && <TripDetails page={event.tripPage} />}
       {event.match && !matchFailed && (
         <MatchView league={event.match.league} id={event.match.id} onFail={() => setMatchFailed(true)} />
       )}

@@ -1,3 +1,4 @@
+import type { TripPage } from './trips';
 import { formatClock } from './time';
 import type { IconName } from './icons';
 import { readItem, writeItem } from './storage';
@@ -33,6 +34,8 @@ export type CalendarEvent = {
   alarms?: (number | string)[];
   /** Made by the app: one trip from the leg out to the leg home (lib/trips.ts). */
   trip?: true;
+  /** The trip's page on tharmapalan.com/trips, with its stops and legs. */
+  tripPage?: TripPage;
   travelMinutes?: number;
   /** How it repeats, in Norwegian ("Hver uke på fredag"). */
   repeat?: string;

@@ -3999,3 +3999,65 @@ span.place-map {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Trip details: the route from the trip page, as board rows (icon | place | time or nights). */
+.trip-details {
+  margin: 0 0 12px;
+}
+
+.trip-summary {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+
+.trip-route {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-route > li {
+  display: flex;
+  align-items: center;
+  min-height: 2.6rem;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.trip-row-icon {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.7em;
+  color: var(--muted);
+}
+
+.trip-row-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.trip-row-title,
+.trip-row-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trip-row-sub {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.trip-row-right {
+  flex: none;
+  margin-left: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-stop .trip-row-icon {
+  color: var(--text);
+}

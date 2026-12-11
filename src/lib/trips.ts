@@ -169,7 +169,26 @@ export function untilText(start: string, today: string): string {
 // trip on the same days gets the page's name and link. A page trip with no legs in the
 // calendar (older trips) becomes a trip of its own, so its days and memories show it too.
 
-export type TripPage = { title: string; url: string; start: string; end: string };
+export type TripLeg = {
+  date: string;
+  mode: 'flight' | 'train' | 'car';
+  from: string;
+  to: string;
+  carrier?: string;
+  number?: string;
+  departs?: string;
+  arrives?: string;
+};
+
+export type TripPage = {
+  title: string;
+  url: string;
+  start: string;
+  end: string;
+  countries?: string[];
+  stops?: { name: string; nights: number }[];
+  legs?: TripLeg[];
+};
 
 const PAGES_URL = '/trips/trips.json';
 const PAGES_KEY = 'home-screen:trip-pages';
@@ -208,7 +227,7 @@ export function linkTrips(found: CalendarEvent[], pages: TripPage[]): CalendarEv
     if (!page) return t;
     used.add(page);
     const tag = /^(T|G|T&G): /.exec(t.title)?.[0] ?? TAG.both;
-    return { ...t, title: `${tag}${pageName(page.title)}`, url: page.url };
+    return { ...t, title: `${tag}${pageName(page.title)}`, url: page.url, tripPage: page };
   });
   const extra = pages
     .filter((p) => !used.has(p))
@@ -221,6 +240,7 @@ export function linkTrips(found: CalendarEvent[], pages: TripPage[]): CalendarEv
         end: addDays(p.end, 1),
         allDay: true,
         trip: true,
+        tripPage: p,
       }),
     );
   return [...linked, ...extra];
