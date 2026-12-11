@@ -1,10 +1,9 @@
 // E-scooters near home from Entur's open Mobility API (GBFS from Voi, Ryde and Bolt).
 // Free, no key; the ET-Client-Name header names the app like the journey planner.
+import { enturPost, MOBILITY } from './enturClient';
 import type { Point } from './places';
 import { DIRECTIONS } from './weather';
 
-const ENDPOINT = 'https://api.entur.io/mobility/v2/graphql';
-const CLIENT_NAME = 'thaytharma-home-screen';
 /** How far from home to look, in metres, at the start. */
 export const SCOOTER_RANGE_M = 250;
 
@@ -126,14 +125,12 @@ export async function fetchScooters(
 }
 
 async function fetchFromGraphql(home: Point, signal: AbortSignal | undefined, range: number): Promise<Scooter[]> {
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'ET-Client-Name': CLIENT_NAME },
-    body: JSON.stringify({ query: QUERY, variables: { lat: home.lat, lon: home.lon, range } }),
+  const json = await enturPost<{ data?: { vehicles: RawVehicle[] }; errors?: { message: string }[] }>(
+    MOBILITY,
+    QUERY,
+    { lat: home.lat, lon: home.lon, range },
     signal,
-  });
-  if (!res.ok) throw new Error(`Entur ${res.status}`);
-  const json = (await res.json()) as { data?: { vehicles: RawVehicle[] }; errors?: { message: string }[] };
+  );
   if (!json.data) throw new Error(json.errors?.[0]?.message ?? 'Entur: ingen data');
   return toScooters(json.data.vehicles, home);
 }

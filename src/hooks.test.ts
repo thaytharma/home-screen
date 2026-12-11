@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { useIdle, useNow, useSkeleton } from './hooks';
+import { useIdle, useNow, usePolling, useSkeleton } from './hooks';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -96,5 +96,20 @@ describe('useNow', () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     expect(result.current.getUTCMinutes()).toBe(42);
+  });
+});
+
+describe('usePolling', () => {
+  it('keeps the same data object when a poll brings nothing new', async () => {
+    let n = 0;
+    const load = () => Promise.resolve({ list: [{ id: 'a' }], n: n++ < 2 ? 0 : 1 });
+    const { result } = renderHook(() => usePolling(load, 1000));
+    await act(async () => {});
+    const first = result.current;
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect(result.current).toBe(first);
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect(result.current.data?.n).toBe(1);
+    expect(result.current.data?.list).toBe(first.data?.list);
   });
 });

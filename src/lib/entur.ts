@@ -1,5 +1,4 @@
-const ENDPOINT = 'https://api.entur.io/journey-planner/v3/graphql';
-const CLIENT_NAME = 'thaytharma-home-screen';
+import { enturPost, JOURNEY_PLANNER } from './enturClient';
 
 export type Departure = {
   id: string;
@@ -65,18 +64,7 @@ const QUAY_QUERY = `query ($ids: [String]!, $n: Int!) {
 const QUERY = `query ($id: String!, $n: Int!) {
   stopPlace(id: $id) {
     name
-    estimatedCalls(numberOfDepartures: $n, timeRange: 72000) {
-      aimedDepartureTime
-      expectedDepartureTime
-      realtime
-      cancellation
-      destinationDisplay { frontText }
-      quay { id publicCode }
-      serviceJourney {
-        id
-        line { publicCode transportMode presentation { colour textColour } }
-      }
-      situations { summary { value language } }
+    estimatedCalls(numberOfDepartures: $n, timeRange: 72000) {${CALL_FIELDS}
     }
   }
 }`;
@@ -117,16 +105,9 @@ function situationText(calls: RawCall[]): string[] {
   return [...texts];
 }
 
-async function post(query: string, variables: object, signal?: AbortSignal) {
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'ET-Client-Name': CLIENT_NAME },
-    body: JSON.stringify({ query, variables }),
-    signal,
-  });
-  if (!res.ok) throw new Error(`Entur ${res.status}`);
-  return res.json();
-}
+// biome-ignore lint/suspicious/noExplicitAny: the two queries give different shapes, checked below.
+const post = (query: string, variables: object, signal?: AbortSignal) =>
+  enturPost<any>(JOURNEY_PLANNER, query, variables, signal);
 
 type Options = { hidden?: string[]; quayIds?: string[]; signal?: AbortSignal };
 

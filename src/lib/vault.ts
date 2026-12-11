@@ -164,10 +164,25 @@ export async function seal(value: unknown, stored: StoredKey): Promise<SealedFil
   return { v: 'key', iv: toBase64(iv), data: toBase64(data) };
 }
 
-export async function unseal<T>(file: SealedFile, stored: StoredKey): Promise<T> {
-  const key = await dataKey(fromBase64(stored));
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(file.iv) }, key, fromBase64(file.data));
-  return JSON.parse(new TextDecoder().decode(plain)) as T;
+// The polls fetch the same sealed files again and again: decrypt and parse each one only once.
+// A new seal always has a new random iv, so key + iv names the content.
+const opened = new Map<string, Promise<unknown>>();
+const OPENED_MAX = 4;
+
+export function unseal<T>(file: SealedFile, stored: StoredKey): Promise<T> {
+  const id = `${stored}|${file.iv}`;
+  const known = opened.get(id);
+  if (known) return known as Promise<T>;
+  const value = (async () => {
+    const key = await dataKey(fromBase64(stored));
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(file.iv) }, key, fromBase64(file.data));
+    return JSON.parse(new TextDecoder().decode(plain)) as T;
+  })();
+  opened.set(id, value);
+  // Oldest first: a Map keeps the order it was filled in.
+  if (opened.size > OPENED_MAX) opened.delete(opened.keys().next().value as string);
+  value.catch(() => opened.delete(id));
+  return value;
 }
 
 export function isSealedFile(value: unknown): value is SealedFile {

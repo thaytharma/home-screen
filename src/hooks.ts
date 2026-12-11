@@ -1,8 +1,9 @@
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CalendarEvent } from './lib/calendar';
 import { fetchJourney, type Journey, wantsJourney } from './lib/journey';
 import { locate, type MapMove, type Point } from './lib/places';
-import { applyTheme, type Theme, themeAt } from './lib/theme';
+import { keepSame } from './lib/keepSame';
+import { applyTheme, currentTheme, subscribeTheme, type Theme } from './lib/theme';
 import { fetchTripPages, savedTripPages, type TripPage } from './lib/trips';
 import { fetchEventWeather, type WeatherPoint, wantsEventWeather } from './lib/weather';
 
@@ -116,6 +117,8 @@ export type Polled<T> = { data: T | null; error: string | null; updated: Date | 
 
 // Loads now, then again every intervalMs and when the tab becomes visible.
 // Keeps the last good data when a refresh fails.
+// Parts that did not change keep their old objects (keepSame), so memos and effects that
+// depend on them do not run again, and a poll with nothing new does not render at all.
 export function usePolling<T>(load: (signal: AbortSignal) => Promise<T>, intervalMs: number): Polled<T> {
   const [state, setState] = useState<Polled<T>>({ data: null, error: null, updated: null });
 
@@ -125,7 +128,12 @@ export function usePolling<T>(load: (signal: AbortSignal) => Promise<T>, interva
       controller.abort();
       controller = new AbortController();
       load(controller.signal)
-        .then((data) => setState({ data, error: null, updated: new Date() }))
+        .then((fresh) =>
+          setState((s) => {
+            const data = keepSame(s.data, fresh);
+            return data === s.data && s.error === null ? s : { data, error: null, updated: new Date() };
+          }),
+        )
         .catch((e: unknown) => {
           if (e instanceof DOMException && e.name === 'AbortError') return;
           setState((s) => ({ ...s, error: e instanceof Error ? e.message : String(e) }));
@@ -475,7 +483,7 @@ export function useMapGestures(
 
 /** Light by day, dark at night: checked every minute, and set on <html> for the CSS. */
 export function useTheme(): Theme {
-  const theme = themeAt(useNow(60_000));
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme);
   useLayoutEffect(() => applyTheme(theme), [theme]);
   return theme;
 }

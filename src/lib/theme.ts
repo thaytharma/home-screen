@@ -15,6 +15,37 @@ export function themeAt(now: Date): Theme {
 // The status bar and browser chrome follow the page background.
 const THEME_COLOR: Record<Theme, string> = { light: '#eef1f5', dark: '#0b0f14' };
 
+// One timer for the whole page, however many maps ask: it runs only while someone listens.
+let current: Theme = themeAt(new Date());
+const listeners = new Set<() => void>();
+let timer: ReturnType<typeof setInterval> | undefined;
+
+const check = () => {
+  const next = themeAt(new Date());
+  if (next === current) return;
+  current = next;
+  for (const l of listeners) l();
+};
+
+export function subscribeTheme(listener: () => void): () => void {
+  listeners.add(listener);
+  if (!timer) {
+    timer = setInterval(check, 60_000);
+    document.addEventListener('visibilitychange', check);
+  }
+  check();
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0 && timer) {
+      clearInterval(timer);
+      timer = undefined;
+      document.removeEventListener('visibilitychange', check);
+    }
+  };
+}
+
+export const currentTheme = (): Theme => current;
+
 export function applyTheme(theme: Theme): void {
   const root = document.documentElement;
   if (root.classList.contains('light') !== (theme === 'light')) root.classList.toggle('light', theme === 'light');

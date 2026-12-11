@@ -101,12 +101,42 @@ export function parseForecast(steps: RawStep[], now: Date, dayCount = 5): Foreca
   return { now: points[0], hours: hourly.slice(1, 37), days };
 }
 
+// MET asks apps to reuse a forecast until it is renewed (about every 30 min to an hour), and
+// several events at one place need the same file: keep each place's steps for 10 minutes.
+// MET also wants coordinates with at most 4 decimals, so nearby points share one file.
+const STEPS_TTL_MS = 10 * 60_000;
+const STEPS_MAX = 20;
+const steps = new Map<string, { at: number; value: Promise<RawStep[]> }>();
+
+function forecastSteps(lat: number, lon: number, signal?: AbortSignal): Promise<RawStep[]> {
+  const id = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+  const known = steps.get(id);
+  if (known && Date.now() - known.at < STEPS_TTL_MS) return known.value;
+  // Not tied to one caller's signal: another view may wait for the same file.
+  const value = fetch(`${ENDPOINT}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`).then(async (res) => {
+    if (!res.ok) throw new Error(`MET ${res.status}`);
+    return ((await res.json()) as { properties: { timeseries: RawStep[] } }).properties.timeseries;
+  });
+  steps.delete(id);
+  steps.set(id, { at: Date.now(), value });
+  if (steps.size > STEPS_MAX) steps.delete(steps.keys().next().value as string);
+  value.catch(() => steps.get(id)?.value === value && steps.delete(id));
+  return abortable(value, signal);
+}
+
+/** The shared promise, but a caller that stops gets its AbortError at once. */
+function abortable<T>(p: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return p;
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(new DOMException('Aborted', 'AbortError'));
+    if (signal.aborted) return stop();
+    signal.addEventListener('abort', stop, { once: true });
+    p.then(resolve, reject);
+  });
+}
+
 export async function fetchForecast(lat: number, lon: number, signal?: AbortSignal): Promise<Forecast> {
-  const url = `${ENDPOINT}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`;
-  const res = await fetch(url, { signal });
-  if (!res.ok) throw new Error(`MET ${res.status}`);
-  const json = await res.json();
-  return parseForecast(json.properties.timeseries, new Date(), 10);
+  return parseForecast(await forecastSteps(lat, lon, signal), new Date(), 10);
 }
 
 /** MET gives about 9 days. Past events and all-day events get no forecast. */
@@ -137,11 +167,7 @@ export async function fetchEventWeather(
   at: Date,
   signal?: AbortSignal,
 ): Promise<WeatherPoint | null> {
-  const url = `${ENDPOINT}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`;
-  const res = await fetch(url, { signal });
-  if (!res.ok) throw new Error(`MET ${res.status}`);
-  const json = await res.json();
-  return pointAt(json.properties.timeseries, at);
+  return pointAt(await forecastSteps(lat, lon, signal), at);
 }
 
 // MET symbol codes such as "partlycloudy_day" or "lightrainshowers_night", as line icons.

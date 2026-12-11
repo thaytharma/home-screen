@@ -1,10 +1,8 @@
 import type { CalendarEvent } from './calendar';
+import { enturPost, JOURNEY_PLANNER } from './enturClient';
 import type { Point } from './places';
 
 // The trip from home to an event, from the Entur journey planner (free, no key).
-
-const ENDPOINT = 'https://api.entur.io/journey-planner/v3/graphql';
-const CLIENT_NAME = 'thaytharma-home-screen';
 
 /** Only for events in this window: further ahead the plan is only a timetable guess. */
 const PLAN_AHEAD_MS = 7 * 24 * 3600_000;
@@ -96,21 +94,16 @@ export function pickJourney(patterns: RawPattern[]): Journey | null {
 }
 
 export async function fetchJourney(from: Point, to: Point, arriveBy: Date, signal?: AbortSignal) {
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'ET-Client-Name': CLIENT_NAME },
-    body: JSON.stringify({
-      query: QUERY,
-      variables: {
-        from: { coordinates: { latitude: from.lat, longitude: from.lon } },
-        to: { coordinates: { latitude: to.lat, longitude: to.lon } },
-        dateTime: arriveBy.toISOString(),
-      },
-    }),
+  const json = await enturPost<{ data?: { trip?: { tripPatterns?: Parameters<typeof pickJourney>[0] } } }>(
+    JOURNEY_PLANNER,
+    QUERY,
+    {
+      from: { coordinates: { latitude: from.lat, longitude: from.lon } },
+      to: { coordinates: { latitude: to.lat, longitude: to.lon } },
+      dateTime: arriveBy.toISOString(),
+    },
     signal,
-  });
-  if (!res.ok) throw new Error(`Entur ${res.status}`);
-  const json = await res.json();
+  );
   return pickJourney(json.data?.trip?.tripPatterns ?? []);
 }
 
