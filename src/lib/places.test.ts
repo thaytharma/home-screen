@@ -1,4 +1,4 @@
-import { mapsUrl, placeLines, placeName, searchTexts, tilesAround, worldPixel } from './places';
+import { dotSize, mapsUrl, placeLines, placeName, searchTexts, tilesAround, worldPixel } from './places';
 
 const place = 'SATS Bislett\nPilestredet 75C, 0354 Oslo, Norge';
 
@@ -38,5 +38,14 @@ describe('places', () => {
       expect(t.top + 256).toBeGreaterThan(0);
       expect(t.url).toMatch(/\/World_Dark_Gray_Base\/MapServer\/tile\/15\/\d+\/\d+$/);
     }
+  });
+});
+
+describe('dotSize', () => {
+  it('is 12 px close in and shrinks to 7 px at 1 km (z14)', () => {
+    expect(dotSize(17.3)).toBe(12);
+    expect(dotSize(16)).toBe(12);
+    expect(dotSize(15)).toBe(10);
+    expect(dotSize(14)).toBe(7);
   });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SKELETON_DELAY_MS, useSkeleton } from '../hooks';
-import { type Point, tilesAround, worldPixel } from '../lib/places';
+import { dotSize, type Point, tilesAround, worldPixel } from '../lib/places';
 
 // Esri's dark grey base has data up to z16; closer zooms scale those tiles up.
 const MAX_TILE_ZOOM = 16;
@@ -123,6 +123,8 @@ export function MapSkeleton({ className = '' }: { className?: string }) {
 // calc() from the centre, so the dots need no size: they stay right when the map resizes.
 function MarkerDots({ centre, zoom, markers }: { centre: Point; zoom: number; markers: Marker[] }) {
   const c = worldPixel(centre, zoom);
+  const size = dotSize(zoom);
+  const ring = size < 10 ? 1 : 2;
   return (
     <>
       {markers.map((m) => {
@@ -136,6 +138,11 @@ function MarkerDots({ centre, zoom, markers }: { centre: Point; zoom: number; ma
               left: `calc(50% + ${Math.round(p.x - c.x)}px)`,
               top: `calc(50% + ${Math.round(p.y - c.y)}px)`,
               background: m.colour,
+              width: size,
+              height: size,
+              marginLeft: -size / 2,
+              marginTop: -size / 2,
+              borderWidth: ring,
             }}
           />
         );

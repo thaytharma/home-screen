@@ -128,3 +128,8 @@ export function tilesAround(point: Point, zoom: number, width: number, height: n
   }
   return tiles;
 }
+
+/** Dot size in px: 12 from z16 in, smaller as the map zooms out (7 at z14), so many dots do not merge. */
+export function dotSize(zoom: number): number {
+  return Math.round(Math.max(7, Math.min(12, 12 - (16 - zoom) * 2.5)));
+}
