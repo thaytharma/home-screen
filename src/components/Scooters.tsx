@@ -86,7 +86,6 @@ export function ScootersFull({ home, place, onClose }: Props) {
         {phase !== 'done' && (
           <>
             <SkeletonCard title="Nærmest" label="Henter sparkesykler" hold={phase === 'wait'} />
-            <SkeletonCard title="Kart" label="Henter sparkesykler" hold={phase === 'wait'} />
           </>
         )}
         {phase === 'done' && (
@@ -131,25 +130,33 @@ export function ScootersFull({ home, place, onClose }: Props) {
               )}
               <p className="card-foot situations" />
             </section>
-            <section className="card board scooter-map-card" aria-label="Kart">
-              <header className="card-head">
-                <h2>{place}</h2>
-                <span className="walk">innen {SCOOTER_RANGE_M} m</span>
-              </header>
-              <PlaceMap point={home} zoom={16} className="scooter-map" attribution markers={markers} />
-              {prices.length > 0 && (
-                <ul className="scooter-prices" aria-label="Priser">
-                  {prices.map((p) => (
-                    <li key={p.key}>
-                      <span>{p.name}</span>
-                      <span>{p.price}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
           </>
         )}
+        {/* The map card is there from the start: the map shows its own skeleton until the tiles and the scooters are in. */}
+        <section className="card board scooter-map-card" aria-label="Kart">
+          <header className="card-head">
+            <h2>{place}</h2>
+            <span className="walk">innen {SCOOTER_RANGE_M} m</span>
+          </header>
+          <PlaceMap
+            point={home}
+            zoom={16}
+            className="scooter-map"
+            attribution
+            markers={markers}
+            pending={!data && !error}
+          />
+          {prices.length > 0 && (
+            <ul className="scooter-prices" aria-label="Priser">
+              {prices.map((p) => (
+                <li key={p.key}>
+                  <span>{p.name}</span>
+                  <span>{p.price}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
       <p className="credit">Sparkesykler fra Entur (Voi, Ryde og Bolt)</p>
     </section>

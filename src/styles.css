@@ -2081,6 +2081,76 @@ a.place-map {
   justify-content: center;
 }
 
+/* Map skeleton: a faint street grid that pulses, over the tiles until they are in.
+   'wait' (first 300 ms) is a plain frame; 'done' fades out. Opacity only. */
+.map-sk {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  background-color: #1c2430;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 47%,
+      rgba(255, 255, 255, 0.06) 47%,
+      rgba(255, 255, 255, 0.06) 53%,
+      transparent 53%
+    ),
+    linear-gradient(
+      0deg,
+      transparent 47%,
+      rgba(255, 255, 255, 0.06) 47%,
+      rgba(255, 255, 255, 0.06) 53%,
+      transparent 53%
+    ),
+    linear-gradient(
+      35deg,
+      transparent 49%,
+      rgba(255, 255, 255, 0.045) 49%,
+      rgba(255, 255, 255, 0.045) 51%,
+      transparent 51%
+    );
+  background-size:
+    64px 64px,
+    64px 64px,
+    160px 110px;
+  pointer-events: none;
+  transition: opacity 0.25s ease-out;
+}
+
+.map-sk.wait {
+  background-image: none;
+}
+
+.map-sk.show {
+  animation: sk-pulse 1.6s ease-in-out infinite;
+}
+
+.map-sk.done {
+  opacity: 0;
+}
+
+/* A small dot where the pin will be, so it reads as a map and not an empty box. */
+.map-sk.show::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--line);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.04);
+}
+
+span.place-map {
+  display: block;
+}
+
 .place-pin {
   position: absolute;
   top: 50%;
@@ -2449,7 +2519,8 @@ a.place-map {
 @media (prefers-reduced-motion: reduce) {
   .skeleton > li,
   .card-head .sk,
-  .top .sk {
+  .top .sk,
+  .map-sk.show {
     animation: none;
   }
 }

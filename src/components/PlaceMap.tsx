@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { SKELETON_DELAY_MS, useSkeleton } from '../hooks';
 import { type Point, tilesAround, worldPixel } from '../lib/places';
+
+// A map that has not loaded its tiles never stays a skeleton longer than this.
+const MAP_SKELETON_MAX_MS = 8000;
 
 export type Marker = { id: string; point: Point; colour: string; label?: string };
 
@@ -13,10 +17,21 @@ type Props = {
   label?: string;
   /** Dots on the map, placed from the centre point. */
   markers?: Marker[];
+  /** The dots are still loading: the map stays a skeleton until they come. */
+  pending?: boolean;
 };
 
 /** OpenStreetMap tiles around a point, with a pin in the middle. Sized by its CSS. */
-export function PlaceMap({ point, zoom = 15, className = '', attribution = false, href, label, markers = [] }: Props) {
+export function PlaceMap({
+  point,
+  zoom = 15,
+  className = '',
+  attribution = false,
+  href,
+  label,
+  markers = [],
+  pending = false,
+}: Props) {
   const box = useRef<HTMLDivElement & HTMLAnchorElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   useEffect(() => {
@@ -32,14 +47,28 @@ export function PlaceMap({ point, zoom = 15, className = '', attribution = false
     return () => window.removeEventListener('resize', measure);
   }, []);
   const tiles = size.w > 0 ? tilesAround(point, zoom, size.w, size.h) : [];
+  // Tiles that loaded (or failed): the skeleton stays until all of them are in.
+  const [loaded, setLoaded] = useState<ReadonlySet<string>>(() => new Set());
+  const done = (url: string) => setLoaded((old) => (old.has(url) ? old : new Set(old).add(url)));
+  const ready = tiles.length > 0 && tiles.every((t) => loaded.has(t.url));
+  const phase = useSkeleton(!ready || pending, { delay: SKELETON_DELAY_MS, maxMs: MAP_SKELETON_MAX_MS });
   const content = (
     <>
       {tiles.map((t) => (
-        <img key={t.url} src={t.url} alt="" style={{ left: t.left, top: t.top }} draggable={false} />
+        <img
+          key={t.url}
+          src={t.url}
+          alt=""
+          style={{ left: t.left, top: t.top }}
+          draggable={false}
+          onLoad={() => done(t.url)}
+          onError={() => done(t.url)}
+        />
       ))}
-      {markers.length > 0 && <MarkerDots centre={point} zoom={zoom} markers={markers} />}
+      {phase === 'done' && markers.length > 0 && <MarkerDots centre={point} zoom={zoom} markers={markers} />}
       <span className="place-pin" />
       {attribution && <span className="place-credit">© OpenStreetMap</span>}
+      <MapCover phase={phase} />
     </>
   );
   if (href)
@@ -53,6 +82,21 @@ export function PlaceMap({ point, zoom = 15, className = '', attribution = false
     <div ref={box} className={`place-map ${className}`} aria-hidden="true">
       {content}
     </div>
+  );
+}
+
+/** Covers the map while it loads; fades away (opacity only) when the tiles are in. */
+function MapCover({ phase }: { phase: 'wait' | 'show' | 'done' }) {
+  return <span className={`map-sk ${phase}`} aria-hidden="true" />;
+}
+
+/** A map that has no place yet (still looking it up): the same skeleton, without tiles. */
+export function MapSkeleton({ className = '' }: { className?: string }) {
+  const phase = useSkeleton(true, { delay: SKELETON_DELAY_MS });
+  return (
+    <span className={`place-map ${className}`} role="status" aria-busy="true" aria-label="Henter kartet">
+      <MapCover phase={phase} />
+    </span>
   );
 }
 

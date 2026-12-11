@@ -16,7 +16,7 @@ import { formatClock } from '../lib/time';
 import { EventDetail } from './EventDetail';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
-import { PlaceMap } from './PlaceMap';
+import { MapSkeleton, PlaceMap } from './PlaceMap';
 import { SkeletonRows } from './Skeleton';
 import {
   addDays,
@@ -532,7 +532,7 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
         <span className="event-end">{end}</span>
       </span>
       {/* The map in its own row under the text, so the first row stays centred. */}
-      {place && (point ? <PlaceMap point={point} className="thumb" /> : <span className="place-map thumb empty" />)}
+      {place && (point ? <PlaceMap point={point} className="thumb" /> : <MapSkeleton className="thumb" />)}
     </>
   );
   return (

@@ -4,7 +4,7 @@ import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, mapPlace, WHO
 import { mapsUrl, placeLines } from '../lib/places';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
-import { PlaceMap } from './PlaceMap';
+import { MapSkeleton, PlaceMap } from './PlaceMap';
 import { CloseButton } from './CloseButton';
 import { MatchView } from './MatchView';
 
@@ -121,10 +121,12 @@ export function EventDetail({ event, when, onClose, onHome, inline = false }: Pr
                 href={url}
                 label={`${placeLines(location)[0]}, åpne i Google Maps`}
               />
-            ) : (
+            ) : done ? (
               <div className="place-map panel empty">
-                <span className="muted">{done ? 'Fant ikke stedet på kartet' : 'Henter kartet …'}</span>
+                <span className="muted">Fant ikke stedet på kartet</span>
               </div>
+            ) : (
+              <MapSkeleton className="panel" />
             ))}
           {location && address}
           {details}
@@ -158,10 +160,12 @@ export function EventDetail({ event, when, onClose, onHome, inline = false }: Pr
               href={url}
               label={`${placeLines(location)[0]}, åpne i Google Maps`}
             />
-          ) : (
+          ) : done ? (
             <div className="place-map big empty">
-              <span className="muted">{done ? 'Fant ikke stedet på kartet' : 'Henter kartet …'}</span>
+              <span className="muted">Fant ikke stedet på kartet</span>
             </div>
+          ) : (
+            <MapSkeleton className="big" />
           )}
           <aside className="card event-detail-side">
             {address}
