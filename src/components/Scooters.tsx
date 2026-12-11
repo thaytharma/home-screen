@@ -45,10 +45,9 @@ export function ScootersFull({ home, place, onClose }: Props) {
     .filter((key) => !only || key === only)
     .map((key) => {
       const price = priceText(all, key);
-      return price ? `${OPERATORS[key].name} ${price}` : null;
+      return price ? { key, name: OPERATORS[key].name, price } : null;
     })
-    .filter(Boolean)
-    .join(' · ');
+    .filter((p): p is { key: string; name: string; price: string } => p !== null);
   const markers = all.map((s) => ({
     id: s.id,
     point: s,
@@ -138,7 +137,16 @@ export function ScootersFull({ home, place, onClose }: Props) {
                 <span className="walk">innen {SCOOTER_RANGE_M} m</span>
               </header>
               <PlaceMap point={home} zoom={16} className="scooter-map" attribution markers={markers} />
-              <p className="card-foot situations">{prices}</p>
+              {prices.length > 0 && (
+                <ul className="scooter-prices" aria-label="Priser">
+                  {prices.map((p) => (
+                    <li key={p.key}>
+                      <span>{p.name}</span>
+                      <span>{p.price}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           </>
         )}

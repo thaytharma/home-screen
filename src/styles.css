@@ -2436,3 +2436,24 @@ a.place-map {
   margin-bottom: 14px;
   border-radius: 10px;
 }
+
+/* Scooter prices under the map: one operator per line, quiet grey. */
+.scooter-prices {
+  flex: none;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.scooter-prices li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.scooter-prices li > span + span {
+  margin-left: 12px;
+  font-variant-numeric: tabular-nums;
+}
