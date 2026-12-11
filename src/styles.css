@@ -230,6 +230,8 @@ ul {
   .top {
     flex-direction: column;
     align-items: stretch;
+    /* The card padding, so the clock and the date line up with the board text. */
+    padding: 0 16px;
   }
 
   .boards {
