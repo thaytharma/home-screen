@@ -3038,9 +3038,9 @@ span.place-map {
   content: "";
   position: absolute;
   top: -40%;
-  width: 70%;
+  width: 60%;
   height: 120%;
-  opacity: 0.22;
+  opacity: 0.1;
   pointer-events: none;
 }
 

@@ -515,7 +515,7 @@ function Form({ home, away }: { home: Team; away: Team }) {
   );
   return (
     <section className="match-block">
-      <h3>Form, siste kamper</h3>
+      <h3>Form</h3>
       <div className="two">
         {home.form.length > 0 && one(home)}
         {away.form.length > 0 && one(away)}
