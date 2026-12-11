@@ -65,7 +65,7 @@ export function MatchView({ league, id, onFail }: Props) {
       {lineups && <Pitch home={home} away={away} photos={photos} />}
       {lineups && <Benches home={home} away={away} photos={photos} />}
       {match.stats.length > 0 && <Stats match={match} />}
-      {(home.table || away.table) && <Table home={home} away={away} />}
+      {(home.table || away.table) && <Table home={home} away={away} league={match.league} />}
       {(home.form.length > 0 || away.form.length > 0) && <Form home={home} away={away} />}
       {match.meetings.length > 0 && (
         <section className="match-block">
@@ -441,15 +441,13 @@ function Stats({ match }: { match: Match }) {
   );
 }
 
-function Table({ home, away }: { home: Team; away: Team }) {
+function Table({ home, away, league }: { home: Team; away: Team; league?: string }) {
   const rows = [home, away].filter((t) => t.table).sort((a, b) => Number(a.table?.rank) - Number(b.table?.rank));
   return (
     <section className="match-block">
       <h3>
-        <span>
-          <Icon name="trophy" />
-          Tabellen
-        </span>
+        Tabell
+        {league && <span className="stat-key">{league}</span>}
       </h3>
       <table className="match-table">
         <thead>
