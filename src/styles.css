@@ -1855,7 +1855,7 @@ a.place-map {
   min-height: 0;
 }
 
-/* Place, details, then the QR code at the bottom; no big gaps between them. */
+/* Place, then details; no big gaps between them. */
 .event-detail-side {
   flex: none;
   justify-content: flex-start;
@@ -1892,47 +1892,6 @@ a.place-map {
   color: var(--thay);
   font-size: 0.9rem;
   font-weight: 500;
-}
-
-.event-qr {
-  margin-top: auto;
-  padding-top: 16px;
-}
-
-.event-qr {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 0.8rem;
-}
-
-/* The QR code: a soft white card with round dark dots, so it scans like a normal
-   code but matches the rounded cards. The pin in the middle has the person's colour. */
-.event-qr .qr {
-  display: block;
-  width: 148px;
-  height: 148px;
-  margin-bottom: 8px;
-  padding: 4px;
-  border-radius: 18px;
-  background: var(--text);
-  box-shadow: 0 0 0 4px var(--line);
-}
-
-.qr-ink {
-  fill: var(--bg);
-}
-
-.qr-eye {
-  stroke: var(--bg);
-}
-
-.qr-badge {
-  fill: var(--text);
-}
-
-.qr-pin {
-  fill: var(--who, var(--thay));
 }
 
 .no-flex-gap .event-detail > * + *,

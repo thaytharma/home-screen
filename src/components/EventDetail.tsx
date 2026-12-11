@@ -3,7 +3,6 @@ import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, mapPlace, WHO
 import { mapsUrl, placeLines } from '../lib/places';
 import { EventIcon } from './EventIcon';
 import { PlaceMap } from './PlaceMap';
-import { QrCode } from './QrCode';
 
 type Props = {
   event: CalendarEvent;
@@ -14,7 +13,7 @@ type Props = {
   onHome: () => void;
 };
 
-/** One event: the details, and with a place a big map and a QR code. The map and the place open Google Maps. */
+/** One event: the details, and with a place a big map. The map and the place open Google Maps. */
 export function EventDetail({ event, when, onClose, onHome }: Props) {
   const { who, title } = whoOf(event.title);
   // Man Utd matches get no map: the stadium only shows as a detail.
@@ -102,10 +101,6 @@ export function EventDetail({ event, when, onClose, onHome }: Props) {
               <span className="event-maps">Åpne i Google Maps ›</span>
             </a>
             {details}
-            <div className="event-qr">
-              <QrCode text={url} />
-              <span className="muted">Skann for å åpne på mobilen</span>
-            </div>
           </aside>
         </div>
       ) : (
