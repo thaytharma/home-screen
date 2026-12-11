@@ -15,6 +15,7 @@ import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarM
 import { formatClock } from '../lib/time';
 import { holidayOn } from '../lib/holidays';
 import { searchEvents } from '../lib/search';
+import { yearStats } from '../lib/year';
 import { type Memory, memoriesOn, titleCounts, yearsAgoText } from '../lib/memories';
 import { findTrips, tripDayText, untilText } from '../lib/trips';
 import { EventDetail } from './EventDetail';
@@ -211,7 +212,15 @@ export function Calendar({
   };
   const headDay = ahead.some((d) => d.key === topDay) ? topDay : selected;
   const headWord = near[headDay] ?? null;
-  const onToday = selected === today && (mode === 'week' ? week === weekStart(today) : month === today.slice(0, 7));
+  const onToday =
+    selected === today &&
+    (mode === 'week'
+      ? week === weekStart(today)
+      : mode === 'year'
+        ? month.slice(0, 4) === today.slice(0, 4)
+        : month === today.slice(0, 7));
+  const year = month.slice(0, 4);
+  const stats = useMemo(() => (mode === 'year' ? yearStats(events, byDay, year) : null), [mode, events, byDay, year]);
   const days = weekDays(week);
 
   // The day is kept in the URL and in this tab, so a reload or a quick reopen keeps it.
@@ -231,10 +240,20 @@ export function Calendar({
     setWeek(weekStart(selected));
   };
 
-  const step = (n: number) => (mode === 'week' ? setWeek(addDays(week, n * 7)) : setMonth(shiftMonth(month, n)));
-  const unit = mode === 'week' ? 'uke' : 'måned';
+  const step = (n: number) =>
+    mode === 'week' ? setWeek(addDays(week, n * 7)) : setMonth(shiftMonth(month, mode === 'year' ? n * 12 : n));
+  const unit = mode === 'week' ? 'uke' : mode === 'year' ? 'år' : 'måned';
   const title =
-    mode === 'week' ? `Uke ${weekNumber(week)}` : `${monthName.format(asDate(`${month}-01`))} ${month.slice(0, 4)}`;
+    mode === 'week'
+      ? `Uke ${weekNumber(week)}`
+      : mode === 'year'
+        ? year
+        : `${monthName.format(asDate(`${month}-01`))} ${month.slice(0, 4)}`;
+  const openMonth = (key: string) => {
+    setMode('month');
+    rememberCalendarMode('month');
+    setMonth(key);
+  };
 
   return (
     <>
@@ -298,6 +317,8 @@ export function Calendar({
             <div className="month-head">
               {mode === 'week' ? (
                 <CalendarTitle main={`Uke ${weekNumber(week)}`} sub={rangeText(days[0], days[6])} />
+              ) : mode === 'year' ? (
+                <CalendarTitle main={year} sub={stats ? `${stats.total} avtaler` : ''} />
               ) : (
                 <CalendarTitle
                   main={capitalFirst(monthName.format(asDate(`${month}-01`)))}
@@ -312,6 +333,9 @@ export function Calendar({
                   <button type="button" aria-pressed={mode === 'month'} onClick={() => switchMode('month')}>
                     Måned
                   </button>
+                  <button type="button" aria-pressed={mode === 'year'} onClick={() => switchMode('year')}>
+                    År
+                  </button>
                 </div>
                 {/* Always shown (only disabled), so the grid never moves when you pick a day. */}
                 <button type="button" className="pill small" onClick={() => pick(today)} disabled={onToday}>
@@ -325,7 +349,9 @@ export function Calendar({
                 </button>
               </div>
             </div>
-            {mode === 'week' ? (
+            {mode === 'year' && stats ? (
+              <YearView year={year} stats={stats} today={today} selected={selected} onMonth={openMonth} />
+            ) : mode === 'week' ? (
               <ol className="week-list">
                 {days.map((key, i) => (
                   <WeekDay
@@ -569,6 +595,67 @@ function SearchPanel({ query, hits, searched, onQuery, onOpen, onClose }: Search
         </ol>
       </div>
     </section>
+  );
+}
+
+const MONTH_SHORT = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'];
+
+type YearProps = {
+  year: string;
+  stats: ReturnType<typeof yearStats>;
+  today: string;
+  selected: string;
+  onMonth: (month: string) => void;
+};
+
+/** Twelve small months, busier days brighter, and the year in numbers. A tap opens the month. */
+function YearView({ year, stats, today, selected, onMonth }: YearProps) {
+  return (
+    <div className="year-view">
+      <div className="year-grid">
+        {MONTH_SHORT.map((name, m) => {
+          const key = `${year}-${String(m + 1).padStart(2, '0')}`;
+          return (
+            <button
+              type="button"
+              key={key}
+              className="year-month"
+              onClick={() => onMonth(key)}
+              aria-label={`${capitalFirst(monthName.format(asDate(`${key}-01`)))}, ${stats.perMonth[m]} avtaler`}
+            >
+              <span className="year-month-head">
+                <span>{name}</span>
+                <span className="muted">{stats.perMonth[m] || ''}</span>
+              </span>
+              {/* The grid sits on a span: Safari on iOS 12 ignores display: grid on a button. */}
+              <span className="year-days" aria-hidden>
+                {monthGrid(key)
+                  .flat()
+                  .map((d) => (
+                    <i
+                      key={d.key}
+                      className={[
+                        d.inMonth ? `heat-${stats.heat.get(d.key) ?? 0}` : 'out',
+                        d.inMonth && holidayOn(d.key)?.red ? 'red' : '',
+                        d.key === today ? 'today' : '',
+                        d.key === selected && d.key !== today ? 'selected' : '',
+                      ].join(' ')}
+                    />
+                  ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <dl className="year-stats">
+        {stats.facts.map((f) => (
+          <div key={f.label}>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 

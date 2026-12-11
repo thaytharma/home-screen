@@ -3880,3 +3880,122 @@ span.place-map {
   font-size: 0.8em;
   white-space: nowrap;
 }
+
+/* The year: 12 small months (4 × 3, phone 3 × 4), then the year in numbers. */
+.year-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.year-month {
+  display: block;
+  min-width: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.year-month-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.year-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.year-days i {
+  display: block;
+  height: 0.62rem;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.year-days i.out {
+  background: none;
+}
+
+.year-days i.heat-1 {
+  background: rgba(76, 154, 255, 0.3);
+}
+
+.year-days i.heat-2 {
+  background: rgba(76, 154, 255, 0.5);
+}
+
+.year-days i.heat-3 {
+  background: rgba(76, 154, 255, 0.75);
+}
+
+.year-days i.heat-4 {
+  background: #4c9aff;
+}
+
+.year-days i.red {
+  box-shadow: inset 0 -2px 0 #ff6b6b;
+}
+
+.year-days i.today {
+  box-shadow: 0 0 0 1.5px var(--text);
+}
+
+.year-days i.selected {
+  box-shadow: 0 0 0 1.5px var(--muted);
+}
+
+@media (hover: hover) {
+  .year-month:hover {
+    background: rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+  }
+}
+
+.year-stats {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+}
+
+.year-stats > div {
+  display: flex;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.year-stats dt {
+  flex: none;
+  width: 9em;
+  color: var(--muted);
+}
+
+.year-stats dd {
+  margin: 0;
+  min-width: 0;
+  word-break: break-word;
+}
+
+@media (max-width: 599px) {
+  .year-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
