@@ -3895,6 +3895,26 @@ span.place-map {
   white-space: nowrap;
 }
 
+/* Whose it was, with a dot like the legend. It never shrinks; a long title gets the ellipsis. */
+.memory-who {
+  flex: none;
+  margin-left: 0.75em;
+  color: var(--muted);
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.memory-who::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: var(--who);
+  vertical-align: 0.05em;
+}
+
 /* Search: a field in the card head, the hits as board rows with the date as the badge. */
 .search-button {
   flex: none;

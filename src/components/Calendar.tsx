@@ -669,12 +669,16 @@ function Memories({ memories, onOpen }: { memories: Memory[]; onOpen: (m: Memory
       {memories.map((m) => (
         <div key={m.day} className="memory">
           <h3 className="memory-head">{yearsAgoText(m.years)}</h3>
-          {m.events.map((e) => (
-            <button key={e.id} type="button" className="memory-event" onClick={() => onOpen(m, e.id)}>
-              <EventIcon event={e} className="memory-icon" />
-              <span className="memory-title">{whoOf(e.title).title}</span>
-            </button>
-          ))}
+          {m.events.map((e) => {
+            const { who, title } = whoOf(e.title);
+            return (
+              <button key={e.id} type="button" className="memory-event" onClick={() => onOpen(m, e.id)}>
+                <EventIcon event={e} className="memory-icon" />
+                <span className="memory-title">{title}</span>
+                {who && <span className={`memory-who who-${who}`}>{WHO_LABEL[who]}</span>}
+              </button>
+            );
+          })}
         </div>
       ))}
     </section>
