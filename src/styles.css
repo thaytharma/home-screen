@@ -3835,3 +3835,48 @@ span.place-map {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Search: a field in the card head, the hits as board rows with the date as the badge. */
+.search-button {
+  flex: none;
+  margin-left: 12px;
+}
+
+.search-button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.search-panel .card-head .pill.round {
+  flex: none;
+  margin-left: 8px;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  -webkit-appearance: none;
+}
+
+.search-input:focus {
+  border-color: var(--muted);
+  outline: none;
+}
+
+/* Date | icon | title: the date badge is wider than a time. */
+.search-panel .event-row {
+  grid-template-columns: 6.6em 1.3em minmax(0, 1fr);
+}
+
+.hit-date {
+  font-size: 0.8em;
+  white-space: nowrap;
+}

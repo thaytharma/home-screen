@@ -14,6 +14,7 @@ import { type Point, placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
 import { formatClock } from '../lib/time';
 import { holidayOn } from '../lib/holidays';
+import { searchEvents } from '../lib/search';
 import { type Memory, memoriesOn, titleCounts, yearsAgoText } from '../lib/memories';
 import { findTrips, tripDayText, untilText } from '../lib/trips';
 import { EventDetail } from './EventDetail';
@@ -116,7 +117,12 @@ export function Calendar({
   useEffect(() => {
     const onTap = () => setTouched((n) => n + 1);
     document.addEventListener('pointerdown', onTap);
-    return () => document.removeEventListener('pointerdown', onTap);
+    // Typing in the search keeps it open too.
+    document.addEventListener('keydown', onTap);
+    return () => {
+      document.removeEventListener('pointerdown', onTap);
+      document.removeEventListener('keydown', onTap);
+    };
   }, []);
   useAutoClose(onClose, CALENDAR_AUTO_CLOSE_MS, touched);
 
@@ -153,6 +159,9 @@ export function Calendar({
   const byDay = useMemo(() => eventsByDay(events), [events]);
   const eventsOn = (key: string) => byDay.get(key) ?? NO_EVENTS;
   const counts = useMemo(() => titleCounts(withTrips), [withTrips]);
+  // Search, in place of the day list. It looks in all events, not only the filtered ones.
+  const [query, setQuery] = useState<string | null>(null);
+  const hits = useMemo(() => (query ? searchEvents(withTrips, query, today) : []), [withTrips, query, today]);
   const memories = memoriesOn(selected, (key) => byDay.get(key) ?? NO_EVENTS, counts);
   const weeks = useMemo(() => monthGrid(month), [month]);
   const dayEvents = eventsOn(selected);
@@ -267,6 +276,14 @@ export function Calendar({
                   </button>
                 ))}
             </div>
+            <button
+              type="button"
+              className="pill round search-button"
+              aria-pressed={query !== null}
+              onClick={() => setQuery((q) => (q === null ? '' : null))}
+            >
+              <Icon name="search" label="Søk i kalenderen" />
+            </button>
             {onLogout && (
               <button type="button" className="pill subtle" onClick={onLogout}>
                 Logg ut
@@ -378,10 +395,24 @@ export function Calendar({
               home={home}
             />
           )}
+          {query !== null && !inlineEvent && (
+            <SearchPanel
+              query={query}
+              hits={hits}
+              searched={past.length > 0 || !pastInfo}
+              onQuery={setQuery}
+              onOpen={(day, id) => {
+                setQuery(null);
+                pick(day);
+                onOpenEvent(day, id);
+              }}
+              onClose={() => setQuery(null)}
+            />
+          )}
           {/* The day, built like a departure board: a time badge, the title, the end time. */}
           <section
             className="card board agenda"
-            hidden={Boolean(inlineEvent)}
+            hidden={Boolean(inlineEvent) || query !== null}
             aria-label={heading ?? dayTitle.format(asDate(selected))}
           >
             <header className="card-head">
@@ -465,6 +496,80 @@ function whenText(e: CalendarEvent, day: string, heading: string | null): string
   const date = heading ?? capitalFirst(dayTitle.format(asDate(day)));
   if (badge === 'Dag') return `${date}, hele dagen`;
   return `${date} ${badge === '→' ? '' : badge}${end ? `–${end}` : ''}`.replace(/\s+–/, ' til ');
+}
+
+const hitDate = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+type SearchProps = {
+  query: string;
+  hits: { event: CalendarEvent; day: string }[];
+  /** False while the older events still load. */
+  searched: boolean;
+  onQuery: (q: string) => void;
+  onOpen: (day: string, id: string) => void;
+  onClose: () => void;
+};
+
+/** The search: a field, then the hits as board rows (date | icon | title and place). */
+function SearchPanel({ query, hits, searched, onQuery, onOpen, onClose }: SearchProps) {
+  return (
+    <section className="card board agenda search-panel" aria-label="Søk">
+      <header className="card-head">
+        <input
+          type="search"
+          className="search-input"
+          value={query}
+          placeholder="Søk i alle avtaler"
+          aria-label="Søk i alle avtaler"
+          // biome-ignore lint/a11y/noAutofocus: the field is what the user just opened
+          autoFocus
+          enterKeyHint="search"
+          onChange={(e) => onQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              onClose();
+            }
+            if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+          }}
+        />
+        <button type="button" className="pill round" onClick={onClose}>
+          <Icon name="x" label="Lukk søket" />
+        </button>
+      </header>
+      <div className="agenda-scroll">
+        {query.trim().length >= 2 && hits.length === 0 && (
+          <p className="muted">{searched ? 'Fant ingen avtaler' : 'Søker …'}</p>
+        )}
+        <ol className="departures events search-hits">
+          {hits.map(({ event: e, day }) => {
+            const { who, title } = whoOf(e.title);
+            const place = e.location ? placeName(e.location) : '';
+            return (
+              <li key={e.id} className={`who-${who ?? 'other'}${day < dayKey(new Date()) ? ' past' : ''}`}>
+                <button type="button" className="event-open" onClick={() => onOpen(day, e.id)}>
+                  <span className="event-row">
+                    <span className="line when-badge hit-date">{hitDate.format(asDate(day))}</span>
+                    <EventIcon event={e} className="row-event-icon" />
+                    <span className="event-main">
+                      <span className="destination">{title}</span>
+                      {(who || place) && (
+                        <span className="event-place">
+                          {who && <span className="event-who">{WHO_LABEL[who]}</span>}
+                          {who && place && ' · '}
+                          {place}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
 }
 
 /** Earlier years on this date: one line per event, the years ago first. */

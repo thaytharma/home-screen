@@ -401,6 +401,10 @@ export const ICONS = {
     ['path', { d: 'M9 17h6' }],
     ['circle', { cx: '17', cy: '17', r: '2' }],
   ],
+  search: [
+    ['path', { d: 'm21 21-4.34-4.34' }],
+    ['circle', { cx: '11', cy: '11', r: '8' }],
+  ],
   flag: [
     [
       'path',
