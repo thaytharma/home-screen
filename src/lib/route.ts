@@ -4,12 +4,14 @@
 //   /hjem/kalender/2026-12-10    calendar on a day
 //   /hjem/kalender/2026-12-10/<event id>  one event
 //   /hjem/stopp/falck-ytters-plass  all departures from one stop
+//   /hjem/sparkesykler           e-scooters near home
 // Uses the history API only: no router library, and it works on iOS 12.
 import { useCallback, useEffect, useState } from 'react';
 
 export type Route =
   | { view: 'home' }
   | { view: 'weather' }
+  | { view: 'scooters' }
   | { view: 'calendar'; day?: string; event?: string }
   | { view: 'stop'; stop: string };
 
@@ -52,6 +54,7 @@ export function parseRoute(pathname: string): Route {
   }
   const [first = '', second = '', third = ''] = parts;
   if (first === 'vær' || first === 'vaer') return { view: 'weather' };
+  if (first === 'sparkesykler') return { view: 'scooters' };
   if (first === 'kalender') {
     if (!DAY.test(second)) return { view: 'calendar' };
     return third ? { view: 'calendar', day: second, event: third } : { view: 'calendar', day: second };
@@ -62,6 +65,7 @@ export function parseRoute(pathname: string): Route {
 
 export function routePath(route: Route): string {
   if (route.view === 'weather') return `${BASE}/vær`;
+  if (route.view === 'scooters') return `${BASE}/sparkesykler`;
   if (route.view === 'calendar') {
     if (!route.day) return `${BASE}/kalender`;
     return `${BASE}/kalender/${route.day}${route.event ? `/${encodeURIComponent(route.event)}` : ''}`;

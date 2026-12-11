@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Board, StopFull } from './components/Board';
 import { Calendar } from './components/Calendar';
 import { Login } from './components/Login';
+import { Icon } from './components/Icon';
 import { Precipitation } from './components/Precipitation';
+import { ScootersFull } from './components/Scooters';
 import { SkeletonDashboard } from './components/Skeleton';
 import { WeatherFull, WeatherPanel } from './components/Weather';
 import { type HomeConfig, refresh } from './config';
@@ -76,6 +78,14 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
                   {formatClock(now)}
                 </time>
               </button>
+              <button
+                type="button"
+                className="pill icon scooter-button"
+                onClick={() => go({ view: 'scooters' })}
+                aria-label="Vis sparkesykler"
+              >
+                <Icon name="scooter" />
+              </button>
               {/* Top right, on two lines: "Torsdag" over "10. desember". Same action as the clock,
                 so screen readers and the keyboard only get the clock button. */}
               <button type="button" className="clock-button" onClick={openCalendar} tabIndex={-1} aria-hidden>
@@ -111,6 +121,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
         </div>
       </main>
       {route.view === 'weather' && <WeatherFull weather={weather} now={now} place={config.home.name} onClose={home} />}
+      {route.view === 'scooters' && <ScootersFull home={config.home} place={config.home.name} onClose={home} />}
       {stop && <StopFull board={stop} now={now} airportBus={airportBus} onClose={home} />}
       {route.view === 'calendar' && (
         <Calendar

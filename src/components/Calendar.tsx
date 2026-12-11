@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Polled, SKELETON_DELAY_MS, useAutoClose, useFlip, useNow, usePlace, useSkeleton } from '../hooks';
 import { placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
@@ -15,7 +15,6 @@ import {
   dayKey,
   eventsByDay,
   filterEvents,
-  fetchCalendar,
   fetchPast,
   isMaybe,
   mapPlace,

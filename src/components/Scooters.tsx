@@ -1,0 +1,129 @@
+import { useCallback, useRef } from 'react';
+import { SKELETON_DELAY_MS, useAutoClose, useFlip, usePolling, useSkeleton } from '../hooks';
+import type { Point } from '../lib/places';
+import {
+  directionText,
+  formatDistance,
+  formatRange,
+  OPERATORS,
+  priceText,
+  fetchScooters,
+  SCOOTER_RANGE_M,
+  SCOOTER_REFRESH_MS,
+  type Scooter,
+} from '../lib/scooters';
+import { STOP_AUTO_CLOSE_MS } from '../lib/departures';
+import { Icon } from './Icon';
+import { PlaceMap } from './PlaceMap';
+import { SkeletonCard } from './Skeleton';
+
+// How many scooters the list shows; the card cuts what does not fit.
+const LIST_COUNT = 30;
+
+type Props = { home: Point; place: string; onClose: () => void };
+
+/** E-scooters near home: a map with a dot per scooter, and the nearest as a board. */
+export function ScootersFull({ home, place, onClose }: Props) {
+  // Only polled while the view is open: the main screen does not need it.
+  const { lat, lon } = home;
+  const load = useCallback((signal: AbortSignal) => fetchScooters({ lat, lon }, signal), [lat, lon]);
+  const { data, error } = usePolling<Scooter[]>(load, SCOOTER_REFRESH_MS);
+  const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
+  const list = useRef<HTMLOListElement>(null);
+  useFlip(list);
+  useAutoClose(onClose, STOP_AUTO_CLOSE_MS);
+
+  const all = data ?? [];
+  const counts = Object.keys(OPERATORS).map((key) => ({ key, count: all.filter((s) => s.operator === key).length }));
+  const prices = Object.keys(OPERATORS)
+    .map((key) => {
+      const price = priceText(all, key);
+      return price ? `${OPERATORS[key].name} ${price}` : null;
+    })
+    .filter(Boolean)
+    .join(' · ');
+  const markers = all.map((s) => ({
+    id: s.id,
+    point: s,
+    colour: OPERATORS[s.operator].colour,
+    label: OPERATORS[s.operator].name,
+  }));
+
+  return (
+    <section className="overlay stop-full page" aria-label="Sparkesykler">
+      <header className="overlay-head">
+        <h1>
+          <button type="button" className="title-button" onClick={onClose}>
+            Sparkesykler
+          </button>
+        </h1>
+        <button type="button" className="pill" onClick={onClose}>
+          Lukk
+        </button>
+      </header>
+      <div className="boards stop-boards">
+        {phase !== 'done' && (
+          <>
+            <SkeletonCard title="Kart" label="Henter sparkesykler" hold={phase === 'wait'} />
+            <SkeletonCard title="Nærmest" label="Henter sparkesykler" hold={phase === 'wait'} />
+          </>
+        )}
+        {phase === 'done' && (
+          <>
+            <section className="card board scooter-map-card" aria-label="Kart">
+              <header className="card-head">
+                <h2>{place}</h2>
+                <span className="walk">innen {SCOOTER_RANGE_M} m</span>
+              </header>
+              <PlaceMap point={home} zoom={16} className="scooter-map" attribution markers={markers} />
+              <p className="card-foot scooter-legend">
+                {counts.map(({ key, count }) => (
+                  <span key={key}>
+                    <span className="scooter-swatch" style={{ background: OPERATORS[key].colour }} />
+                    {OPERATORS[key].name} {count}
+                  </span>
+                ))}
+              </p>
+            </section>
+            <section className="card board" aria-label="Nærmest">
+              <header className="card-head">
+                <h2>Nærmest</h2>
+                {error ? (
+                  <span className="stale" title={error}>
+                    Ikke oppdatert
+                  </span>
+                ) : (
+                  <span className="walk">
+                    <Icon name="scooter" className="walk-icon" /> {all.length} ledige
+                  </span>
+                )}
+              </header>
+              {all.length === 0 ? (
+                <p className="muted">{error ? 'Fikk ikke hentet sparkesykler' : 'Ingen ledige i nærheten'}</p>
+              ) : (
+                <ol className="departures" ref={list}>
+                  {all.slice(0, LIST_COUNT).map((s) => (
+                    <li key={s.id} data-key={s.id}>
+                      <span
+                        className="line"
+                        style={{ background: OPERATORS[s.operator].colour, color: OPERATORS[s.operator].text }}
+                      >
+                        {OPERATORS[s.operator].name}
+                      </span>
+                      <span className="destination">
+                        {formatDistance(s.distance)} <span className="muted">{directionText(s.bearing)}</span>
+                      </span>
+                      <span className="time">{s.rangeKm === null ? '' : formatRange(s.rangeKm)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <p className="card-foot situations">{prices}</p>
+            </section>
+          </>
+        )}
+      </div>
+      <p className="credit">Sparkesykler fra Entur (Voi, Ryde og Bolt)</p>
+    </section>
+  );
+}

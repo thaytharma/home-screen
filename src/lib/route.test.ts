@@ -6,6 +6,7 @@ describe('route', () => {
     expect(parseRoute('/hjem')).toEqual({ view: 'home' });
     expect(parseRoute('/hjem/vær')).toEqual({ view: 'weather' });
     expect(parseRoute('/hjem/v%C3%A6r')).toEqual({ view: 'weather' });
+    expect(parseRoute('/hjem/sparkesykler')).toEqual({ view: 'scooters' });
     expect(parseRoute('/hjem/kalender')).toEqual({ view: 'calendar' });
     expect(parseRoute('/hjem/kalender/2026-12-10')).toEqual({ view: 'calendar', day: '2026-12-10' });
     expect(parseRoute('/hjem/kalender/i-morgen')).toEqual({ view: 'calendar' });
@@ -23,6 +24,7 @@ describe('route', () => {
     for (const r of [
       { view: 'home' },
       { view: 'weather' },
+      { view: 'scooters' },
       { view: 'calendar', day: '2027-01-21' },
       { view: 'calendar', day: '2027-01-21', event: 'MU-x/y@z 1' },
       { view: 'stop', stop: 'st-hanshaugen' },

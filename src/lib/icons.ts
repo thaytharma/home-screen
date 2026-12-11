@@ -510,6 +510,12 @@ export const ICONS = {
     ['circle', { cx: '12', cy: '12', r: '10' }],
     ['path', { d: 'm16 9-5.5 5.5L8 12' }],
   ],
+  scooter: [
+    ['path', { d: 'M21 4h-3.5l2 11.05' }],
+    ['path', { d: 'M6.95 17h5.142c.523 0 .95-.406 1.063-.916a6.5 6.5 0 0 1 5.345-5.009' }],
+    ['circle', { cx: '19.5', cy: '17.5', r: '2.5' }],
+    ['circle', { cx: '4.5', cy: '17.5', r: '2.5' }],
+  ],
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;

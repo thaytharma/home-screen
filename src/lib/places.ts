@@ -1,7 +1,3 @@
-// Places in the calendar: map points, map tiles, Google Maps links and a push
-// to a phone. Map data © OpenStreetMap contributors.
-import type { CalendarEvent } from './calendar';
-
 export type Point = { lat: number; lon: number };
 
 const SEARCH = 'https://nominatim.openstreetmap.org/search';

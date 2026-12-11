@@ -224,7 +224,7 @@ export function windName(speed: number): string {
   return BEAUFORT.find(([max]) => speed < max)?.[1] ?? 'Orkan';
 }
 
-const DIRECTIONS = ['nord', 'nordøst', 'øst', 'sørøst', 'sør', 'sørvest', 'vest', 'nordvest'];
+export const DIRECTIONS = ['nord', 'nordøst', 'øst', 'sørøst', 'sør', 'sørvest', 'vest', 'nordvest'];
 
 /** "fra sør" for a wind from 180°. */
 export function windFromText(degrees: number | null): string {

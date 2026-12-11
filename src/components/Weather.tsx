@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { Icon } from './Icon';
 import { type Polled, SKELETON_DELAY_MS, useAutoClose, useFlip, useSkeleton } from '../hooks';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
