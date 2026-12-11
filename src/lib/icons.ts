@@ -1,5 +1,5 @@
 // Line icons, 24×24, drawn with the stroke in the text colour (see Icon.tsx).
-// From Lucide (ISC License, Copyright (c) Lucide Contributors) and, for football, dental
+// From Lucide (ISC License, Copyright (c) Lucide Contributors) and, for dental
 // and run, Tabler Icons (MIT License, Copyright (c) 2020-2026 Paweł Kuna).
 export type IconNode = [string, Record<string, string>][];
 
@@ -303,9 +303,17 @@ export const ICONS = {
     ['circle', { cx: '12', cy: '12', r: '10' }],
   ],
   football: [
-    ['path', { d: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0' }],
-    ['path', { d: 'M12 7l4.76 3.45l-1.76 5.55h-6l-1.76 -5.55l4.76 -3.45' }],
-    ['path', { d: 'M12 7v-4m3 13l2.5 3m-.74 -8.55l3.74 -1.45m-11.44 7.05l-2.56 2.95m.74 -8.55l-3.74 -1.45' }],
+    ['path', { d: 'm12 7.055-4.703 3.417-2.905-.944' }],
+    ['path', { d: 'm15.651 21.312 1.051-2.84-1.795-2.471 1.797-5.53L12 7.056V4' }],
+    ['path', { d: 'm16.702 18.472 3.026-.122' }],
+    ['path', { d: 'm16.704 10.472 2.905-.944.819-2.915' }],
+    ['path', { d: 'm19.609 9.528 2.376 1.877' }],
+    ['path', { d: 'm3.573 6.612.819 2.916-2.376 1.877' }],
+    ['path', { d: 'M7.297 10.472 9.094 16h5.813' }],
+    ['path', { d: 'm8.35 21.312-1.052-2.84-3.026-.122' }],
+    ['path', { d: 'm9.094 16-1.796 2.472' }],
+    ['path', { d: 'M9.48 2.32 12 4l2.52-1.68' }],
+    ['circle', { cx: '12', cy: '12', r: '10' }],
   ],
   scissors: [
     ['circle', { cx: '6', cy: '6', r: '3' }],
