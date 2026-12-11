@@ -170,22 +170,30 @@ describe('eventIcon', () => {
   const icon = (title: string, location?: string) => eventIcon({ title, location })?.icon ?? null;
 
   it('finds the kind of event in the title or the place', () => {
-    expect(icon('Devika sin bursdag')).toBe('🎂');
-    expect(icon('Happy Birthday!')).toBe('🎂');
-    expect(icon('G: Reformer Pilates', 'SATS Bislett')).toBe('🏋️');
-    expect(icon('T: Legetime')).toBe('👨‍⚕️');
-    expect(icon('T: Psykolog (dobbel)')).toBe('👨‍⚕️');
-    expect(icon('T: Fysioterapi', 'Nemus Bislett AS')).toBe('👨‍⚕️');
-    expect(icon('G: Fysio')).toBe('👨‍⚕️');
-    expect(icon('MU: Palace vs Man Utd', 'Selhurst Park')).toBe('👹');
-    expect(icon('NOR: Norge vs England')).toBe('⚽');
-    expect(icon('Fotball med gutta')).toBe('⚽');
+    expect(icon('Devika sin bursdag')).toBe('cake');
+    expect(icon('Happy Birthday!')).toBe('cake');
+    expect(icon('G: Reformer Pilates', 'SATS Bislett')).toBe('dumbbell');
+    expect(icon('T: Legetime')).toBe('stethoscope');
+    expect(icon('T: Psykolog (dobbel)')).toBe('stethoscope');
+    expect(icon('T: Fysioterapi', 'Nemus Bislett AS')).toBe('stethoscope');
+    expect(icon('G: Fysio')).toBe('stethoscope');
+    expect(icon('MU: Palace vs Man Utd', 'Selhurst Park')).toBe('trident');
+    expect(icon('NOR: Norge vs England')).toBe('football');
+    expect(icon('Fotball med gutta')).toBe('football');
+    expect(icon('T&G: Flybussen')).toBe('bus');
+    expect(icon('Buss til Bergen')).toBe('bus');
+    expect(icon('Flytoget')).toBe('train');
+    expect(icon('Tog til Lillehammer')).toBe('train');
+    expect(icon('Fly til Tokyo')).toBe('plane');
+    expect(icon('T: Flight SK4035', 'Gardermoen')).toBe('plane');
   });
 
   it('leaves other events and words inside other words alone', () => {
     expect(icon('T: Kontoret')).toBeNull();
     expect(icon('Kollega-lunsj')).toBeNull();
     expect(icon('Satsing på jobb')).toBeNull();
+    expect(icon('Flytte sofa')).toBeNull();
+    expect(icon('Togetherness')).toBeNull();
   });
 });
 

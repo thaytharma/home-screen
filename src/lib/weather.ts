@@ -1,6 +1,8 @@
 // MET Norway Locationforecast. Free, CORS open. Browsers cannot set the
 // User-Agent that MET asks for, so the Origin header identifies the site.
 // The complete set, for the UV index (compact has no UV).
+import type { IconName } from './icons';
+
 const ENDPOINT = 'https://api.met.no/weatherapi/locationforecast/2.0/complete';
 
 export type WeatherPoint = {
@@ -107,26 +109,28 @@ export async function fetchForecast(lat: number, lon: number, signal?: AbortSign
   return parseForecast(json.properties.timeseries, new Date(), 10);
 }
 
-// MET symbol codes such as "partlycloudy_day" or "lightrainshowers_night".
-const ICONS: [RegExp, string][] = [
-  [/thunder/, '⛈️'],
-  [/sleet/, '🌨️'],
-  [/snow/, '❄️'],
-  [/heavyrain/, '🌧️'],
-  [/rainshowers/, '🌦️'],
-  [/rain/, '🌧️'],
-  [/fog/, '🌫️'],
-  [/^cloudy/, '☁️'],
-  [/partlycloudy_night/, '☁️'],
-  [/partlycloudy/, '⛅'],
-  [/fair_night|clearsky_night/, '🌙'],
-  [/fair/, '🌤️'],
-  [/clearsky|polartwilight/, '☀️'],
+// MET symbol codes such as "partlycloudy_day" or "lightrainshowers_night", as line icons.
+const SYMBOL_ICONS: [RegExp, IconName][] = [
+  [/thunder/, 'cloud-lightning'],
+  [/sleet/, 'cloud-hail'],
+  [/snow/, 'cloud-snow'],
+  [/heavyrain/, 'cloud-rain-wind'],
+  [/rainshowers_night/, 'cloud-moon-rain'],
+  [/rainshowers/, 'cloud-sun-rain'],
+  [/lightrain/, 'cloud-drizzle'],
+  [/rain/, 'cloud-rain'],
+  [/fog/, 'cloud-fog'],
+  [/^cloudy/, 'cloud'],
+  [/partlycloudy_night|fair_night/, 'cloud-moon'],
+  [/partlycloudy|fair/, 'cloud-sun'],
+  [/clearsky_night/, 'moon'],
+  [/polartwilight/, 'sunset'],
+  [/clearsky/, 'sun'],
 ];
 
-export function symbolIcon(symbol: string | null): string {
-  if (!symbol) return '·';
-  return ICONS.find(([re]) => re.test(symbol))?.[1] ?? '·';
+export function symbolIcon(symbol: string | null): IconName | null {
+  if (!symbol) return null;
+  return SYMBOL_ICONS.find(([re]) => re.test(symbol))?.[1] ?? null;
 }
 
 // Nowcast: radar based, every 5 minutes for about two hours. Norway only.

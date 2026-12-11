@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react';
+import { Icon } from './Icon';
 import { type Polled, SKELETON_DELAY_MS, useFlip, useSkeleton } from '../hooks';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
 import {
@@ -113,9 +114,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                 <li className="weather-now" data-key="now">
                   <span className="line hour">Nå</span>
                   <span className="destination">
-                    <span className="row-icon" aria-hidden>
-                      {symbolIcon(data.now.symbol)}
-                    </span>
+                    <SymbolIcon symbol={data.now.symbol} />
                     {capital(symbolWord(data.now.symbol) ?? '')}
                     {data.now.precipitation > 0 && <span className="aimed rain"> {data.now.precipitation} mm</span>}
                     <UvTag uv={data.now.uv} />
@@ -130,9 +129,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                   <li key={h.time.toISOString()} data-key={h.time.toISOString()}>
                     <span className="line hour">{hour.format(h.time)}</span>
                     <span className="destination">
-                      <span className="row-icon" aria-hidden>
-                        {symbolIcon(h.symbol)}
-                      </span>
+                      <SymbolIcon symbol={h.symbol} />
                       {capital(symbolWord(h.symbol) ?? '')}
                       {h.precipitation > 0 && <span className="aimed rain"> {h.precipitation} mm</span>}
                       <UvTag uv={h.uv} />
@@ -160,9 +157,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                   <li key={d.date} data-key={d.date} className={d.date === todayKey ? 'weather-now' : undefined}>
                     <span className="line hour">{d.date === todayKey ? 'I dag' : dayBadge(d.date)}</span>
                     <span className="destination">
-                      <span className="row-icon" aria-hidden>
-                        {symbolIcon(d.symbol)}
-                      </span>
+                      <SymbolIcon symbol={d.symbol} />
                       {capital(symbolWord(d.symbol) ?? '')}
                       {d.precipitation > 0 && <span className="aimed rain"> {d.precipitation} mm</span>}
                       <UvTag uv={d.uvMax} />
@@ -248,9 +243,7 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen, skeleton = 
         <li className="weather-now" data-key="now">
           <span className="line hour">Nå</span>
           <span className="destination">
-            <span className="row-icon" aria-hidden>
-              {symbolIcon(symbol)}
-            </span>
+            <SymbolIcon symbol={symbol} />
             {capital(symbolWord(symbol) ?? '')}
             <UvTag uv={data.now.uv} />
           </span>
@@ -269,9 +262,7 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen, skeleton = 
           <li key={h.time.toISOString()} data-key={h.time.toISOString()}>
             <span className="line hour">{hour.format(h.time)}</span>
             <span className="destination">
-              <span className="row-icon" aria-hidden>
-                {symbolIcon(h.symbol)}
-              </span>
+              <SymbolIcon symbol={h.symbol} />
               {capital(symbolWord(h.symbol) ?? '')}
               {h.precipitation > 0 && <span className="aimed rain"> {h.precipitation} mm</span>}
               <UvTag uv={h.uv} />
@@ -294,6 +285,12 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen, skeleton = 
       </p>
     </section>
   );
+}
+
+// The weather as a line icon, in a fixed-width slot so the words line up.
+function SymbolIcon({ symbol }: { symbol: string | null }) {
+  const name = symbolIcon(symbol);
+  return <span className="row-icon">{name && <Icon name={name} />}</span>;
 }
 
 // A small arrow in the text colour that points where the wind blows to.

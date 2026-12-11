@@ -1,4 +1,5 @@
 import { formatClock } from './time';
+import type { IconName } from './icons';
 import { isSealedFile, type StoredKey, unseal } from './vault';
 
 // Timed events have ISO times. All-day events have dates (YYYY-MM-DD) and an
@@ -216,19 +217,22 @@ export function peopleByDay(events: CalendarEvent[]): Map<string, (Who | 'other'
   return new Map([...days].map(([key, set]) => [key, order.filter((w) => set.has(w))]));
 }
 
-// An icon for the kind of event, from words in the title or place. Only emoji
-// that iOS 12 has (no 🩺): the wall iPad shows a box for newer ones.
-const EVENT_ICONS: [RegExp, string, string][] = [
-  // The Red Devils.
-  [/^\s*MU\s*:/i, '👹', 'Manchester United-kamp'],
-  [/^\s*NOR\s*:|\bfotball/i, '⚽', 'Fotballkamp'],
-  [/\b(bursdag|birthday|bday)/i, '🎂', 'Bursdag'],
-  [/\bsats\b/i, '🏋️', 'Trening'],
-  [/\b(lege|psykolog|fysio)/i, '👨‍⚕️', 'Lege'],
+// A line icon for the kind of event, from words in the title or place. First match wins.
+const EVENT_ICONS: [RegExp, IconName, string][] = [
+  // The Red Devils' trident.
+  [/^\s*MU\s*:/i, 'trident', 'Manchester United-kamp'],
+  [/^\s*NOR\s*:|\bfotball/i, 'football', 'Fotballkamp'],
+  [/\b(bursdag|birthday|bday)/i, 'cake', 'Bursdag'],
+  [/\bsats\b/i, 'dumbbell', 'Trening'],
+  [/\b(lege|psykolog|fysio)/i, 'stethoscope', 'Lege'],
+  // Flybussen is a bus and Flytoget a train, so those come before the plane.
+  [/\bflybuss|\bbuss(en)?\b/i, 'bus', 'Buss'],
+  [/\bflytog|\b(tog|toget|train)\b/i, 'train', 'Tog'],
+  [/\b(fly|flyet|flight|flyreise|flytur)\b|\bgardermoen\b/i, 'plane', 'Fly'],
 ];
 
 /** The icon and its name for an event, or null. */
-export function eventIcon(e: Pick<CalendarEvent, 'title' | 'location'>): { icon: string; label: string } | null {
+export function eventIcon(e: Pick<CalendarEvent, 'title' | 'location'>): { icon: IconName; label: string } | null {
   const text = `${e.title} ${e.location ?? ''}`;
   const hit = EVENT_ICONS.find(([re]) => re.test(text));
   return hit ? { icon: hit[1], label: hit[2] } : null;

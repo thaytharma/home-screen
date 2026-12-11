@@ -1135,9 +1135,20 @@ ul {
   text-overflow: ellipsis;
 }
 
+/* Line icons (Icon.tsx): stroke in the text colour, like the walk figure. */
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.2em;
+}
+
 .event-icon {
-  margin-right: 0.3em;
-  font-style: normal;
+  margin-right: 0.35em;
 }
 
 .week-event.maybe {
@@ -1414,6 +1425,11 @@ ul {
 .row-icon {
   display: inline-block;
   width: 1.6em;
+}
+
+.row-icon .icon {
+  width: 1.25em;
+  height: 1.25em;
 }
 
 .aimed.rain {

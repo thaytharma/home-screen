@@ -49,10 +49,11 @@ describe('parseForecast', () => {
 });
 
 it('maps MET symbol codes to icons', () => {
-  expect(symbolIcon('partlycloudy_day')).toBe('⛅');
-  expect(symbolIcon('lightrainshowers_night')).toBe('🌦️');
-  expect(symbolIcon('clearsky_night')).toBe('🌙');
-  expect(symbolIcon(null)).toBe('·');
+  expect(symbolIcon('partlycloudy_day')).toBe('cloud-sun');
+  expect(symbolIcon('lightrainshowers_night')).toBe('cloud-moon-rain');
+  expect(symbolIcon('clearsky_night')).toBe('moon');
+  expect(symbolIcon('heavysnow')).toBe('cloud-snow');
+  expect(symbolIcon(null)).toBeNull();
 });
 
 describe('Yr-style texts', () => {

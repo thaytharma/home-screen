@@ -210,7 +210,7 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
   );
 }
 
-// A thin line figure in the text colour, instead of the 🚶 emoji.
+// A thin line figure in the text colour.
 function WalkIcon() {
   return (
     <svg className="walk-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
