@@ -344,7 +344,7 @@ export function precipitationNow(nowcast: Nowcast, now: Date): PrecipitationNow 
 export const WEATHER_AUTO_CLOSE_MS = 60_000;
 
 /** From UV index 3, the advice is to use sun cream (WHO, and Yr). */
-export const UV_SUN_CREAM = 3;
+const UV_SUN_CREAM = 3;
 
 /** The UV level words that Yr uses. */
 export function uvLevel(uv: number): string {

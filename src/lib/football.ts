@@ -113,7 +113,7 @@ const shortDate = new Intl.DateTimeFormat('nb-NO', {
 const fmtDate = (iso: string) => shortDate.format(new Date(iso)).replace(/\.$/, '');
 
 /** Before a match: the table, the form of both teams, the last meetings and the referee. */
-export function previewNotes(e: EspnEvent, sum: Summary): string[] {
+function previewNotes(e: EspnEvent, sum: Summary): string[] {
   const c = e.competitions[0];
   const teams = c.competitors.slice().sort((a) => (a.homeAway === 'home' ? -1 : 1));
   const short: Record<string, string> = {};

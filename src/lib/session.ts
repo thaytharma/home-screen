@@ -6,10 +6,10 @@ import { isVaultFile, unlockWithKey, type VaultFile } from './vault';
 const KEY = 'key';
 
 /** Data keys saved by the shared login at /login, for every app on the site (not prefixed). */
-export const SHARED_KEYS = 'thay:keys';
+const SHARED_KEYS = 'thay:keys';
 
 /** The home key from the shared login, if any. pnpm dev uses HOME_DATA_KEY from .env.local. */
-export function readSharedKey(): string | null {
+function readSharedKey(): string | null {
   try {
     const keys = JSON.parse(localStorage.getItem(SHARED_KEYS) || 'null') as { home?: unknown } | null;
     const key = keys ? keys.home : null;

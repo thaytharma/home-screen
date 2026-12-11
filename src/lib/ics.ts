@@ -145,7 +145,7 @@ function dayText(code: string): string {
 }
 
 /** How a rule repeats, in Norwegian: "Annenhver uke på fredag til 1. mars 2027". */
-export function repeatText(rule: ICAL.Recur): string | undefined {
+function repeatText(rule: ICAL.Recur): string | undefined {
   const unit = UNIT[rule.freq];
   if (!unit) return undefined;
   const n = rule.interval || 1;

@@ -94,7 +94,7 @@ export function locate(location: string): Promise<Point | null> {
 
 // Map tiles: the standard "slippy map" numbers. Esri's free Dark Gray Canvas (no key, street
 // names in the tiles, data to zoom 16) suits the dark page. Esri puts the row before the column.
-export const TILE = 256;
+const TILE = 256;
 const TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile';
 
 export function worldPixel(point: Point, zoom: number): { x: number; y: number } {

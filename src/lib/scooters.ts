@@ -126,7 +126,7 @@ async function fetchFromGraphql(home: Point, signal?: AbortSignal): Promise<Scoo
 
 const FEEDS = 'https://api.entur.io/mobility/v2/gbfs/v2';
 /** The Oslo systems of the operators the view shows. */
-export const FEED_SYSTEMS = ['voioslo', 'rydeoslo', 'boltoslo'];
+const FEED_SYSTEMS = ['voioslo', 'rydeoslo', 'boltoslo'];
 
 type FeedBike = {
   bike_id: string;
@@ -145,7 +145,7 @@ type FeedPlan = { plan_id: string; price: number; per_min_pricing?: { rate: numb
 const feedInfo: Record<string, Promise<{ types: FeedType[]; plans: FeedPlan[] }>> = {};
 
 // Entur allows about 2 requests a second: the feed requests go one at a time, with a gap.
-export const FEED_GAP_MS = 600;
+const FEED_GAP_MS = 600;
 let queue: Promise<unknown> = Promise.resolve();
 
 function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {

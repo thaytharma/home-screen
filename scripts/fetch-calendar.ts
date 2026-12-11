@@ -4,7 +4,7 @@
 // HOME_DATA_KEY are secrets: never printed.
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import type { CalendarEvent, PastFile } from '../src/lib/calendar.ts';
+import { type CalendarEvent, PAST_URL, type PastFile } from '../src/lib/calendar.ts';
 import {
   ESPN,
   type EspnEvent,
@@ -228,7 +228,6 @@ const cutoff = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)
 const past = events.filter((e) => e.end <= cutoff);
 const recent = events.filter((e) => e.end > cutoff);
 
-const PAST_URL = 'https://raw.githubusercontent.com/thaytharma/home-screen/calendar/calendar-past.enc.json';
 async function pastFile(): Promise<PastFile> {
   // Keep the published file when nothing in it changed: the version then stays.
   try {

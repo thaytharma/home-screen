@@ -49,7 +49,7 @@ export type PastFile = SealedFile & { version: string };
 
 // The calendar job (.github/workflows/calendar.yml) pushes this file to the
 // calendar branch. GitHub serves raw files with CORS open, at no cost.
-export const CALENDAR_URL = 'https://raw.githubusercontent.com/thaytharma/home-screen/calendar/calendar.enc.json';
+const CALENDAR_URL = 'https://raw.githubusercontent.com/thaytharma/home-screen/calendar/calendar.enc.json';
 export const NOT_SET_UP = 'not-set-up';
 
 export async function fetchCalendar(key: StoredKey, signal?: AbortSignal): Promise<CalendarData> {
@@ -431,7 +431,7 @@ export function filterEvents(events: CalendarEvent[], person: Person | null, sub
 // "Flybussen" (or "Flybuss") in the title or place of an event.
 const AIRPORT_BUS = /flybuss/i;
 /** Show the airport bus from this long before a timed event. */
-export const AIRPORT_BUS_BEFORE_MS = 3 * 60 * 60_000;
+const AIRPORT_BUS_BEFORE_MS = 3 * 60 * 60_000;
 
 /**
  * True when the airport bus should show: all day for an all-day event, and
@@ -477,7 +477,7 @@ export function isPast(e: CalendarEvent, now: Date): boolean {
 }
 
 /** "45 min", "1 t", "1 t 30 min". */
-export function minutesText(min: number): string {
+function minutesText(min: number): string {
   const h = Math.floor(min / 60);
   const m = min % 60;
   if (!h) return `${m} min`;
@@ -534,7 +534,7 @@ const shortDate = new Intl.DateTimeFormat('nb-NO', {
 });
 
 /** "9. des. 2026". */
-export function dateText(iso: string): string {
+function dateText(iso: string): string {
   return shortDate.format(new Date(iso));
 }
 

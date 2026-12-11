@@ -213,7 +213,7 @@ export function usePlace(event: CalendarEvent): { point: Point | null; done: boo
 // waits that long before it shows bars. A skeleton that shows stays at least
 // 500 ms, so it never flashes. A first load with an empty screen shows it at once.
 export const SKELETON_DELAY_MS = 300;
-export const SKELETON_MIN_MS = 500;
+const SKELETON_MIN_MS = 500;
 /** The main screen waits for all sections, but never longer than this. */
 export const SKELETON_MAX_MS = 5000;
 

@@ -25,7 +25,7 @@ export interface VaultFile {
   data: string;
 }
 
-export const ITERATIONS = 600_000;
+const ITERATIONS = 600_000;
 
 function toBase64(bytes: Uint8Array): string {
   let text = '';

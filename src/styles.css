@@ -750,31 +750,6 @@ ul {
   margin-top: 2px;
 }
 
-/* Weather button (in the header) */
-
-.weather-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.weather-icon {
-  font-size: max(1.4rem, min(3vw, 1.9rem));
-}
-
-.weather-temp {
-  font-size: max(1.4rem, min(3vw, 1.9rem));
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-
 .small {
   font-size: 0.75em;
   min-height: 1.2em;
@@ -1853,10 +1828,6 @@ ul {
   margin-left: 8px;
 }
 
-.no-flex-gap .weather-button > * + * {
-  margin-left: 8px;
-}
-
 .no-flex-gap .top-row > * + * {
   margin-left: 4px;
 }
@@ -2618,12 +2589,6 @@ span.place-map {
 
 .sk-badge {
   height: 1.35em;
-}
-
-.sk-line,
-.sk-hour,
-.sk-time {
-  width: 100%;
 }
 
 .sk-value {
