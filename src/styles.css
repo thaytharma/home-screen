@@ -1384,6 +1384,19 @@ ul {
   height: 2em;
 }
 
+/* Large desktop: the week rows are tall, so the picked fill gets room around the weekday, date and text.
+   After the base rules, so it wins. */
+@media (min-width: 1280px) and (min-height: 720px) {
+  .week-day {
+    margin: 0.3rem 0;
+    padding: 0.6rem 1rem 0.6rem 0.4rem;
+  }
+
+  .week-date {
+    width: 4.2em;
+  }
+}
+
 .week-day.today .day-number {
   background: var(--text);
   color: var(--bg);
