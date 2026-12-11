@@ -137,6 +137,8 @@ export type StatRow = { label: string; home: number; away: number; text: [string
 export type Match = {
   state: 'pre' | 'in' | 'post';
   status: string;
+  /** The competition, e.g. "Premier League". */
+  league?: string;
   kickoff?: string;
   home: Team;
   away: Team;
@@ -437,6 +439,7 @@ export function parseMatch(raw: RawSummary): Match | null {
           ? comp.status?.displayClock || comp.status?.type?.shortDetail || 'Pågår'
           : comp.status?.type?.shortDetail || '',
     ...(comp.date ? { kickoff: comp.date } : {}),
+    ...(raw.header?.league?.name ? { league: raw.header.league.name } : {}),
     home,
     away,
     ...(raw.gameInfo?.attendance ? { attendance: raw.gameInfo.attendance } : {}),

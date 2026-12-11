@@ -8,6 +8,7 @@ describe('match', () => {
   it('reads the score, the half-time score and the facts', () => {
     expect(m?.state).toBe('post');
     expect(m?.status).toBe('Slutt');
+    expect(m?.league).toBe('UEFA Champions League');
     expect([m?.home.short, m?.home.score, m?.away.score, m?.away.short]).toEqual(['Man Utd', '1', '1', 'RB Leipzig']);
     expect([m?.home.half, m?.away.half]).toEqual(['1', '0']);
     expect(m?.attendance).toBe(73357);

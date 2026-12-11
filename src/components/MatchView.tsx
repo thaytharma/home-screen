@@ -152,7 +152,11 @@ function Scoreboard({ match, photos }: { match: Match; photos: Photos }) {
     match.referee ? `Dommer ${match.referee}` : '',
   ].filter(Boolean);
   return (
-    <section className={`match-score state-${state}`} aria-label="Resultat">
+    <section
+      className={`match-score state-${state}`}
+      style={{ '--home': home.color, '--away': away.color } as CSSProperties}
+      aria-label="Resultat"
+    >
       <div className="match-team">
         <Crest team={home} />
         <span>{home.short}</span>
@@ -167,7 +171,11 @@ function Scoreboard({ match, photos }: { match: Match; photos: Photos }) {
             {away.score}
           </strong>
         )}
-        <span className={state === 'in' ? 'match-status live' : 'match-status muted'}>{match.status}</span>
+        {state === 'in' ? (
+          <span className="match-status live">{match.status}</span>
+        ) : (
+          match.league && <span className="match-status">{match.league}</span>
+        )}
       </div>
       <div className="match-team">
         <Crest team={away} />

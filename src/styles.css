@@ -3024,9 +3024,39 @@ span.place-map {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  position: relative;
+  overflow: hidden;
   padding: 16px 12px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  background: #11161d;
+}
+
+/* A soft glow of each team's colour behind its crest. */
+.match-score::before,
+.match-score::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  width: 70%;
+  height: 120%;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.match-score::before {
+  left: -20%;
+  background: radial-gradient(closest-side, var(--home), rgba(17, 22, 29, 0));
+}
+
+.match-score::after {
+  right: -20%;
+  background: radial-gradient(closest-side, var(--away), rgba(17, 22, 29, 0));
+}
+
+.match-score > * {
+  position: relative;
+  z-index: 1;
 }
 
 .match-team {
@@ -3074,8 +3104,11 @@ span.place-map {
 }
 
 .match-status {
-  margin-top: 6px;
-  font-size: 0.85rem;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .match-status.live {
