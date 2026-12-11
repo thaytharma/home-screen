@@ -1,5 +1,5 @@
 import { usePlace } from '../hooks';
-import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, WHO_LABEL, whoOf } from '../lib/calendar';
+import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, mapPlace, WHO_LABEL, whoOf } from '../lib/calendar';
 import { mapsUrl, placeLines } from '../lib/places';
 import { EventIcon } from './EventIcon';
 import { PlaceMap } from './PlaceMap';
@@ -17,10 +17,12 @@ type Props = {
 /** One event: the details, and with a place a big map and a QR code. The map and the place open Google Maps. */
 export function EventDetail({ event, when, onClose, onHome }: Props) {
   const { who, title } = whoOf(event.title);
-  const { point, done } = usePlace(event);
-  const location = event.location ?? '';
+  // Man Utd matches get no map: the stadium only shows as a detail.
+  const location = mapPlace(event) ?? '';
+  const { point, done } = usePlace({ ...event, location, geo: location ? event.geo : undefined });
   const url = mapsUrl(location);
   const facts = eventFacts(event);
+  if (!location && event.location) facts.splice(1, 0, { label: 'Sted', value: placeLines(event.location)[0] });
   const details = (
     <>
       {event.notes && <p className="event-notes">{event.notes}</p>}

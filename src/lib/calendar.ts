@@ -406,6 +406,11 @@ export const CALENDAR_AUTO_CLOSE_MS = 2 * 60_000;
 
 export type Fact = { label: string; value: string };
 
+/** The place to show on a map. Man Utd matches have none: the stadium map adds nothing there. */
+export function mapPlace(e: Pick<CalendarEvent, 'title' | 'location'>): string | undefined {
+  return whoOf(e.title).who === 'mu' ? undefined : e.location;
+}
+
 /** Every detail the calendar app has, as label and text. Empty ones are left out. */
 export function eventFacts(e: CalendarEvent): Fact[] {
   const facts: Fact[] = [{ label: 'Varighet', value: durationText(e) }];

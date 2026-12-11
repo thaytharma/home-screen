@@ -17,6 +17,7 @@ import {
   filterEvents,
   fetchCalendar,
   isMaybe,
+  mapPlace,
   isPast,
   monthGrid,
   NOT_SET_UP,
@@ -387,7 +388,10 @@ type RowProps = { event: CalendarEvent; day: string; past: boolean; onOpen: () =
 function EventRow({ event: e, day, past, onOpen }: RowProps) {
   const { who, title } = whoOf(e.title);
   const { badge, end } = rowTimes(e, day);
-  const { point } = usePlace(e);
+  // Man Utd matches show the competition, not the stadium and its map.
+  const place = mapPlace(e);
+  const { point } = usePlace({ ...e, location: place, geo: place ? e.geo : undefined });
+  const sub = place ? placeName(place) : e.categories?.join(', ');
   const content = (
     <>
       <span className="line when-badge" title={who ? WHO_LABEL[who] : undefined}>
@@ -397,16 +401,15 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
       <EventIcon event={e} className="row-event-icon" />
       <span className="event-main">
         <span className="destination">{title}</span>
-        {(who || e.location) && (
+        {(who || sub) && (
           <span className="event-place">
             {who && <span className="event-who">{WHO_LABEL[who]}</span>}
-            {who && e.location && ' · '}
-            {e.location && placeName(e.location)}
+            {who && sub && ' · '}
+            {sub}
           </span>
         )}
         {/* The map under the title and place, as wide as the text. */}
-        {e.location &&
-          (point ? <PlaceMap point={point} className="thumb" /> : <span className="place-map thumb empty" />)}
+        {place && (point ? <PlaceMap point={point} className="thumb" /> : <span className="place-map thumb empty" />)}
       </span>
       <span className="time">
         <span className="event-end">{end}</span>
@@ -416,13 +419,13 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
   return (
     <li
       data-key={`${e.id}-${day}`}
-      className={`who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${past ? ' past' : ''}${e.location ? ' has-place' : ''}`}
+      className={`who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${past ? ' past' : ''}${place ? ' has-place' : ''}`}
     >
       <button
         type="button"
         className="event-open"
         onClick={onOpen}
-        aria-label={`${title}, vis ${e.location ? 'kart og detaljer' : 'detaljer'}`}
+        aria-label={`${title}, vis ${place ? 'kart og detaljer' : 'detaljer'}`}
       >
         {/* The grid sits on a span: Safari on iOS 12 ignores display: grid on a button. */}
         <span className="event-row">{content}</span>

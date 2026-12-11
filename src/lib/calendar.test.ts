@@ -7,6 +7,7 @@ import {
   filterEvents,
   coveredDays,
   eventsByDay,
+  mapPlace,
   eventsOnDay,
   isMaybe,
   isPast,
@@ -169,6 +170,14 @@ describe('whoOf', () => {
       timed('2026-12-10T12:00:00Z', '2026-12-10T13:00:00Z', 'T: Lunsj'),
     ]);
     expect(map.get('2026-12-10')).toEqual(['thay', 'gabbie']);
+  });
+});
+
+describe('mapPlace', () => {
+  it('gives no map place for Man Utd matches', () => {
+    expect(mapPlace({ title: 'MU: Palace vs Man Utd', location: 'Selhurst Park' })).toBeUndefined();
+    expect(mapPlace({ title: 'NOR: Norge - Italia', location: 'Ullevaal' })).toBe('Ullevaal');
+    expect(mapPlace({ title: 'Legetime', location: 'Bislett' })).toBe('Bislett');
   });
 });
 
