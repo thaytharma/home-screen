@@ -50,15 +50,8 @@ export function MatchView({ league, id, onFail }: Props) {
   }, [failed, onFail]);
   const phase = useSkeleton(!match && !failed, { delay: SKELETON_DELAY_MS });
   if (failed) return null;
-  if (!match) {
-    return phase === 'show' ? (
-      <div className="match skeleton" role="status" aria-busy="true" aria-label="Henter kampen">
-        <span className="sk sk-title" />
-        <span className="sk sk-text" />
-        <span className="sk sk-text" />
-      </div>
-    ) : null;
-  }
+  // The first 300 ms the frame holds its place with the bars hidden, so nothing jumps when it shows.
+  if (!match) return <MatchSkeleton hold={phase !== 'show'} />;
 
   const { home, away } = match;
   const lineups = home.starters.length === 11 && away.starters.length === 11;
@@ -92,6 +85,52 @@ export function MatchView({ league, id, onFail }: Props) {
 
 const teamVars = (t: Team) =>
   ({ '--team': t.color, '--team-text': isLight(t.color) ? '#0b0f14' : '#fff' }) as CSSProperties;
+
+const SK_ROWS = [64, 52, 70, 58, 46];
+
+/** The match view while it loads: the score card, the table and the form, as grey shapes. */
+function MatchSkeleton({ hold }: { hold: boolean }) {
+  const team = (
+    <div className="match-team">
+      <span className="sk sk-crest" />
+      <span className="sk sk-name" />
+    </div>
+  );
+  const rows = (n: number, offset = 0) =>
+    SK_ROWS.slice(0, n).map((w, i) => (
+      <li key={w} style={{ animationDelay: `${((i + offset) % 6) * 0.12}s` }}>
+        <span className="sk sk-mark" />
+        <span className="sk" style={{ width: `${w}%` }} />
+      </li>
+    ));
+  return (
+    <div
+      className={hold ? 'match match-sk skeleton hold' : 'match match-sk skeleton'}
+      role="status"
+      aria-busy="true"
+      aria-label="Henter kampen"
+    >
+      <div className="match-score">
+        {team}
+        <div className="match-mid">
+          <span className="sk sk-score" />
+        </div>
+        {team}
+      </div>
+      <section className="match-block">
+        <span className="sk sk-head" />
+        <ol className="match-sk-rows">{rows(3)}</ol>
+      </section>
+      <section className="match-block">
+        <span className="sk sk-head" />
+        <div className="two">
+          <ol className="match-sk-rows">{rows(5)}</ol>
+          <ol className="match-sk-rows">{rows(5, 2)}</ol>
+        </div>
+      </section>
+    </div>
+  );
+}
 
 function Crest({ team }: { team: Team }) {
   return team.logo ? (

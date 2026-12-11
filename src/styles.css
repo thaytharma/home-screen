@@ -2651,7 +2651,10 @@ span.place-map {
   .skeleton > li,
   .card-head .sk,
   .top .sk,
-  .map-sk.show {
+  .map-sk.show,
+  .match,
+  .match-sk .sk,
+  .match-sk .match-sk-rows li {
     animation: none;
   }
 }
@@ -2883,10 +2886,90 @@ span.place-map {
   margin-top: 4px;
 }
 
-.match.skeleton .sk {
-  display: block;
+/* The real view fades in over the skeleton's place, so it does not pop. */
+.match {
+  animation: match-in 0.25s ease-out;
+}
+
+.match-sk {
+  animation: none;
+}
+
+@keyframes match-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Loading: the same score card and blocks as the real view, with grey shapes. */
+.match-sk .match-score .sk,
+.match-sk .sk-head {
+  animation: sk-pulse 1.6s ease-in-out infinite;
+}
+
+.match-sk .sk-crest {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+}
+
+.match-sk .sk-name {
+  width: 6em;
   height: 1em;
-  margin-bottom: 10px;
+  margin-top: 10px;
+}
+
+.match-sk .sk-score {
+  width: 4.2em;
+  height: 2.6rem;
+  border-radius: 10px;
+}
+
+.match-sk .sk-head {
+  width: 7em;
+  height: 0.8em;
+  margin-bottom: 0.9rem;
+}
+
+.match-sk-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match-sk-rows li {
+  display: flex;
+  align-items: center;
+  height: 2.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.match-sk-rows li:first-child {
+  border-top: 0;
+}
+
+.match-sk .match-sk-rows li {
+  animation: sk-pulse 1.6s ease-in-out infinite;
+}
+
+.match-sk.hold .match-sk-rows li {
+  animation: none;
+}
+
+.match-sk-rows .sk-mark {
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  margin-right: 12px;
+  border-radius: 5px;
+}
+
+.match-sk.hold .sk-head,
+.match-sk.hold .match-score .sk {
+  animation: none;
 }
 
 .match-block {
