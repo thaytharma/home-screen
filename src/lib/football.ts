@@ -22,6 +22,7 @@ export type EspnEvent = {
 /** The parts of ESPN's match summary used before a match. */
 export type Summary = {
   keyEvents?: KeyEvent[];
+  rosters?: { team: Team; roster?: { athlete: { id: string; displayName: string } }[] }[];
   gameInfo?: { officials?: { displayName?: string; position?: { displayName?: string } }[] };
   header?: { competitions?: { competitors?: { team: Team; form?: string }[] }[] };
   lastFiveGames?: {

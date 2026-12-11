@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { usePlace } from '../hooks';
 import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, mapPlace, WHO_LABEL, whoOf } from '../lib/calendar';
 import { mapsUrl, placeLines } from '../lib/places';
@@ -5,6 +6,7 @@ import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
 import { PlaceMap } from './PlaceMap';
 import { CloseButton } from './CloseButton';
+import { MatchView } from './MatchView';
 
 type Props = {
   event: CalendarEvent;
@@ -25,10 +27,16 @@ export function EventDetail({ event, when, onClose, onHome, inline = false }: Pr
   const { point, done } = usePlace({ ...event, location, geo: location ? event.geo : undefined });
   const url = mapsUrl(location);
   const facts = eventFacts(event);
+  // A match shows the full match view; the plain notes only when ESPN gives nothing.
+  const [matchFailed, setMatchFailed] = useState(false);
+  const showMatch = !!event.match && !matchFailed;
   if (!location && event.location) facts.splice(1, 0, { label: 'Sted', value: placeLines(event.location)[0] });
   const details = (
     <>
-      {event.notes && (
+      {event.match && !matchFailed && (
+        <MatchView league={event.match.league} id={event.match.id} onFail={() => setMatchFailed(true)} />
+      )}
+      {event.notes && !showMatch && (
         <div className="event-notes">
           {event.notes
             .trim()

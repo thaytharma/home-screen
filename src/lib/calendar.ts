@@ -24,6 +24,8 @@ export type CalendarEvent = {
   free?: true;
   private?: true;
   categories?: string[];
+  /** A football match: ESPN's league and match id, for the match view. */
+  match?: { league: string; id: string };
   organizer?: string;
   /** Status: accepted, declined, tentative or needs-action. */
   attendees?: { name: string; status: string }[];

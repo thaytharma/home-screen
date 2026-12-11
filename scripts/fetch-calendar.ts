@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import type { CalendarEvent, PastFile } from '../src/lib/calendar.ts';
 import { ESPN, type EspnEvent, findMatch, leagueName, MAN_UTD, matchNotes, type Summary } from '../src/lib/football.ts';
 import { parseIcs } from '../src/lib/ics.ts';
+import { type Photos, PHOTOS_URL, photoSearch, pickPhoto } from '../src/lib/photos.ts';
 import { isSealedFile, seal, unseal } from '../src/lib/vault.ts';
 
 const url = process.env.ICAL_URL?.trim().replace(/^webcal:/i, 'https:');
@@ -99,6 +100,9 @@ for (const feed of FEEDS) {
   }
 }
 
+const PHOTO_LOOKUPS = 40;
+let writePhotos: Photos | null = null;
+
 // Man Utd: competition, ground, and for played matches the score and the goals, from ESPN.
 // The next matches get the table, the form, the last meetings and the referee.
 // Summaries are fetched only for the latest played and the next matches, to keep the calls few.
@@ -142,16 +146,58 @@ try {
     if (!m) continue;
     const sum = summaries.get(m.id);
     e.notes = matchNotes(m, sum?.keyEvents, sum);
+    if (m.league?.slug) e.match = { league: m.league.slug, id: m.id };
     const league = leagueName(m);
     if (league) e.categories = [league];
     added++;
   }
   console.log(`MU: details for ${added} matches.`);
+  await updatePhotos([...summaries.values()]);
 } catch (e) {
   console.warn(`::warning title=MU details skipped::${(e as Error).message}`);
 }
 
 events.sort((a, b) => a.start.localeCompare(b.start));
+
+// Player photos for the match view, from TheSportsDB (free key 123, about 30
+// calls a minute). Public pictures, so the file is not sealed. Each round
+// looks up at most PHOTO_LOOKUPS new players and keeps what it found before.
+async function updatePhotos(sums: Summary[]) {
+  let photos: Photos = {};
+  try {
+    const res = await fetch(PHOTOS_URL, { cache: 'no-store' });
+    if (res.ok) photos = (await res.json()) as Photos;
+  } catch {
+    // No file yet.
+  }
+  const wanted = new Map<string, { name: string; team: string }>();
+  for (const sum of sums) {
+    for (const r of sum.rosters ?? []) {
+      for (const p of r.roster ?? []) {
+        if (!(p.athlete.id in photos))
+          wanted.set(p.athlete.id, { name: p.athlete.displayName, team: r.team.displayName });
+      }
+    }
+  }
+  let looked = 0;
+  for (const [id, who] of wanted) {
+    if (looked >= PHOTO_LOOKUPS) break;
+    looked++;
+    try {
+      const res = await fetch(photoSearch(who.name));
+      if (res.status === 429) break;
+      if (!res.ok) continue;
+      photos[id] = pickPhoto(await res.json(), who.team);
+    } catch {
+      // Try again next round.
+    }
+    await new Promise((r) => setTimeout(r, 2_100));
+  }
+  writePhotos = photos;
+  console.log(
+    `Photos: ${Object.values(photos).filter(Boolean).length} found, ${looked} looked up, ${wanted.size - looked} left.`,
+  );
+}
 
 // Two files. The small one has the last month and what comes; the page reads it
 // often. The past file has the older events and stays the same (same version)
@@ -187,4 +233,5 @@ const file = await seal(
 mkdirSync('out', { recursive: true });
 writeFileSync('out/calendar.enc.json', `${JSON.stringify(file)}\n`);
 writeFileSync('out/calendar-past.enc.json', `${JSON.stringify(pastSealed)}\n`);
+if (writePhotos) writeFileSync('out/photos.json', `${JSON.stringify(writePhotos)}\n`);
 console.log(`Sealed ${recent.length} events, and ${past.length} past events (version ${pastSealed.version}).`);
