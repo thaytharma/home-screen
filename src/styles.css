@@ -1,4 +1,5 @@
 :root {
+  --login-frost: rgba(20, 24, 30, 0.28);
   /* 100vh for iOS 12 (the wall iPad); 100dvh where Safari has it. */
   --screen-h: 100vh;
   --bg: #0b0f14;
@@ -530,7 +531,11 @@ ul {
   height: 100%;
   object-fit: cover;
   object-position: 50% 20%;
-  /* A slow zoom in and out again, not much: 8 % over 30 s. */
+  /* Frosted: a soft blur on the photo itself (drawn once, then only moved by the zoom, so the
+     old iPad stays smooth). The zoom never goes under 1.05, so the soft edges stay outside. */
+  filter: blur(3px);
+  -webkit-filter: blur(3px);
+  /* A slow zoom in and out again, not much: about 8 % over 30 s. */
   transform-origin: 50% 35%;
   animation: login-zoom 30s ease-in-out infinite alternate;
   will-change: transform;
@@ -538,10 +543,10 @@ ul {
 
 @keyframes login-zoom {
   from {
-    transform: scale(1);
+    transform: scale(1.05);
   }
   to {
-    transform: scale(1.08);
+    transform: scale(1.13);
   }
 }
 
@@ -557,7 +562,8 @@ ul {
   }
 }
 
-/* A dark veil, so the clock and the card read well on any part of the photo. */
+/* A frosted veil: milky over a little dark, so the clock and the card read well on any part
+   of the photo. */
 .login-backdrop::after {
   content: "";
   position: absolute;
@@ -565,7 +571,7 @@ ul {
   right: 0;
   bottom: 0;
   left: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: linear-gradient(rgba(200, 208, 220, 0.16), rgba(200, 208, 220, 0.16)), rgba(0, 0, 0, 0.3);
 }
 
 .login-when {
@@ -601,7 +607,7 @@ ul {
   .login-backdrop::after {
     background:
       linear-gradient(90deg, var(--bg-fade), var(--bg-fade-0) 22%),
-      linear-gradient(rgba(170, 180, 195, 0.14), rgba(170, 180, 195, 0.14));
+      linear-gradient(var(--login-frost), var(--login-frost));
   }
 
   .login-when {
@@ -1056,6 +1062,7 @@ html.light .legend-x {
 }
 
 html.light {
+  --login-frost: rgba(255, 255, 255, 0.32);
   --bg: #eef1f5;
   --card: #ffffff;
   --line: #e1e6ec;
