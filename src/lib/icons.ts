@@ -1,6 +1,6 @@
 // Line icons, 24×24, drawn with the stroke in the text colour (see Icon.tsx).
-// From Lucide (ISC License, Copyright (c) Lucide Contributors) and, for football
-// and trident, Tabler Icons (MIT License, Copyright (c) 2020-2026 Paweł Kuna).
+// From Lucide (ISC License, Copyright (c) Lucide Contributors) and, for football,
+// Tabler Icons (MIT License, Copyright (c) 2020-2026 Paweł Kuna).
 export type IconNode = [string, Record<string, string>][];
 
 export const ICONS = {
