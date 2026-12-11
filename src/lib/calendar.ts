@@ -288,7 +288,7 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   // "Bestille Bolt"). Before all other kinds, since the action is the point.
   [
     /^(\s*[^:]{1,20}:)?\s*(endre|bytte|kansellere|avbestille|bestille|avslutte|si opp|fornye|huske|husk|sjekke|ringe|sende|melde|betale)\b/i,
-    'list-todo',
+    'circle-check',
     'Påminnelse',
   ],
   // Other ball sports before football: "Volleyball-kamp" is volleyball.
