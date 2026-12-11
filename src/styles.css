@@ -200,7 +200,8 @@ ul {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 2px;
+  /* Some air under the title, so it reads as the card's heading, not as the first row. */
+  margin-bottom: 8px;
   flex: none;
 }
 
