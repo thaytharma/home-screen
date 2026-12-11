@@ -1663,9 +1663,6 @@ ul {
   z-index: 0;
   background: none;
   color: var(--who);
-  font-size: 0.85em;
-  font-weight: 600;
-  letter-spacing: 0.01em;
 }
 
 .line.op-badge::before {
