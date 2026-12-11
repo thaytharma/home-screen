@@ -13,6 +13,7 @@ import {
 import { type Point, placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
 import { formatClock } from '../lib/time';
+import { holidayOn } from '../lib/holidays';
 import { findTrips, tripDayText, untilText } from '../lib/trips';
 import { EventDetail } from './EventDetail';
 import { EventIcon } from './EventIcon';
@@ -332,9 +333,10 @@ export function Calendar({
                       type="button"
                       key={d.key}
                       aria-pressed={d.key === selected}
-                      aria-label={dayTitle.format(asDate(d.key))}
+                      aria-label={dayLabel(d.key)}
                       className={[
                         'day',
+                        holidayOn(d.key)?.red ? 'red' : '',
                         d.inMonth ? '' : 'other',
                         d.key === today ? 'today' : '',
                         d.key === selected ? 'selected' : '',
@@ -393,6 +395,7 @@ export function Calendar({
               <p className="stale">Fikk ikke hentet kalenderen.</p>
             )}
             <div className="agenda-scroll" ref={scroller} onScroll={ahead.length ? onAgendaScroll : undefined}>
+              <HolidayLine day={selected} />
               {phase === 'done' && data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
               <ol className="departures events" ref={list}>
                 {dayEvents.map((e) => (
@@ -414,6 +417,7 @@ export function Calendar({
                         {near[d.key] && <span className="muted"> {dayTitle.format(asDate(d.key))}</span>}
                       </button>
                     </h3>
+                    <HolidayLine day={d.key} />
                     <ol className="departures events">
                       {d.events.map((e) => (
                         <EventRow
@@ -457,6 +461,23 @@ function whenText(e: CalendarEvent, day: string, heading: string | null): string
   return `${date} ${badge === '→' ? '' : badge}${end ? `–${end}` : ''}`.replace(/\s+–/, ' til ');
 }
 
+function dayLabel(key: string): string {
+  const holiday = holidayOn(key);
+  return `${dayTitle.format(asDate(key))}${holiday ? `, ${holiday.name}` : ''}`;
+}
+
+/** A holiday or special day, as a line above the day's events. */
+function HolidayLine({ day }: { day: string }) {
+  const holiday = holidayOn(day);
+  if (!holiday) return null;
+  return (
+    <p className={`holiday-line${holiday.red ? ' red' : ''}`}>
+      <Icon name="flag" />
+      {holiday.name}
+    </p>
+  );
+}
+
 /** The title of the month or the week: the name, then the year or the dates in grey. */
 function CalendarTitle({ main, sub }: { main: string; sub: string }) {
   return (
@@ -478,7 +499,9 @@ type WeekDayProps = {
 
 // One day of the week view: the date on the left, the first events (time and title) on the right.
 function WeekDay({ day, weekday, events, today, selected, now, onPick }: WeekDayProps) {
-  const shown = events.slice(0, WEEK_ROW_EVENTS);
+  const holiday = holidayOn(day);
+  // The holiday name takes one of the rows.
+  const shown = events.slice(0, holiday ? WEEK_ROW_EVENTS - 1 : WEEK_ROW_EVENTS);
   const more = events.length - shown.length;
   return (
     <li>
@@ -486,7 +509,7 @@ function WeekDay({ day, weekday, events, today, selected, now, onPick }: WeekDay
         type="button"
         aria-pressed={selected}
         aria-label={`${dayTitle.format(asDate(day))}, ${events.length ? `${events.length} avtaler` : 'ingen avtaler'}`}
-        className={['week-day', today ? 'today' : '', selected ? 'selected' : ''].join(' ')}
+        className={['week-day', today ? 'today' : '', selected ? 'selected' : '', holiday?.red ? 'red' : ''].join(' ')}
         onClick={onPick}
       >
         <span className="week-date">
@@ -494,6 +517,12 @@ function WeekDay({ day, weekday, events, today, selected, now, onPick }: WeekDay
           <span className="day-number">{Number(day.slice(8))}</span>
         </span>
         <span className="week-events">
+          {holiday && (
+            <span className={`week-event week-holiday${holiday.red ? ' red' : ''}`}>
+              <Icon name="flag" className="week-icon" />
+              <span className="week-title">{holiday.name}</span>
+            </span>
+          )}
           {shown.map((e, i) => {
             const { who, title } = whoOf(e.title);
             const { badge } = rowTimes(e, day);

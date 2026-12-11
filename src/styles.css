@@ -3752,3 +3752,37 @@ span.place-map {
   font-size: 1.15rem;
   font-weight: 700;
 }
+
+/* Red days (public holidays): the day number in red, like a paper calendar. */
+.day.red:not(.today) .day-number,
+.week-day.red:not(.today) .day-number {
+  color: #ff6b6b;
+}
+
+.holiday-line {
+  display: flex;
+  align-items: center;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.holiday-line.red {
+  color: #ff6b6b;
+}
+
+.holiday-line .icon {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.4em;
+}
+
+.week-holiday {
+  color: var(--muted);
+}
+
+.week-holiday.red {
+  color: #ff6b6b;
+}
