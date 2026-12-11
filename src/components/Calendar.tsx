@@ -171,6 +171,26 @@ export function Calendar({
         .map((key) => ({ key, events: eventsOn(key) }))
         .filter((d) => d.events.length > 0)
     : [];
+  // While the list scrolls, the card head names the day at the top: a coming day
+  // takes over once its own heading has scrolled under the head.
+  const scroller = useRef<HTMLDivElement>(null);
+  const [topDay, setTopDay] = useState(selected);
+  useEffect(() => {
+    setTopDay(selected);
+    if (scroller.current) scroller.current.scrollTop = 0;
+  }, [selected]);
+  const onAgendaScroll = () => {
+    const box = scroller.current;
+    if (!box) return;
+    const top = box.getBoundingClientRect().top;
+    let day = selected;
+    for (const h of Array.from(box.querySelectorAll<HTMLElement>('.agenda-day'))) {
+      if (h.getBoundingClientRect().bottom <= top + 1 && h.dataset.day) day = h.dataset.day;
+    }
+    setTopDay(day);
+  };
+  const headDay = ahead.some((d) => d.key === topDay) ? topDay : selected;
+  const headWord = near[headDay] ?? null;
   const onToday = selected === today && (mode === 'week' ? week === weekStart(today) : month === today.slice(0, 7));
   const days = weekDays(week);
 
@@ -352,8 +372,8 @@ export function Calendar({
             aria-label={heading ?? dayTitle.format(asDate(selected))}
           >
             <header className="card-head">
-              <h2>{heading ?? capitalFirst(dayTitle.format(asDate(selected)))}</h2>
-              {heading && <span className="walk">{capitalFirst(dayTitle.format(asDate(selected)))}</span>}
+              <h2>{headWord ?? capitalFirst(dayTitle.format(asDate(headDay)))}</h2>
+              {headWord && <span className="walk">{capitalFirst(dayTitle.format(asDate(headDay)))}</span>}
             </header>
             {phase !== 'done' && (
               <SkeletonRows count={6} badge="time" label="Henter kalenderen" hold={phase === 'wait'} />
@@ -364,7 +384,7 @@ export function Calendar({
             {phase === 'done' && error && error !== NOT_SET_UP && !data && (
               <p className="stale">Fikk ikke hentet kalenderen.</p>
             )}
-            <div className="agenda-scroll">
+            <div className="agenda-scroll" ref={scroller} onScroll={ahead.length ? onAgendaScroll : undefined}>
               {phase === 'done' && data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
               <ol className="departures events" ref={list}>
                 {dayEvents.map((e) => (
@@ -380,7 +400,7 @@ export function Calendar({
               {phase === 'done' &&
                 ahead.map((d) => (
                   <section key={d.key} className="agenda-ahead" aria-label={dayTitle.format(asDate(d.key))}>
-                    <h3 className="agenda-day">
+                    <h3 className="agenda-day" data-day={d.key}>
                       <button type="button" onClick={() => pick(d.key)}>
                         {near[d.key] ?? capitalFirst(dayTitle.format(asDate(d.key)))}
                         {near[d.key] && <span className="muted"> {dayTitle.format(asDate(d.key))}</span>}
