@@ -86,20 +86,12 @@ export function ScootersFull({ home, place, onClose }: Props) {
       <div className="boards stop-boards">
         {phase !== 'done' && (
           <>
-            <SkeletonCard title="Kart" label="Henter sparkesykler" hold={phase === 'wait'} />
             <SkeletonCard title="Nærmest" label="Henter sparkesykler" hold={phase === 'wait'} />
+            <SkeletonCard title="Kart" label="Henter sparkesykler" hold={phase === 'wait'} />
           </>
         )}
         {phase === 'done' && (
           <>
-            <section className="card board scooter-map-card" aria-label="Kart">
-              <header className="card-head">
-                <h2>{place}</h2>
-                <span className="walk">innen {SCOOTER_RANGE_M} m</span>
-              </header>
-              <PlaceMap point={home} zoom={16} className="scooter-map" attribution markers={markers} />
-              <p className="card-foot situations">{prices}</p>
-            </section>
             <section className="card board" aria-label="Nærmest">
               <header className="card-head">
                 <h2>Nærmest</h2>
@@ -139,6 +131,14 @@ export function ScootersFull({ home, place, onClose }: Props) {
                 </ol>
               )}
               <p className="card-foot situations" />
+            </section>
+            <section className="card board scooter-map-card" aria-label="Kart">
+              <header className="card-head">
+                <h2>{place}</h2>
+                <span className="walk">innen {SCOOTER_RANGE_M} m</span>
+              </header>
+              <PlaceMap point={home} zoom={16} className="scooter-map" attribution markers={markers} />
+              <p className="card-foot situations">{prices}</p>
             </section>
           </>
         )}
