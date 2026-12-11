@@ -13,7 +13,7 @@ import {
   type CalendarData,
   type CalendarEvent,
   dayKey,
-  eventsOnDay,
+  eventsByDay,
   filterEvents,
   fetchCalendar,
   isMaybe,
@@ -39,6 +39,7 @@ const REFRESH_MS = 10 * 60_000;
 
 const monthName = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' });
 const yearName = new Intl.DateTimeFormat('nb-NO', { year: 'numeric', timeZone: 'UTC' });
+const NO_EVENTS: CalendarEvent[] = [];
 const todayTitle = new Intl.DateTimeFormat('nb-NO', {
   weekday: 'long',
   day: 'numeric',
@@ -101,8 +102,10 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
   const allEvents = data?.events ?? [];
   const events = useMemo(() => filterEvents(allEvents, only, sub), [allEvents, only, sub]);
   const people = useMemo(() => peopleByDay(events), [events]);
+  const byDay = useMemo(() => eventsByDay(events), [events]);
+  const eventsOn = (key: string) => byDay.get(key) ?? NO_EVENTS;
   const weeks = useMemo(() => monthGrid(month), [month]);
-  const dayEvents = eventsOnDay(events, selected);
+  const dayEvents = eventsOn(selected);
   // Near days get a word as the title, with the date to the right.
   const near: Record<string, string> = {
     [addDays(today, -1)]: 'I går',
@@ -231,7 +234,7 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
                   key={key}
                   day={key}
                   weekday={WEEKDAYS[i]}
-                  events={eventsOnDay(events, key)}
+                  events={eventsOn(key)}
                   today={key === today}
                   selected={key === selected}
                   now={now}

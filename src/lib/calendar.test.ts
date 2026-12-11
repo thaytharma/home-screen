@@ -6,6 +6,7 @@ import {
   eventIcon,
   filterEvents,
   coveredDays,
+  eventsByDay,
   eventsOnDay,
   isMaybe,
   isPast,
@@ -59,6 +60,11 @@ describe('calendar dates', () => {
     const late = timed('2026-12-10T21:00:00Z', '2026-12-11T01:00:00Z', 'Fest');
     const day: CalendarEvent = { id: 'd', title: 'Bursdag', start: '2026-12-10', end: '2026-12-11', allDay: true };
     expect(eventsOnDay([late, day], '2026-12-10').map((e) => e.title)).toEqual(['Bursdag', 'Fest']);
+    expect(
+      eventsByDay([late, day])
+        .get('2026-12-10')
+        ?.map((e) => e.title),
+    ).toEqual(['Bursdag', 'Fest']);
     expect(timeLabel(late, '2026-12-10')).toBe('22:00 →');
     expect(timeLabel(late, '2026-12-11')).toBe('→ 02:00');
     expect(timeLabel(timed('2026-12-10T08:00:00Z', '2026-12-10T09:00:00Z'), '2026-12-10')).toBe('09:00–10:00');

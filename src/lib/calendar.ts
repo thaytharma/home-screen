@@ -89,7 +89,25 @@ export function eventsOnDay(events: CalendarEvent[], key: string): CalendarEvent
       const [first, last] = span(e);
       return first <= key && key <= last;
     })
-    .sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start.localeCompare(b.start));
+    .sort(byDayOrder);
+}
+
+const byDayOrder = (a: CalendarEvent, b: CalendarEvent) =>
+  Number(b.allDay) - Number(a.allDay) || a.start.localeCompare(b.start);
+
+/** The events of each day, built once: the calendar has years of events, too many to filter per day. */
+export function eventsByDay(events: CalendarEvent[]): Map<string, CalendarEvent[]> {
+  const days = new Map<string, CalendarEvent[]>();
+  for (const e of events) {
+    const [first, last] = span(e);
+    for (let key = first, i = 0; key <= last && i < 366; key = addDays(key, 1), i++) {
+      const list = days.get(key);
+      if (list) list.push(e);
+      else days.set(key, [e]);
+    }
+  }
+  for (const list of days.values()) list.sort(byDayOrder);
+  return days;
 }
 
 /** Every day that has an event, for the dots in the month. */
