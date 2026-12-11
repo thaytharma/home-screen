@@ -2158,18 +2158,6 @@ a.place-map {
   border-radius: 50%;
 }
 
-.scooter-legend span + span {
-  margin-left: 14px;
-}
-
-.scooter-swatch {
-  display: inline-block;
-  width: 0.7em;
-  height: 0.7em;
-  margin-right: 5px;
-  border-radius: 50%;
-}
-
 .scooter-walk > span {
   display: inline-flex;
   align-items: center;

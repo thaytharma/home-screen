@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { type CSSProperties, useCallback, useRef, useState } from 'react';
 import { SKELETON_DELAY_MS, useAutoClose, useFlip, usePolling, useSkeleton } from '../hooks';
 import type { Point } from '../lib/places';
 import {
@@ -35,9 +35,13 @@ export function ScootersFull({ home, place, onClose }: Props) {
   useFlip(list);
   useAutoClose(onClose, STOP_AUTO_CLOSE_MS);
 
-  const all = data ?? [];
-  const counts = Object.keys(OPERATORS).map((key) => ({ key, count: all.filter((s) => s.operator === key).length }));
+  // A tap on an operator shows only its scooters; a second tap shows all again, like the calendar legend.
+  const [only, setOnly] = useState<string | null>(null);
+  const found = data ?? [];
+  const all = only ? found.filter((s) => s.operator === only) : found;
+  const counts = Object.keys(OPERATORS).map((key) => ({ key, count: found.filter((s) => s.operator === key).length }));
   const prices = Object.keys(OPERATORS)
+    .filter((key) => !only || key === only)
     .map((key) => {
       const price = priceText(all, key);
       return price ? `${OPERATORS[key].name} ${price}` : null;
@@ -59,9 +63,26 @@ export function ScootersFull({ home, place, onClose }: Props) {
             Sparkesykler
           </button>
         </h1>
-        <button type="button" className="pill" onClick={onClose}>
-          Lukk
-        </button>
+        <div className="overlay-actions">
+          <div className="legend" role="group" aria-label="Vis bare">
+            {counts.map(({ key, count }) => (
+              <button
+                type="button"
+                key={key}
+                className={only && only !== key ? 'off' : undefined}
+                style={{ '--who': OPERATORS[key].colour } as CSSProperties}
+                aria-pressed={only === key}
+                onClick={() => setOnly((o) => (o === key ? null : key))}
+              >
+                <i aria-hidden />
+                {OPERATORS[key].name} {data ? count : ''}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="pill" onClick={onClose}>
+            Lukk
+          </button>
+        </div>
       </header>
       <div className="boards stop-boards">
         {phase !== 'done' && (
@@ -78,14 +99,7 @@ export function ScootersFull({ home, place, onClose }: Props) {
                 <span className="walk">innen {SCOOTER_RANGE_M} m</span>
               </header>
               <PlaceMap point={home} zoom={16} className="scooter-map" attribution markers={markers} />
-              <p className="card-foot scooter-legend">
-                {counts.map(({ key, count }) => (
-                  <span key={key}>
-                    <span className="scooter-swatch" style={{ background: OPERATORS[key].colour }} />
-                    {OPERATORS[key].name} {count}
-                  </span>
-                ))}
-              </p>
+              <p className="card-foot situations">{prices}</p>
             </section>
             <section className="card board" aria-label="Nærmest">
               <header className="card-head">
@@ -125,7 +139,7 @@ export function ScootersFull({ home, place, onClose }: Props) {
                   ))}
                 </ol>
               )}
-              <p className="card-foot situations">{prices}</p>
+              <p className="card-foot situations" />
             </section>
           </>
         )}
