@@ -14,6 +14,7 @@ import { type Point, placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
 import { formatClock } from '../lib/time';
 import { holidayOn } from '../lib/holidays';
+import { type Memory, memoriesOn, titleCounts, yearsAgoText } from '../lib/memories';
 import { findTrips, tripDayText, untilText } from '../lib/trips';
 import { EventDetail } from './EventDetail';
 import { EventIcon } from './EventIcon';
@@ -151,6 +152,8 @@ export function Calendar({
   const people = useMemo(() => peopleByDay(events), [events]);
   const byDay = useMemo(() => eventsByDay(events), [events]);
   const eventsOn = (key: string) => byDay.get(key) ?? NO_EVENTS;
+  const counts = useMemo(() => titleCounts(withTrips), [withTrips]);
+  const memories = memoriesOn(selected, (key) => byDay.get(key) ?? NO_EVENTS, counts);
   const weeks = useMemo(() => monthGrid(month), [month]);
   const dayEvents = eventsOn(selected);
   // The event page: found on its day, or anywhere (a filter may hide it on the day).
@@ -408,6 +411,9 @@ export function Calendar({
                   />
                 ))}
               </ol>
+              {phase === 'done' && memories.length > 0 && (
+                <Memories memories={memories} onOpen={(m, id) => onOpenEvent(m.day, id)} />
+              )}
               {phase === 'done' &&
                 ahead.map((d) => (
                   <section key={d.key} className="agenda-ahead" aria-label={dayTitle.format(asDate(d.key))}>
@@ -459,6 +465,25 @@ function whenText(e: CalendarEvent, day: string, heading: string | null): string
   const date = heading ?? capitalFirst(dayTitle.format(asDate(day)));
   if (badge === 'Dag') return `${date}, hele dagen`;
   return `${date} ${badge === '→' ? '' : badge}${end ? `–${end}` : ''}`.replace(/\s+–/, ' til ');
+}
+
+/** Earlier years on this date: one line per event, the years ago first. */
+function Memories({ memories, onOpen }: { memories: Memory[]; onOpen: (m: Memory, id: string) => void }) {
+  return (
+    <section className="memories" aria-label="Minner">
+      {memories.map((m) => (
+        <div key={m.day} className="memory">
+          <h3 className="memory-head">{yearsAgoText(m.years)}</h3>
+          {m.events.map((e) => (
+            <button key={e.id} type="button" className="memory-event" onClick={() => onOpen(m, e.id)}>
+              <EventIcon event={e} className="memory-icon" />
+              <span className="memory-title">{whoOf(e.title).title}</span>
+            </button>
+          ))}
+        </div>
+      ))}
+    </section>
+  );
 }
 
 function dayLabel(key: string): string {

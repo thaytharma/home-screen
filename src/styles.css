@@ -3786,3 +3786,52 @@ span.place-map {
 .week-holiday.red {
   color: #ff6b6b;
 }
+
+/* "For ett år siden": quiet lines under the day's events. */
+.memories {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.memory + .memory {
+  margin-top: 8px;
+}
+
+.memory-head {
+  margin: 0 0 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.memory-event {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.memory-icon {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.5em;
+  color: var(--muted);
+}
+
+.memory-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
