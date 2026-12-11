@@ -25,6 +25,9 @@ export function easter(year: number): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+// Every red day (day off) has the same icon.
+const OFF: IconName = 'sofa';
+
 const cache = new Map<number, Map<string, Holiday>>();
 
 /** All holidays of a year, by date. */
@@ -32,23 +35,24 @@ export function holidaysOf(year: number): Map<string, Holiday> {
   const hit = cache.get(year);
   if (hit) return hit;
   const e = easter(year);
-  const day = (key: string, name: string, icon: IconName, red = true): [string, Holiday] => [key, { name, red, icon }];
+  const red = (key: string, name: string): [string, Holiday] => [key, { name, red: true, icon: OFF }];
+  const other = (key: string, name: string, icon: IconName): [string, Holiday] => [key, { name, red: false, icon }];
   const list = new Map<string, Holiday>([
-    day(`${year}-01-01`, 'Første nyttårsdag', 'sparkles'),
-    day(addDays(e, -7), 'Palmesøndag', 'egg'),
-    day(addDays(e, -3), 'Skjærtorsdag', 'egg'),
-    day(addDays(e, -2), 'Langfredag', 'egg'),
-    day(e, 'Første påskedag', 'egg'),
-    day(addDays(e, 1), 'Andre påskedag', 'egg'),
-    day(`${year}-05-01`, 'Arbeidernes dag', 'hammer'),
-    day(`${year}-05-17`, 'Grunnlovsdag', 'flag'),
-    day(addDays(e, 39), 'Kristi himmelfartsdag', 'church'),
-    day(addDays(e, 49), 'Første pinsedag', 'bird'),
-    day(addDays(e, 50), 'Andre pinsedag', 'bird'),
-    day(`${year}-12-24`, 'Julaften', 'tree-pine', false),
-    day(`${year}-12-25`, 'Første juledag', 'tree-pine'),
-    day(`${year}-12-26`, 'Andre juledag', 'tree-pine'),
-    day(`${year}-12-31`, 'Nyttårsaften', 'party-popper', false),
+    red(`${year}-01-01`, 'Første nyttårsdag'),
+    red(addDays(e, -7), 'Palmesøndag'),
+    red(addDays(e, -3), 'Skjærtorsdag'),
+    red(addDays(e, -2), 'Langfredag'),
+    red(e, 'Første påskedag'),
+    red(addDays(e, 1), 'Andre påskedag'),
+    red(`${year}-05-01`, 'Arbeidernes dag'),
+    red(`${year}-05-17`, 'Grunnlovsdag'),
+    red(addDays(e, 39), 'Kristi himmelfartsdag'),
+    red(addDays(e, 49), 'Første pinsedag'),
+    red(addDays(e, 50), 'Andre pinsedag'),
+    other(`${year}-12-24`, 'Julaften', 'tree-pine'),
+    red(`${year}-12-25`, 'Første juledag'),
+    red(`${year}-12-26`, 'Andre juledag'),
+    other(`${year}-12-31`, 'Nyttårsaften', 'party-popper'),
   ]);
   cache.set(year, list);
   return list;
