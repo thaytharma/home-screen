@@ -549,8 +549,11 @@ ul {
     object-position: 50% 30%;
   }
 
+  /* A light frost: a milky veil fades the photo a little, and its left edge melts into the page. */
   .login-backdrop::after {
-    background: rgba(0, 0, 0, 0.1);
+    background:
+      linear-gradient(90deg, rgba(11, 15, 20, 0.55), rgba(11, 15, 20, 0) 22%),
+      linear-gradient(rgba(170, 180, 195, 0.14), rgba(170, 180, 195, 0.14));
   }
 
   .login-when {
