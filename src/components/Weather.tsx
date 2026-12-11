@@ -81,11 +81,6 @@ function TempBar({ min, max, lo, hi, now }: { min: number; max: number; lo: numb
   );
 }
 
-/** The weather word, shown only when it differs from the row above; screen readers still get it. */
-function Word({ text, same }: { text: string; same: boolean }) {
-  return same ? <span className="sr-only">{text}</span> : <>{text}</>;
-}
-
 function BoardHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="card-head">
@@ -179,7 +174,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                     <span className="line hour">{hour.format(h.time)}</span>
                     <span className="destination">
                       <SymbolIcon symbol={h.symbol} />
-                      <Word text={words[i + 1]} same={words[i + 1] === words[i]} />
+                      {words[i + 1]}
                       <UvTag uv={h.uv} />
                     </span>
                     {hourRain && <RainCell mm={h.precipitation} />}
