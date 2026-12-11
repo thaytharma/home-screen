@@ -227,7 +227,9 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/\b(sats|trening|gym|yoga|pilates)\b/i, 'dumbbell', 'Trening'],
   // Forms and deadlines, before baby: "Frist barnehageplass-søknad" is paperwork.
   [/skattekort|strømavtale|forsikring|\b(avslutte|frist|registrere|søknad|pass)\b/i, 'file-text', 'Papirarbeid'],
-  [/\b(jordmor|termin|baby|babyen|barnehage|helsestasjon)/i, 'baby', 'Baby'],
+  // Pregnancy check-ups, before baby: "Jordmor @ Helsestasjon" is a check-up.
+  [/\b(jordmor|ultralyd|svangerskap|gravid|pregnancy|kontroll\s+gravid)/i, 'heart-pulse', 'Svangerskap'],
+  [/\b(termin|baby|babyen|barnehage|helsestasjon)/i, 'baby', 'Baby'],
   [/\b(lege|tannlege|psykolog|fysio)/i, 'stethoscope', 'Lege'],
   // Flybussen is a bus and Flytoget a train, so those come before the plane.
   [/\bflybuss|\bbuss(en)?\b/i, 'bus', 'Buss'],

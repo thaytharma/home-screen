@@ -193,7 +193,10 @@ describe('eventIcon', () => {
     expect(icon('T: Julelunsj med DNB', 'DNB')).toBe('utensils');
     expect(icon('T&G: Grød (kanskje)')).toBe('utensils');
     expect(icon('Julebord med Lorena', 'Basso Social')).toBe('utensils');
-    expect(icon('G: Jordmor', 'St Hanshaugen helsestasjon')).toBe('baby');
+    expect(icon('G: Jordmor', 'St Hanshaugen helsestasjon')).toBe('heart-pulse');
+    expect(icon('Ultralyd')).toBe('heart-pulse');
+    expect(icon('Baby termin')).toBe('baby');
+    expect(icon('Pregnancy Yoga', 'SATS Yoga Majorstuen')).toBe('dumbbell');
     expect(icon('Baby termin')).toBe('baby');
     expect(icon('Frist barnehageplass-søknad')).toBe('file-text');
     expect(icon('T: Endre skattekort')).toBe('file-text');
