@@ -11,14 +11,11 @@ import { type HomeConfig, refresh } from './config';
 import { SKELETON_MAX_MS, useIdle, useNow, usePolling, useSkeleton } from './hooks';
 import { useStayFresh, useWakeLock } from './lib/freshness';
 import { type LoadVault, loadVaultFile, useSession } from './lib/session';
-import { formatClock } from './lib/time';
+import { formatClock, formatDayMonth, formatWeekday } from './lib/time';
 import { airportBusActive, CALENDAR_AUTO_CLOSE_MS, dayKey, fetchCalendar, fetchPast, matchDay } from './lib/calendar';
 import { isNight, NIGHT_IDLE_MS } from './lib/night';
 import { lastCalendarDay, slug, useRoute } from './lib/route';
 import { fetchForecast, fetchNowcast, precipitationNow } from './lib/weather';
-
-const weekday = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', timeZone: 'Europe/Oslo' });
-const dayMonth = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', timeZone: 'Europe/Oslo' });
 
 type DashboardProps = { config: HomeConfig; dataKey: string; onLogout: () => void };
 
@@ -98,8 +95,8 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
                 so screen readers and the keyboard only get the clock button. */}
               <button type="button" className="clock-button" onClick={openCalendar} tabIndex={-1} aria-hidden>
                 <span className="date">
-                  <span className="weekday-name">{weekday.format(now)}</span>
-                  <span>{dayMonth.format(now)}</span>
+                  <span className="weekday-name">{formatWeekday(now)}</span>
+                  <span>{formatDayMonth(now)}</span>
                 </span>
               </button>
             </div>

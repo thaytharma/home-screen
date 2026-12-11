@@ -46,3 +46,10 @@ export function rollDirection(prev: string, next: string): 'up' | 'down' {
 export function delayMinutes(aimed: Date, expected: Date): number {
   return Math.round((expected.getTime() - aimed.getTime()) / 60_000);
 }
+
+const weekday = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', timeZone: 'Europe/Oslo' });
+const dayMonth = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', timeZone: 'Europe/Oslo' });
+/** "fredag": the weekday at the top of the main screen. */
+export const formatWeekday = (d: Date) => weekday.format(d);
+/** "11. desember": the date under the weekday. */
+export const formatDayMonth = (d: Date) => dayMonth.format(d);

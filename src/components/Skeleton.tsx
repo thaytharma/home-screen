@@ -1,3 +1,5 @@
+import { useNow } from '../hooks';
+import { formatClock, formatDayMonth, formatWeekday } from '../lib/time';
 // Loading placeholders shaped like the real views: the same cards and
 // row grid, with grey bars where the text will be. Only opacity pulses, so it is
 // cheap on the old iPad. Off with reduced motion.
@@ -41,15 +43,19 @@ export function SkeletonCard({ title, badge, label, hold = false }: CardProps) {
 
 /** The main screen before the login check is done: clock row and four cards. */
 export function SkeletonDashboard() {
+  const now = useNow();
   return (
     <main className="screen" aria-busy="true" aria-label="Åpner">
       <header className="top">
         <div className="when">
+          {/* The time and the date come from the device: they show at once, never as bars. */}
           <div className="top-row sk-static">
-            <span className="sk sk-clock" />
+            <time className="clock" dateTime={now.toISOString()}>
+              {formatClock(now)}
+            </time>
             <span className="date">
-              <span className="sk sk-date" />
-              <span className="sk sk-date short" />
+              <span className="weekday-name">{formatWeekday(now)}</span>
+              <span>{formatDayMonth(now)}</span>
             </span>
           </div>
         </div>

@@ -2492,21 +2492,6 @@ span.place-map {
   height: 0.8em;
 }
 
-.sk-clock {
-  width: 3.2em;
-  height: max(1.8rem, min(4vw, 2.6rem));
-}
-
-.sk-date {
-  width: 5em;
-  height: 0.8em;
-  margin-top: 4px;
-}
-
-.sk-date.short {
-  width: 6.5em;
-}
-
 .sk-static {
   cursor: default;
 }
