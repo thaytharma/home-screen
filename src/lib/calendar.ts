@@ -349,7 +349,7 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   // Gabbie's work trips ("MV Stavanger"), but not "MV med kontoret".
   [/\bMV (?!med\b)/, 'luggage', 'Jobbreise'],
   [
-    /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|hente mat|takeaway|tgtg|too good to go|\b(kfc|restaurant|pizza|sushi|taco|burger)\b/i,
+    /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|takeaway|tgtg|too good to go|\b(kfc|restaurant|pizza|sushi|taco|burger)\b/i,
     'utensils',
     'Mat',
   ],
@@ -379,19 +379,19 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
     'Håndverker',
   ],
   [/visning|nøkkel|nøklene|flytte|verdivurdering|overtakelse/i, 'key-round', 'Bolig'],
-  [/hente bilen|\bbil(en)?\b|hertz|\bbolt\b|taxi|uber|leiebil/i, 'car', 'Bil'],
+  [/\bbil(en)?\b|hertz|\bbolt\b|taxi|uber|leiebil/i, 'car', 'Bil'],
   [
-    /ikea|jollyroom|\b(power|hth|storo|strømmen|garderobe)\b|david andersen|kjøpe|bestille|handle|shopping|\bdress\b|hente ring|boozt|\bretur\b/i,
+    /ikea|jollyroom|\b(power|hth|storo|strømmen|garderobe)\b|david andersen|kjøpe|bestille|handle|shopping|\bdress\b|boozt|\bretur\b/i,
     'shopping-bag',
     'Handle',
   ],
   // "Med Bianca", "foreldre på besøk", "Hos Lorena".
   [/\bm19\b|tharma\/malar|besøk|foreldre|familie|(^|:)\s*(med|hos)\s|\bhos\b/i, 'users', 'Besøk'],
-  [/madrass|juletre|rydde|vaske|støvsug|dugnad|hente ved|\b(hjemme|hjem|seng)\b/i, 'house', 'Hjemme'],
+  [/madrass|juletre|rydde|vaske|støvsug|dugnad|\b(hjemme|hjem|seng)\b/i, 'house', 'Hjemme'],
   // The camera emoji in a title, written as code so the source has no emoji.
   [/\uD83D\uDCF7|\bfoto/i, 'camera', 'Foto'],
   // Picking something up ("Hente teppe", "Jakob henter sengen"), when nothing above fits.
-  [/^(\s*[^:]{1,20}:)?\s*hente\b|\bhenter\b/i, 'package', 'Hente'],
+  [/\bhenter?\b/i, 'package', 'Hente'],
   // Series to watch.
   [/squid game|\bsilo\b|\bspillet\b|laste ned|forræder|netflix|\bhbo\b|\bserie(n)?\b/i, 'tv', 'TV'],
 ];
@@ -399,10 +399,21 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
 /** The icon for events that match no kind. */
 export const DEFAULT_EVENT_ICON: { icon: IconName; label: string } = { icon: 'calendar', label: 'Avtale' };
 
+// "Hente X": what is picked up decides the icon, before the other kinds ("Hente bil / babyseng"
+// is the car). Anything else falls through to the kinds above, and at last to the parcel.
+const PICKUPS: [RegExp, IconName, string][] = [
+  [/^\s*(bil(en)?|leiebil(en)?)\b/i, 'car', 'Bil'],
+  [/^\s*(mat(en)?|tgtg)\b/i, 'utensils', 'Mat'],
+  [/^\s*(ved(en)?)\b/i, 'house', 'Hjemme'],
+  [/^\s*((gifte)?ring(en)?)\b/i, 'shopping-bag', 'Handle'],
+];
+
 /** The icon and its name for an event, or null. */
 export function eventIcon(e: Pick<CalendarEvent, 'title' | 'location'>): { icon: IconName; label: string } | null {
   const text = `${e.title} ${e.location ?? ''}`;
-  const hit = EVENT_ICONS.find(([re]) => re.test(text));
+  const picked = /\bhenter?\b(.*)/i.exec(e.title)?.[1];
+  const hit =
+    (picked !== undefined && PICKUPS.find(([re]) => re.test(picked))) || EVENT_ICONS.find(([re]) => re.test(text));
   return hit ? { icon: hit[1], label: hit[2] } : null;
 }
 

@@ -329,6 +329,24 @@ describe('eventIcon', () => {
     expect(icon('\uD83D\uDCF7 12 months')).toBe('camera');
   });
 
+  it('gives a pickup the icon of what is picked up, else the parcel', () => {
+    expect(icon('T: Hente pakke')).toBe('package');
+    expect(icon('T&G: Hente stuebord')).toBe('package');
+    expect(icon('G: Hente bilen')).toBe('car');
+    expect(icon('T&G: Hente leiebil')).toBe('car');
+    expect(icon('T&G: Hente bil / babyseng')).toBe('car');
+    expect(icon('T&G: Itineri Sicily (Hente bil)')).toBe('car');
+    expect(icon('Gabbie: hente mat')).toBe('utensils');
+    expect(icon('G: Hente TGTG')).toBe('utensils');
+    expect(icon('T: Hente ved')).toBe('house');
+    expect(icon('T&G: Hente giftering')).toBe('shopping-bag');
+    // What is picked up can still match a kind: "dress" is shopping, "Babybox" is baby.
+    expect(icon('Thay: Hente dress')).toBe('shopping-bag');
+    expect(icon('T: Hente Babybox/Kiwipakke')).toBe('baby');
+    // Someone else picks up: the parcel, not a car.
+    expect(icon('Jakob henter sengen')).toBe('package');
+  });
+
   it('gives calls the phone', () => {
     expect(icon('Ringe legen')).toBe('phone');
     expect(icon('T: Ring mamma')).toBe('phone');
