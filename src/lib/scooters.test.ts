@@ -94,6 +94,21 @@ describe('scooters', () => {
     expect(toScooters(out, home)[0]).toMatchObject({ operator: 'voi', start: 10, perMin: 2.5, rangeKm: 12 });
   });
 
+  it('keeps scooters out to the given range when zoomed out', () => {
+    const bike = (id: string, dLat: number) => ({
+      bike_id: id,
+      lat: home.lat + dLat,
+      lon: home.lon,
+      is_reserved: false,
+      is_disabled: false,
+    });
+    // About 110 m, 440 m and 1.1 km north.
+    const bikes = [bike('near', 0.001), bike('mid', 0.004), bike('far', 0.01)];
+    expect(feedVehicles('rydeoslo', bikes, [], [], home).map((v) => v.id)).toEqual(['near']);
+    expect(feedVehicles('rydeoslo', bikes, [], [], home, 500).map((v) => v.id)).toEqual(['near', 'mid']);
+    expect(feedVehicles('rydeoslo', bikes, [], [], home, 1000).map((v) => v.id)).toEqual(['near', 'mid']);
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.useRealTimers();

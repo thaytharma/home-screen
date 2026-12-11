@@ -410,6 +410,11 @@ export const ICONS = {
     ],
     ['circle', { cx: '12', cy: '12', r: '3' }],
   ],
+  plus: [
+    ['path', { d: 'M5 12h14' }],
+    ['path', { d: 'M12 5v14' }],
+  ],
+  minus: [['path', { d: 'M5 12h14' }]],
   search: [
     ['path', { d: 'm21 21-4.34-4.34' }],
     ['circle', { cx: '11', cy: '11', r: '8' }],

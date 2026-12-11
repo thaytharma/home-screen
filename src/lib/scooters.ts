@@ -5,8 +5,15 @@ import { DIRECTIONS } from './weather';
 
 const ENDPOINT = 'https://api.entur.io/mobility/v2/graphql';
 const CLIENT_NAME = 'thaytharma-home-screen';
-/** How far from home to look, in metres. */
+/** How far from home to look, in metres, at the start. */
 export const SCOOTER_RANGE_M = 250;
+
+/** The map's zoom steps: each step out doubles the range, so more scooters show. */
+export const SCOOTER_ZOOMS = [
+  { zoom: 16, range: 250 },
+  { zoom: 15, range: 500 },
+  { zoom: 14, range: 1000 },
+] as const;
 export const SCOOTER_REFRESH_MS = 60_000;
 
 export type Operator = { name: string; colour: string };
@@ -45,7 +52,7 @@ type RawVehicle = {
 };
 
 const QUERY = `query Scooters($lat: Float!, $lon: Float!, $range: Int!) {
-  vehicles(lat: $lat, lon: $lon, range: $range, count: 300, formFactors: [SCOOTER, SCOOTER_STANDING]) {
+  vehicles(lat: $lat, lon: $lon, range: $range, count: 1500, formFactors: [SCOOTER, SCOOTER_STANDING]) {
     id lat lon isReserved isDisabled currentRangeMeters
     system { id }
     pricingPlan { price perMinPricing { rate interval } }
@@ -99,23 +106,27 @@ export function toScooters(raw: RawVehicle[], home: Point): Scooter[] {
 // so the GraphQL request fails there. The plain GBFS feeds need no preflight: use them instead.
 let useFeeds = false;
 
-export async function fetchScooters(home: Point, signal?: AbortSignal): Promise<Scooter[]> {
-  if (useFeeds) return fetchFromFeeds(home, signal);
+export async function fetchScooters(
+  home: Point,
+  signal?: AbortSignal,
+  range: number = SCOOTER_RANGE_M,
+): Promise<Scooter[]> {
+  if (useFeeds) return fetchFromFeeds(home, signal, range);
   try {
-    return await fetchFromGraphql(home, signal);
+    return await fetchFromGraphql(home, signal, range);
   } catch (error) {
     // A blocked request is a TypeError; a stop or a server error is not.
     if (!(error instanceof TypeError) || signal?.aborted) throw error;
     useFeeds = true;
-    return fetchFromFeeds(home, signal);
+    return fetchFromFeeds(home, signal, range);
   }
 }
 
-async function fetchFromGraphql(home: Point, signal?: AbortSignal): Promise<Scooter[]> {
+async function fetchFromGraphql(home: Point, signal: AbortSignal | undefined, range: number): Promise<Scooter[]> {
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'ET-Client-Name': CLIENT_NAME },
-    body: JSON.stringify({ query: QUERY, variables: { lat: home.lat, lon: home.lon, range: SCOOTER_RANGE_M } }),
+    body: JSON.stringify({ query: QUERY, variables: { lat: home.lat, lon: home.lon, range } }),
     signal,
   });
   if (!res.ok) throw new Error(`Entur ${res.status}`);
@@ -178,6 +189,7 @@ export function feedVehicles(
   types: FeedType[],
   plans: FeedPlan[],
   home: Point,
+  range: number = SCOOTER_RANGE_M,
 ): RawVehicle[] {
   const typeById: Record<string, FeedType> = {};
   for (const t of types) typeById[t.vehicle_type_id] = t;
@@ -187,7 +199,7 @@ export function feedVehicles(
   for (const b of bikes) {
     const type = b.vehicle_type_id ? typeById[b.vehicle_type_id] : undefined;
     if (type && !type.form_factor.startsWith('scooter')) continue;
-    if (distanceM(home, b) > SCOOTER_RANGE_M) continue;
+    if (distanceM(home, b) > range) continue;
     const planId = b.pricing_plan_id ?? type?.default_pricing_plan_id;
     const plan = planId ? planById[planId] : undefined;
     out.push({
@@ -204,12 +216,12 @@ export function feedVehicles(
   return out;
 }
 
-async function fetchFromFeeds(home: Point, signal?: AbortSignal): Promise<Scooter[]> {
+async function fetchFromFeeds(home: Point, signal: AbortSignal | undefined, range: number): Promise<Scooter[]> {
   const lists = await Promise.all(
     FEED_SYSTEMS.map(async (system) => {
       const info = await infoOf(system);
       const status = await getJson<{ data: { bikes: FeedBike[] } }>(`${FEEDS}/${system}/free_bike_status`, signal);
-      return feedVehicles(system, status.data.bikes, info.types, info.plans, home);
+      return feedVehicles(system, status.data.bikes, info.types, info.plans, home, range);
     }),
   );
   return toScooters(([] as RawVehicle[]).concat(...lists), home);

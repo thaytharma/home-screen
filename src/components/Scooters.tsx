@@ -8,8 +8,8 @@ import {
   OPERATORS,
   priceText,
   fetchScooters,
-  SCOOTER_RANGE_M,
   SCOOTER_REFRESH_MS,
+  SCOOTER_ZOOMS,
   type Scooter,
   walkMinutes,
 } from '../lib/scooters';
@@ -29,12 +29,16 @@ type Props = { home: Point; place: string; onClose: () => void };
 export function ScootersFull({ home, place, onClose }: Props) {
   // Only polled while the view is open: the main screen does not need it.
   const { lat, lon } = home;
-  const load = useCallback((signal: AbortSignal) => fetchScooters({ lat, lon }, signal), [lat, lon]);
+  // Zoom out to see further: the range follows the map, so the dots fill what you see.
+  const [level, setLevel] = useState(0);
+  const { zoom, range } = SCOOTER_ZOOMS[level];
+  const load = useCallback((signal: AbortSignal) => fetchScooters({ lat, lon }, signal, range), [lat, lon, range]);
   const { data, error } = usePolling<Scooter[]>(load, SCOOTER_REFRESH_MS);
   const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
   const list = useRef<HTMLOListElement>(null);
   useFlip(list);
-  useAutoClose(onClose, STOP_AUTO_CLOSE_MS);
+  // A zoom tap starts the auto-close timer again, so the view stays open while in use.
+  useAutoClose(onClose, STOP_AUTO_CLOSE_MS, level);
 
   // A tap on an operator shows only its scooters; a second tap shows all again, like the calendar legend.
   const [only, setOnly] = useState<string | null>(null);
@@ -137,16 +141,36 @@ export function ScootersFull({ home, place, onClose }: Props) {
         <section className="card board scooter-map-card" aria-label="Kart">
           <header className="card-head">
             <h2>{place}</h2>
-            <span className="walk">innen {SCOOTER_RANGE_M} m</span>
+            <span className="walk">innen {range < 1000 ? `${range} m` : `${range / 1000} km`}</span>
           </header>
-          <PlaceMap
-            point={home}
-            zoom={16}
-            className="scooter-map"
-            attribution
-            markers={markers}
-            pending={!data && !error}
-          />
+          <div className="scooter-map-wrap">
+            <PlaceMap
+              point={home}
+              zoom={zoom}
+              className="scooter-map"
+              attribution
+              markers={markers}
+              pending={!data && !error}
+            />
+            <div className="map-zoom" role="group" aria-label="Zoom">
+              <button
+                type="button"
+                className="pill round"
+                disabled={level === 0}
+                onClick={() => setLevel((l) => Math.max(0, l - 1))}
+              >
+                <Icon name="plus" label="Zoom inn" />
+              </button>
+              <button
+                type="button"
+                className="pill round"
+                disabled={level === SCOOTER_ZOOMS.length - 1}
+                onClick={() => setLevel((l) => Math.min(SCOOTER_ZOOMS.length - 1, l + 1))}
+              >
+                <Icon name="minus" label="Zoom ut" />
+              </button>
+            </div>
+          </div>
           {prices.length > 0 && (
             <ul className="scooter-prices" aria-label="Priser">
               {prices.map((p) => (
