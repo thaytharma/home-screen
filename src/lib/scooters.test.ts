@@ -9,6 +9,7 @@ import {
   formatRange,
   operatorOf,
   priceText,
+  scooterZoom,
   toScooters,
   walkMinutes,
 } from './scooters';
@@ -92,6 +93,13 @@ describe('scooters', () => {
     expect(out.map((v) => v.id)).toEqual(['a']);
     expect(out[0].pricingPlan).toEqual({ price: 10, perMinPricing: [{ rate: 2.5, interval: 1 }] });
     expect(toScooters(out, home)[0]).toMatchObject({ operator: 'voi', start: 10, perMin: 2.5, rangeKm: 12 });
+  });
+
+  it('maps the range to a map zoom: 250 m is z16, each doubling one step out', () => {
+    expect(scooterZoom(250)).toBe(16);
+    expect(scooterZoom(500)).toBe(15);
+    expect(scooterZoom(1000)).toBe(14);
+    expect(scooterZoom(100)).toBeCloseTo(17.32, 2);
   });
 
   it('keeps scooters out to the given range when zoomed out', () => {

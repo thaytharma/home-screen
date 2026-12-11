@@ -8,8 +8,12 @@ import {
   OPERATORS,
   priceText,
   fetchScooters,
+  SCOOTER_RANGE_M,
+  SCOOTER_RANGE_MAX_M,
+  SCOOTER_RANGE_MIN_M,
+  SCOOTER_RANGE_STEP_M,
   SCOOTER_REFRESH_MS,
-  SCOOTER_ZOOMS,
+  scooterZoom,
   type Scooter,
   walkMinutes,
 } from '../lib/scooters';
@@ -29,20 +33,24 @@ type Props = { home: Point; place: string; onClose: () => void };
 export function ScootersFull({ home, place, onClose }: Props) {
   // Only polled while the view is open: the main screen does not need it.
   const { lat, lon } = home;
-  // Zoom out to see further: the range follows the map, so the dots fill what you see.
-  const [level, setLevel] = useState(0);
-  const { zoom, range } = SCOOTER_ZOOMS[level];
-  const load = useCallback((signal: AbortSignal) => fetchScooters({ lat, lon }, signal, range), [lat, lon, range]);
+  // Zoom changes the range, and the map follows it so the dots fill what you see.
+  // One fetch covers the widest range; a zoom tap only filters, so it needs no new download.
+  const [range, setRange] = useState(SCOOTER_RANGE_M);
+  const zoom = scooterZoom(range);
+  const load = useCallback(
+    (signal: AbortSignal) => fetchScooters({ lat, lon }, signal, SCOOTER_RANGE_MAX_M),
+    [lat, lon],
+  );
   const { data, error } = usePolling<Scooter[]>(load, SCOOTER_REFRESH_MS);
   const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
   const list = useRef<HTMLOListElement>(null);
   useFlip(list);
   // A zoom tap starts the auto-close timer again, so the view stays open while in use.
-  useAutoClose(onClose, STOP_AUTO_CLOSE_MS, level);
+  useAutoClose(onClose, STOP_AUTO_CLOSE_MS, range);
 
   // A tap on an operator shows only its scooters; a second tap shows all again, like the calendar legend.
   const [only, setOnly] = useState<string | null>(null);
-  const found = data ?? [];
+  const found = (data ?? []).filter((s) => s.distance <= range);
   const all = only ? found.filter((s) => s.operator === only) : found;
   const counts = Object.keys(OPERATORS).map((key) => ({ key, count: found.filter((s) => s.operator === key).length }));
   const prices = Object.keys(OPERATORS)
@@ -156,16 +164,16 @@ export function ScootersFull({ home, place, onClose }: Props) {
               <button
                 type="button"
                 className="pill round"
-                disabled={level === 0}
-                onClick={() => setLevel((l) => Math.max(0, l - 1))}
+                disabled={range <= SCOOTER_RANGE_MIN_M}
+                onClick={() => setRange((r) => Math.max(SCOOTER_RANGE_MIN_M, r - SCOOTER_RANGE_STEP_M))}
               >
                 <Icon name="plus" label="Zoom inn" />
               </button>
               <button
                 type="button"
                 className="pill round"
-                disabled={level === SCOOTER_ZOOMS.length - 1}
-                onClick={() => setLevel((l) => Math.min(SCOOTER_ZOOMS.length - 1, l + 1))}
+                disabled={range >= SCOOTER_RANGE_MAX_M}
+                onClick={() => setRange((r) => Math.min(SCOOTER_RANGE_MAX_M, r + SCOOTER_RANGE_STEP_M))}
               >
                 <Icon name="minus" label="Zoom ut" />
               </button>

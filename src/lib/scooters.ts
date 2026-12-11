@@ -8,12 +8,15 @@ const CLIENT_NAME = 'thaytharma-home-screen';
 /** How far from home to look, in metres, at the start. */
 export const SCOOTER_RANGE_M = 250;
 
-/** The map's zoom steps: each step out doubles the range, so more scooters show. */
-export const SCOOTER_ZOOMS = [
-  { zoom: 16, range: 250 },
-  { zoom: 15, range: 500 },
-  { zoom: 14, range: 1000 },
-] as const;
+/** The zoom buttons step the range from 100 m to 1 km, 50 m a tap. */
+export const SCOOTER_RANGE_MIN_M = 100;
+export const SCOOTER_RANGE_MAX_M = 1000;
+export const SCOOTER_RANGE_STEP_M = 50;
+
+/** The map zoom that shows the range: 250 m is z16, each doubling one step out. Fractional. */
+export function scooterZoom(range: number): number {
+  return 16 - Math.log2(range / SCOOTER_RANGE_M);
+}
 export const SCOOTER_REFRESH_MS = 60_000;
 
 export type Operator = { name: string; colour: string };

@@ -2198,6 +2198,13 @@ ul {
   background: #1c2430;
 }
 
+/* The tile layer sits in the middle; a fractional zoom scales it (transform only). */
+.place-tiles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
 .place-map img {
   position: absolute;
   width: 256px;
