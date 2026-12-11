@@ -220,8 +220,7 @@ export function peopleByDay(events: CalendarEvent[]): Map<string, (Who | 'other'
 // A line icon for the kind of event, from words in the title or place. First match
 // wins, so the order matters: "Julelunsj @ DNB" is food, not the office.
 const EVENT_ICONS: [RegExp, IconName, string][] = [
-  // The Red Devils' trident.
-  [/^\s*MU\s*:/i, 'trident', 'Manchester United-kamp'],
+  [/^\s*MU\s*:/i, 'football', 'Manchester United-kamp'],
   [/^\s*NOR\s*:|\bfotball/i, 'football', 'Fotballkamp'],
   [/\b(bursdag|burdag|birthday|bday)/i, 'cake', 'Bursdag'],
   [/\b(sats|trening|gym|yoga|pilates)\b/i, 'dumbbell', 'Trening'],

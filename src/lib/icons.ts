@@ -294,10 +294,6 @@ export const ICONS = {
     ['path', { d: 'M12 7l4.76 3.45l-1.76 5.55h-6l-1.76 -5.55l4.76 -3.45' }],
     ['path', { d: 'M12 7v-4m3 13l2.5 3m-.74 -8.55l3.74 -1.45m-11.44 7.05l-2.56 2.95m.74 -8.55l-3.74 -1.45' }],
   ],
-  trident: [
-    ['path', { d: 'M3 6l2 -2v3a7 7 0 0 0 14 0v-3l2 2' }],
-    ['path', { d: 'M12 21v-18l-2 2m4 0l-2 -2' }],
-  ],
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;

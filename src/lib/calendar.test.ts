@@ -177,7 +177,7 @@ describe('eventIcon', () => {
     expect(icon('T: Psykolog (dobbel)')).toBe('stethoscope');
     expect(icon('T: Fysioterapi', 'Nemus Bislett AS')).toBe('stethoscope');
     expect(icon('G: Fysio')).toBe('stethoscope');
-    expect(icon('MU: Palace vs Man Utd', 'Selhurst Park')).toBe('trident');
+    expect(icon('MU: Palace vs Man Utd', 'Selhurst Park')).toBe('football');
     expect(icon('NOR: Norge vs England')).toBe('football');
     expect(icon('Fotball med gutta')).toBe('football');
     expect(icon('T&G: Flybussen')).toBe('bus');
