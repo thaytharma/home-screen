@@ -11,11 +11,11 @@ export const SCOOTER_REFRESH_MS = 60_000;
 
 export type Operator = { name: string; colour: string; text: string };
 
-// Colours only tell the operators apart on the map and the badges.
+// Brand colours, sampled from each app icon: Ryde lime, Bolt dark green.
 export const OPERATORS: Record<string, Operator> = {
   voi: { name: 'Voi', colour: '#f26961', text: '#fff' },
-  ryde: { name: 'Ryde', colour: '#ffd23f', text: '#111' },
-  bolt: { name: 'Bolt', colour: '#34d186', text: '#111' },
+  ryde: { name: 'Ryde', colour: '#76e04e', text: '#111' },
+  bolt: { name: 'Bolt', colour: '#2a9a62', text: '#fff' },
 };
 
 export type Scooter = {
