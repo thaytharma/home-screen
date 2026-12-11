@@ -205,6 +205,13 @@ describe('eventIcon', () => {
     expect(icon('Volleyball')).toBe('volleyball');
     expect(icon('Sandvolleyball')).toBe('volleyball');
     expect(icon('Volley i parken')).toBe('volleyball');
+    expect(icon('Fri')).toBe('tree-palm');
+    expect(icon('Fri fra jobb')).toBe('tree-palm');
+    expect(icon('Fridag')).toBe('tree-palm');
+    expect(icon('Ferie')).toBe('tree-palm');
+    expect(icon('Sommerferie')).toBe('tree-palm');
+    expect(icon('Frist barnehageplass-søknad')).toBe('file-text');
+    expect(icon('Frisør')).toBe(null);
     expect(icon('Baby termin')).toBe('baby');
     expect(icon('Frist barnehageplass-søknad')).toBe('file-text');
     expect(icon('T: Endre skattekort')).toBe('file-text');

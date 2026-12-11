@@ -239,8 +239,13 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/\bflytog|\b(tog|toget|train)\b/i, 'train', 'Tog'],
   [/\b(fly|flyet|flight|flyreise|flytur)\b|\bgardermoen\b/i, 'plane', 'Fly'],
   [/frokost|lunsj|brunsj|middag|grød|julebord|\b(kfc|restaurant|pizza|sushi)\b/i, 'utensils', 'Mat'],
+  // Days off, before the office: "Fri fra jobb" is a day off.
+  [
+    /\b(fri|fridag|friuke|ferie|feriedag|sommerferie|vinterferie|høstferie|juleferie|påskeferie|vacation|holiday)\b/i,
+    'tree-palm',
+    'Fri',
+  ],
   [/\b(kontor|kontoret|jobb|office|dnb)\b/i, 'building', 'Kontoret'],
-  [/\b(ferie|vacation|holiday)\b/i, 'tree-palm', 'Ferie'],
   [/konsert|pre-sales?|billett|\bticket/i, 'ticket', 'Billetter'],
   // "Med Bianca", "foreldre på besøk".
   [/besøk|foreldre|(^|:)\s*med\s/i, 'users', 'Besøk'],
