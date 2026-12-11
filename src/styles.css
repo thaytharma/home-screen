@@ -1209,8 +1209,9 @@ ul {
     background: #d5dbe2;
   }
 
+  /* Fainter than the picked day, so a hovered row next to it does not merge with it. */
   .week-day:hover {
-    background: var(--line);
+    background: rgba(255, 255, 255, 0.03);
     cursor: pointer;
   }
 
@@ -1335,6 +1336,8 @@ ul {
   align-items: center;
   width: 100%;
   min-width: 0;
+  /* A small margin keeps the fill off the row lines, so two filled rows never touch. */
+  margin: 3px 0;
   padding: 2px 6px 2px 0;
   border: 0;
   border-radius: 12px;
