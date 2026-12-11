@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 're
 import type { CalendarEvent } from './lib/calendar';
 import { fetchJourney, type Journey, wantsJourney } from './lib/journey';
 import { locate, type Point } from './lib/places';
+import { fetchTripPages, savedTripPages, type TripPage } from './lib/trips';
 import { fetchEventWeather, type WeatherPoint, wantsEventWeather } from './lib/weather';
 
 /**
@@ -186,6 +187,21 @@ export function useFlip(ref: RefObject<HTMLElement | null>): void {
     }
     last.current = now;
   });
+}
+
+/** The trip pages of tharmapalan.com/trips: the saved list at once, then a fresh one. */
+export function useTripPages(): TripPage[] {
+  const [pages, setPages] = useState<TripPage[]>(savedTripPages);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetchTripPages(ctrl.signal)
+      .then(setPages)
+      .catch(() => {
+        // Offline or not deployed: keep the saved list.
+      });
+    return () => ctrl.abort();
+  }, []);
+  return pages;
 }
 
 /** The map point of an event: from the calendar app, else a search for the place. */

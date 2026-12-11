@@ -164,3 +164,64 @@ export function untilText(start: string, today: string): string {
   const days = Math.round((Date.parse(start) - Date.parse(today)) / 864e5);
   return days === 1 ? 'i morgen' : `om ${days} dager`;
 }
+
+// The trip pages on tharmapalan.com/trips (built by personal-trips as trips.json). A calendar
+// trip on the same days gets the page's name and link. A page trip with no legs in the
+// calendar (older trips) becomes a trip of its own, so its days and memories show it too.
+
+export type TripPage = { title: string; url: string; start: string; end: string };
+
+const PAGES_URL = '/trips/trips.json';
+const PAGES_KEY = 'home-screen:trip-pages';
+
+export function savedTripPages(): TripPage[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(PAGES_KEY) ?? '[]');
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchTripPages(signal?: AbortSignal): Promise<TripPage[]> {
+  const res = await fetch(PAGES_URL, { signal, cache: 'no-cache' });
+  if (!res.ok) throw new Error(`trips.json ${res.status}`);
+  const list = (await res.json()) as TripPage[];
+  const pages = list.filter((p) => p && p.title && p.url && /^\d{4}-\d{2}-\d{2}$/.test(p.start) && p.end >= p.start);
+  try {
+    localStorage.setItem(PAGES_KEY, JSON.stringify(pages));
+  } catch {
+    // Full storage: the list is only kept for the next start.
+  }
+  return pages;
+}
+
+/** "Sri Lanka 2023" → "Sri Lanka". */
+const pageName = (title: string) => title.replace(/\s+\d{4}$/, '');
+
+/** The calendar trips with their page name and link, and the page trips the calendar has no legs for. */
+export function linkTrips(found: CalendarEvent[], pages: TripPage[]): CalendarEvent[] {
+  const used = new Set<TripPage>();
+  const linked = found.map((t) => {
+    const [first, last] = span(t);
+    const page = pages.find((p) => p.start <= last && p.end >= first);
+    if (!page) return t;
+    used.add(page);
+    const tag = /^(T|G|T&G): /.exec(t.title)?.[0] ?? TAG.both;
+    return { ...t, title: `${tag}${pageName(page.title)}`, url: page.url };
+  });
+  const extra = pages
+    .filter((p) => !used.has(p))
+    .map(
+      (p): CalendarEvent => ({
+        id: `trip-page-${p.url}`,
+        title: `${TAG.both}${pageName(p.title)}`,
+        url: p.url,
+        start: p.start,
+        end: addDays(p.end, 1),
+        allDay: true,
+        trip: true,
+      }),
+    );
+  return [...linked, ...extra];
+}

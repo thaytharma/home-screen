@@ -1,5 +1,5 @@
 import type { CalendarEvent } from './calendar';
-import { findTrips, parseLeg, tripDayText, untilText } from './trips';
+import { findTrips, linkTrips, parseLeg, tripDayText, untilText } from './trips';
 
 let n = 0;
 const leg = (title: string, start: string, hours = 2): CalendarEvent => ({
@@ -73,5 +73,43 @@ describe('trips', () => {
     expect(tripDayText(t, '2026-05-11')).toBe('dag 3 av 7');
     expect(untilText('2026-05-09', '2026-05-08')).toBe('i morgen');
     expect(untilText('2026-05-09', '2026-04-16')).toBe('om 23 dager');
+  });
+});
+
+describe('trip pages', () => {
+  const pages = [
+    { title: 'Roma 2026', url: 'https://example.com/trips/2026/roma/', start: '2026-05-09', end: '2026-05-15' },
+    { title: 'Gamle 2019', url: 'https://example.com/trips/2019/gamle/', start: '2019-03-01', end: '2019-03-04' },
+  ];
+
+  it('names and links a calendar trip on the same days, and adds the trips with no legs', () => {
+    const found = findTrips([
+      leg('T&G: Oslo-Rom', '2026-05-09T09:00:00+02:00'),
+      leg('T&G: Rom-Oslo', '2026-05-15T18:00:00+02:00'),
+    ]);
+    const [rome, old] = linkTrips(found, pages);
+    expect([rome.title, rome.url, rome.start, rome.trip]).toEqual([
+      'T&G: Roma',
+      'https://example.com/trips/2026/roma/',
+      '2026-05-09',
+      true,
+    ]);
+    expect(rome.notes).toBeTruthy();
+    expect([old.title, old.start, old.end, old.allDay, old.trip]).toEqual([
+      'T&G: Gamle',
+      '2019-03-01',
+      '2019-03-05',
+      true,
+      true,
+    ]);
+  });
+
+  it('keeps a calendar trip with no page as it is', () => {
+    const found = findTrips([
+      leg('G: Oslo-Bergen', '2026-08-01T09:00:00+02:00'),
+      leg('G: Bergen-Oslo', '2026-08-03T18:00:00+02:00'),
+    ]);
+    expect(linkTrips(found, [])).toEqual(found);
+    expect(linkTrips(found, pages).find((t) => t.title === 'G: Bergen')?.url).toContain('tharmapalan.com/trips/');
   });
 });

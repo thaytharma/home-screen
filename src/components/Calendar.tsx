@@ -8,6 +8,7 @@ import {
   useMedia,
   useNow,
   usePlace,
+  useTripPages,
   useSkeleton,
 } from '../hooks';
 import { type Point, placeName } from '../lib/places';
@@ -17,7 +18,7 @@ import { holidayOn } from '../lib/holidays';
 import { searchEvents } from '../lib/search';
 import { yearStats } from '../lib/year';
 import { type Memory, memoriesOn, titleCounts, yearsAgoText } from '../lib/memories';
-import { findTrips, tripDayText, untilText } from '../lib/trips';
+import { findTrips, linkTrips, tripDayText, untilText } from '../lib/trips';
 import { EventDetail } from './EventDetail';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
@@ -154,7 +155,12 @@ export function Calendar({
     [past, data],
   );
   // Each trip (leg out to leg home) shows as one all-day event over its days.
-  const withTrips = useMemo(() => [...allEvents, ...findTrips(allEvents)], [allEvents]);
+  // The trip pages on tharmapalan.com/trips give the trips their name and link.
+  const tripPages = useTripPages();
+  const withTrips = useMemo(
+    () => [...allEvents, ...linkTrips(findTrips(allEvents), allEvents.length ? tripPages : [])],
+    [allEvents, tripPages],
+  );
   const events = useMemo(() => filterEvents(withTrips, only, sub), [withTrips, only, sub]);
   const people = useMemo(() => peopleByDay(events), [events]);
   const byDay = useMemo(() => eventsByDay(events), [events]);

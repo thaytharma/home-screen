@@ -88,7 +88,13 @@ export default defineConfig(({ command, mode }) => ({
   build: { outDir: 'build', target: ['es2017', 'safari12'], cssTarget: ['safari12'] },
   // Local work: pnpm dev serves on the same port as the preview, with hot reload,
   // so a saved change shows at http://localhost:4173/hjem/ without a refresh.
-  server: { port: 4173, strictPort: true, open: '/hjem/' },
+  server: {
+    port: 4173,
+    strictPort: true,
+    open: '/hjem/',
+    // The trip list lives on the live site (built by personal-trips).
+    proxy: { '/trips/trips.json': { target: 'https://tharmapalan.com', changeOrigin: true } },
+  },
   test: {
     globals: true,
     environment: 'jsdom',
