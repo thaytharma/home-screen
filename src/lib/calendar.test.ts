@@ -207,6 +207,15 @@ describe('eventIcon', () => {
 
   it('finds the kind of event in the title or the place', () => {
     expect(icon('Devika sin bursdag')).toBe('cake');
+    expect(icon('Hente pakke')).toBe('package');
+    expect(icon('Returnere lampe')).toBe('package');
+    expect(icon('T&G: Retur av Vanbruun')).toBe('package');
+    expect(icon('Levering av spisebord')).toBe('package');
+    expect(icon('Hente teppe')).toBe('package');
+    expect(icon('Jakob henter sengen')).toBe('package');
+    expect(icon('Hente bilen')).toBe('car');
+    expect(icon('Hente mat (Jaffna)')).toBe('utensils');
+    expect(icon('Pakke bager til sykehuset')).toBe('luggage');
     expect(icon('Gabbie: MV Stavanger')).toBe('luggage');
     expect(icon('MV med kontoret')).toBe('building');
     expect(icon('Thay&Gabbie: Cabin trip', 'Kragerø')).toBe('luggage');

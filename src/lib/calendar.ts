@@ -291,6 +291,13 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
     'circle-check',
     'Påminnelse',
   ],
+  // Parcels, returns and deliveries, before food and the rest: "Levering av spisebord" is a delivery.
+  // "Pakke bager" is packing for a trip.
+  [
+    /\bpakke(r|n)?\b(?! bag)|\b(retur|returnere|returnering|levering)\b|posten|postnord|helthjem|instabox|budbee|porterbuddy/i,
+    'package',
+    'Pakke',
+  ],
   // Other ball sports before football: "Volleyball-kamp" is volleyball.
   [/tennis/i, 'tennis-ball', 'Tennis'],
   [/volleyball|volleyb|\bvolley\b/i, 'volleyball', 'Volleyball'],
@@ -338,7 +345,7 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   // Gabbie's work trips ("MV Stavanger"), but not "MV med kontoret".
   [/\bMV (?!med\b)/, 'luggage', 'Jobbreise'],
   [
-    /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|hente mat|takeaway|\b(kfc|restaurant|pizza|sushi|taco|burger)\b/i,
+    /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|hente mat|takeaway|tgtg|too good to go|\b(kfc|restaurant|pizza|sushi|taco|burger)\b/i,
     'utensils',
     'Mat',
   ],
@@ -374,12 +381,13 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
     'shopping-bag',
     'Handle',
   ],
-  [/\bpakke\b|\bpakken\b|posten/i, 'package', 'Pakke'],
   // "Med Bianca", "foreldre på besøk", "Hos Lorena".
   [/\bm19\b|tharma\/malar|besøk|foreldre|familie|(^|:)\s*(med|hos)\s|\bhos\b/i, 'users', 'Besøk'],
   [/madrass|juletre|rydde|vaske|støvsug|dugnad|hente ved|\b(hjemme|hjem|seng)\b/i, 'house', 'Hjemme'],
   // The camera emoji in a title, written as code so the source has no emoji.
   [/\uD83D\uDCF7|\bfoto/i, 'camera', 'Foto'],
+  // Picking something up ("Hente teppe", "Jakob henter sengen"), when nothing above fits.
+  [/^(\s*[^:]{1,20}:)?\s*hente\b|\bhenter\b/i, 'package', 'Hente'],
   // Series to watch.
   [/squid game|\bsilo\b|\bspillet\b|laste ned|forræder|netflix|\bhbo\b|\bserie(n)?\b/i, 'tv', 'TV'],
 ];
