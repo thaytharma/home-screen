@@ -2,11 +2,34 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 're
 import type { CalendarEvent } from './lib/calendar';
 import { locate, type Point } from './lib/places';
 
+/**
+ * The device time, updated on each whole step of intervalMs (10 s steps fall on :00, :10 ...),
+ * so the clock turns with the device clock, not up to a step late. Safari pauses timers in the
+ * background and while the iPad sleeps, so the time also updates at once when the page shows again.
+ */
 export function useNow(intervalMs = 10_000): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), intervalMs);
-    return () => clearInterval(id);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = () => {
+      clearTimeout(timer);
+      setNow(new Date());
+      // A small margin, so the timer never fires just before the step.
+      timer = setTimeout(tick, intervalMs - (Date.now() % intervalMs) + 25);
+    };
+    const onShow = () => {
+      if (document.visibilityState !== 'hidden') tick();
+    };
+    tick();
+    document.addEventListener('visibilitychange', onShow);
+    window.addEventListener('pageshow', onShow);
+    window.addEventListener('focus', onShow);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onShow);
+      window.removeEventListener('pageshow', onShow);
+      window.removeEventListener('focus', onShow);
+    };
   }, [intervalMs]);
   return now;
 }

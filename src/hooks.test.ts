@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { useIdle, useSkeleton } from './hooks';
+import { useIdle, useNow, useSkeleton } from './hooks';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -74,5 +74,27 @@ describe('useIdle', () => {
     act(() => result.current[1]());
     expect(result.current[0]).toBe(false);
     cover.remove();
+  });
+});
+
+describe('useNow', () => {
+  it('turns with the device clock, not up to a step late', () => {
+    vi.setSystemTime(new Date('2026-12-11T13:00:57Z'));
+    const { result } = renderHook(() => useNow());
+    expect(result.current.toISOString()).toBe('2026-12-11T13:00:57.000Z');
+    // The next whole 10 s step is :00, so the minute turns at once with the device.
+    act(() => vi.advanceTimersByTime(3_100));
+    expect(result.current.getUTCMinutes()).toBe(1);
+  });
+
+  it('updates at once when the page shows again after the iPad slept', () => {
+    vi.setSystemTime(new Date('2026-12-11T13:00:00Z'));
+    const { result } = renderHook(() => useNow());
+    // Timers did not run while asleep; the device clock went on.
+    vi.setSystemTime(new Date('2026-12-11T13:42:05Z'));
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(result.current.getUTCMinutes()).toBe(42);
   });
 });
