@@ -1236,19 +1236,22 @@ ul {
   grid-template-columns: 4.4em 1.3em minmax(0, 1fr) auto;
 }
 
-/* On the title line, also in a row with a map. */
+/* Centred on the title and place lines, like the badge and the end time. */
 .row-event-icon {
-  align-self: start;
   width: 1.3em;
   height: 1.3em;
-  margin-top: 0.1em;
   color: var(--muted);
 }
 
-/* A row with a map: badge and end time stay on the title line. */
+/* A row with a map: the map gets a second grid row under the text. */
 .agenda li.has-place .event-row {
-  align-items: start;
   padding: 6px 0 10px;
+}
+
+.agenda .event-row > .place-map.thumb {
+  grid-row: 2;
+  grid-column: 3;
+  margin-top: 0;
 }
 
 .agenda .events {

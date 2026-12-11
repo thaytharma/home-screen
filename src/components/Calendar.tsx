@@ -437,12 +437,12 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
             {sub}
           </span>
         )}
-        {/* The map under the title and place, as wide as the text. */}
-        {place && (point ? <PlaceMap point={point} className="thumb" /> : <span className="place-map thumb empty" />)}
       </span>
       <span className="time">
         <span className="event-end">{end}</span>
       </span>
+      {/* The map in its own row under the text, so the first row stays centred. */}
+      {place && (point ? <PlaceMap point={point} className="thumb" /> : <span className="place-map thumb empty" />)}
     </>
   );
   return (
