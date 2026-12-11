@@ -1971,10 +1971,11 @@ ul {
   font-weight: 600;
 }
 
-/* The mm after the weather word: centred on the word, not on its baseline. */
+/* The mm after the weather word: centred on the lowercase letters of the word (most of a
+   word like "Skyet"), not on its capitals or its baseline. */
 .destination .aimed.rain,
 .destination .aimed.uv {
-  vertical-align: 0.25em;
+  vertical-align: middle;
 }
 
 .wind-icon {
