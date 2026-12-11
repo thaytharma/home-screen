@@ -1025,8 +1025,7 @@ ul {
 /* Six fixed rows, so nothing moves when you pick a day or change month. */
 .month-grid {
   display: grid;
-  /* A narrow column for the week numbers, then the seven days. */
-  grid-template-columns: 2.2em repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-template-rows: auto repeat(6, minmax(0, 1fr));
   flex: 1;
   min-height: 0;
@@ -1076,52 +1075,27 @@ ul {
   pointer-events: none;
 }
 
-/* The line starts at the week number and stops at the grid edge after Sunday. */
+/* The line stops at the grid edges: before Monday and after Sunday. */
+.month-grid .day.first::before {
+  left: 0;
+}
+
 .month-grid .day.last::before {
   right: 0;
 }
 
-/* The week number: small and grey, on the same middle as the day numbers (the empty i takes
-   the place of the dots). */
+/* The week number: tiny and grey in the top left corner of the row (inside Monday). */
 .week-num {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 5px;
-  min-height: 0;
-  color: var(--muted);
-  font-size: max(0.95rem, min(1.9vw, 1.15rem));
-  font-variant-numeric: tabular-nums;
-}
-
-/* Dim only the number, so the week line keeps its full strength. */
-.week-num > span {
-  opacity: 0.7;
-  display: flex;
-  align-items: center;
-  height: 2.2em;
-  font-size: 0.7em;
-  font-weight: 500;
-}
-
-.week-num > i {
-  height: 6px;
-}
-
-.week-num::before {
-  content: "";
   position: absolute;
-  top: -2px;
-  right: -2px;
-  left: 0;
-  height: 1px;
-  background: var(--line);
-}
-
-.no-flex-gap .week-num > * + * {
-  margin-top: 5px;
+  top: 4px;
+  left: 2px;
+  color: var(--muted);
+  font-size: 0.6rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  opacity: 0.75;
+  pointer-events: none;
 }
 
 .day-number {
@@ -1622,8 +1596,18 @@ ul {
     min-height: 64px;
   }
 
+  /* Room at the top of each row for the week number, so it does not touch Monday's date. */
+  .month-grid .day {
+    justify-content: flex-start;
+    padding-top: 16px;
+  }
+
+  .month-grid .week-num {
+    top: 3px;
+  }
+
   .month-grid {
-    grid-template-rows: auto repeat(6, 48px);
+    grid-template-rows: auto repeat(6, 64px);
     /* Spare height goes under the grid, not into the weekday row. */
     align-content: start;
   }

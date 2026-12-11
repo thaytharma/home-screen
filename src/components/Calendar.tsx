@@ -294,19 +294,13 @@ export function Calendar({
               </ol>
             ) : (
               <div className="month-grid">
-                <span className="weekday week-col" aria-hidden />
                 {WEEKDAYS.map((d) => (
                   <span key={d} className="weekday" aria-hidden>
                     {d}
                   </span>
                 ))}
-                {weeks.map((w) => [
-                  // The ISO week number, as in Norway, at the start of each row.
-                  <span key={`w${w[0].key}`} className="week-num" aria-hidden>
-                    <span>{weekNumber(w[0].key)}</span>
-                    <i />
-                  </span>,
-                  ...w.map((d, i) => (
+                {weeks.map((w) =>
+                  w.map((d, i) => (
                     <button
                       type="button"
                       key={d.key}
@@ -317,10 +311,17 @@ export function Calendar({
                         d.inMonth ? '' : 'other',
                         d.key === today ? 'today' : '',
                         d.key === selected ? 'selected' : '',
+                        i === 0 ? 'first' : '',
                         i === 6 ? 'last' : '',
                       ].join(' ')}
                       onClick={() => pick(d.key)}
                     >
+                      {/* The ISO week number, as in Norway, small in the top left corner of the row. */}
+                      {i === 0 && (
+                        <span className="week-num" aria-hidden>
+                          {weekNumber(d.key)}
+                        </span>
+                      )}
                       <span className="day-number">{Number(d.key.slice(8))}</span>
                       <span className="dots" aria-hidden>
                         {(people.get(d.key) ?? []).map((w) => (
@@ -329,7 +330,7 @@ export function Calendar({
                       </span>
                     </button>
                   )),
-                ])}
+                )}
               </div>
             )}
           </section>
