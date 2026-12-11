@@ -336,6 +336,20 @@ ul {
   stroke-width: 1.8;
 }
 
+/* The FG8B mark: filled letters, a bit taller than the line icons so the two lines read. */
+.login-icon .login-mark {
+  top: 8px;
+  left: 11px;
+  width: 22px;
+  height: 28px;
+  fill: var(--text);
+  stroke: none;
+}
+
+.login-icon .login-mark-8b {
+  fill: #ffb020;
+}
+
 .login-icon .heart {
   color: #ff6fae;
   fill: rgba(255, 111, 174, 0.18);

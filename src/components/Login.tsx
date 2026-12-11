@@ -1,6 +1,7 @@
 import { useNow } from '../hooks';
 import { LOGIN_HREF } from '../lib/session';
 import { formatClock } from '../lib/time';
+import { MARK } from '../lib/mark';
 import { Icon } from './Icon';
 
 const today = new Intl.DateTimeFormat('nb-NO', {
@@ -33,12 +34,20 @@ export function Login() {
         <span className="login-date">{capital(today.format(now))}</span>
       </header>
       <div className="card login-card">
-        {/* Two titles take turns, each with its own icon: the heart with "Vårt hjem", the house with
+        {/* Two titles take turns, each with its own icon: the heart with "Vårt hjem", the FG8B mark with
             the address. Icon and text change together. Screen readers get both once. */}
         <div className="login-title">
           <span className="login-icon" aria-hidden="true">
             <Icon name="heart" className="swap-a heart" />
-            <Icon name="house" className="swap-b" />
+            <svg
+              className="icon swap-b login-mark"
+              viewBox={`0 0 ${MARK.width} ${MARK.height}`}
+              focusable="false"
+              aria-hidden="true"
+            >
+              <path d={MARK.fg} />
+              <path className="login-mark-8b" d={MARK.b8} />
+            </svg>
           </span>
           <div className="login-head">
             <h1>
