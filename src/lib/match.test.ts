@@ -1,5 +1,5 @@
 import raw from './fixtures/espn-summary-post.json';
-import { espnImage, lineOf, parseMatch, pitchRows, type RawSummary, sideOf } from './match';
+import { espnImage, highlights, lineOf, parseMatch, pitchRows, type RawSummary, sideOf } from './match';
 import { pickPhoto } from './photos';
 
 describe('match', () => {
@@ -91,5 +91,19 @@ describe('photos', () => {
     expect(pickPhoto({ player: [p('X', 'Old club', null, 't.jpg')] }, 'New club')).toBe('t.jpg/tiny');
     expect(pickPhoto({ player: [p('X', 'A', 'a.png'), p('X', 'B', 'b.png')] }, 'C')).toBeNull();
     expect(pickPhoto({ player: null }, 'C')).toBeNull();
+  });
+  it('lists goals with the running score and red cards for the highlights', () => {
+    const m = parseMatch(raw as RawSummary);
+    const rows = highlights(m?.moments ?? []);
+    expect(rows.map((r) => [r.who, r.minute, r.score])).toEqual([
+      ['Mason Mount', "33'", [1, 0]],
+      ['Ridle Baku', "63'", [1, 1]],
+    ]);
+    expect(rows[0].id).toBe('231167');
+    const red = highlights([
+      { minute: "10'", kind: 'own', side: 'away', who: 'A' },
+      { minute: "20'", kind: 'red', side: 'home', who: 'B' },
+    ]);
+    expect(red.map((r) => r.score)).toEqual([[0, 1], undefined]);
   });
 });

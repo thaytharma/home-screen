@@ -114,9 +114,28 @@ export type Moment = {
   kind: 'goal' | 'own' | 'pen' | 'yellow' | 'red' | 'sub';
   side: Side;
   who: string;
+  /** ESPN athlete id of who, for the photo. */
+  id?: string;
   /** The assist, or the player who went off. */
   other?: string;
 };
+
+/** A row in the highlights under the score: a goal with the score after it, or a red card. */
+export type Highlight = Moment & { score?: [number, number] };
+
+/** Goals and red cards in match order, each goal with the running score. */
+export function highlights(moments: Moment[]): Highlight[] {
+  const score: [number, number] = [0, 0];
+  const out: Highlight[] = [];
+  for (const m of moments) {
+    if (m.kind === 'red') out.push(m);
+    else if (m.kind === 'goal' || m.kind === 'pen' || m.kind === 'own') {
+      score[m.side === 'home' ? 0 : 1] += 1;
+      out.push({ ...m, score: [score[0], score[1]] });
+    }
+  }
+  return out;
+}
 export type StatRow = { label: string; home: number; away: number; text: [string, string] };
 export type Link = { title: string; href: string; image?: string; seconds?: number };
 export type Match = {
@@ -260,6 +279,7 @@ export function parseMatch(raw: RawSummary): Match | null {
       kind,
       side: sideOfTeam(k.team?.id),
       who: a?.athlete.displayName ?? '',
+      ...(a?.athlete.id ? { id: a.athlete.id } : {}),
       ...(b ? { other: b.athlete.displayName } : {}),
     });
   }

@@ -1,6 +1,16 @@
 import { type CSSProperties, useEffect, useState } from 'react';
 import { useSkeleton, SKELETON_DELAY_MS } from '../hooks';
-import { fetchMatch, isLight, type Match, type Moment, type Player, pitchRows, type Team } from '../lib/match';
+import {
+  fetchMatch,
+  type Highlight,
+  highlights,
+  isLight,
+  type Match,
+  type Moment,
+  type Player,
+  pitchRows,
+  type Team,
+} from '../lib/match';
 import { fetchPhotos, type Photos } from '../lib/photos';
 import { formatClock } from '../lib/time';
 import { Icon } from './Icon';
@@ -54,7 +64,7 @@ export function MatchView({ league, id, onFail }: Props) {
   const lineups = home.starters.length === 11 && away.starters.length === 11;
   return (
     <div className="match">
-      <Scoreboard match={match} />
+      <Scoreboard match={match} photos={photos} />
       {match.moments.length > 0 && <Timeline moments={match.moments} home={home} away={away} />}
       {lineups && <Pitch home={home} away={away} photos={photos} />}
       {lineups && <Benches home={home} away={away} photos={photos} />}
@@ -92,8 +102,9 @@ function Crest({ team }: { team: Team }) {
   );
 }
 
-function Scoreboard({ match }: { match: Match }) {
+function Scoreboard({ match, photos }: { match: Match; photos: Photos }) {
   const { home, away, state } = match;
+  const rows = highlights(match.moments);
   const facts = [
     match.home.half !== undefined && state !== 'pre' ? `Pause ${home.half}–${away.half}` : '',
     match.attendance ? `${match.attendance.toLocaleString('nb-NO')} tilskuere` : '',
@@ -121,8 +132,65 @@ function Scoreboard({ match }: { match: Match }) {
         <Crest team={away} />
         <span>{away.short}</span>
       </div>
+      {rows.length > 0 && <Highlights rows={rows} home={home} away={away} photos={photos} />}
       {facts.length > 0 && <p className="match-facts muted">{facts.join(' · ')}</p>}
     </section>
+  );
+}
+
+/** Like the VG summary: the scorer on his team's side, the score after the goal in the middle. */
+function Highlights({ rows, home, away, photos }: { rows: Highlight[]; home: Team; away: Team; photos: Photos }) {
+  return (
+    <ol className="highlights" aria-label="Mål og røde kort">
+      {rows.map((h, i) => {
+        const team = h.side === 'home' ? home : away;
+        const who = (
+          <span className="hl-who">
+            <HighlightFace id={h.id} team={team} photos={photos} />
+            <span className="hl-text">
+              <span className="hl-name">{h.who}</span>
+              <span className="hl-min">
+                {h.minute}
+                {h.kind === 'pen' && ' (str.)'}
+                {h.kind === 'own' && ' (selvmål)'}
+              </span>
+            </span>
+          </span>
+        );
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed list, never reordered
+          <li key={i} className={`hl ${h.side} kind-${h.kind}`}>
+            <span className="hl-side home">{h.side === 'home' && who}</span>
+            <span className="hl-mid">
+              {h.score ? (
+                <>
+                  <span className={h.side === 'home' ? 'hl-scored' : undefined}>{h.score[0]}</span>
+                  <span className="muted">–</span>
+                  <span className={h.side === 'away' ? 'hl-scored' : undefined}>{h.score[1]}</span>
+                </>
+              ) : (
+                <span className="card-mark red" title="Rødt kort" />
+              )}
+            </span>
+            <span className="hl-side away">{h.side === 'away' && who}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function HighlightFace({ id, team, photos }: { id?: string; team: Team; photos: Photos }) {
+  const [broken, setBroken] = useState(false);
+  const src = id ? photos[id] : undefined;
+  return (
+    <span className="hl-face" style={teamVars(team)}>
+      {src && !broken ? (
+        <img src={src} alt="" width={36} height={36} loading="lazy" onError={() => setBroken(true)} />
+      ) : (
+        <Icon name="shirt" className="hl-shirt" />
+      )}
+    </span>
   );
 }
 

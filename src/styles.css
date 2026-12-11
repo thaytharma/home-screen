@@ -2897,6 +2897,121 @@ span.place-map {
   text-align: center;
 }
 
+/* Highlights under the score, like VG: home scorer on the left, away on the right, the score
+   after the goal in the middle. No flex gap (iOS 12): spacing is margins. */
+.highlights {
+  grid-column: 1 / -1;
+  margin: 14px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.hl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.2em minmax(0, 1fr);
+  align-items: center;
+  padding: 4px 0;
+}
+
+.hl-side {
+  display: flex;
+  min-width: 0;
+}
+
+.hl-side.home {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.hl-who {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.hl-side.home .hl-who {
+  flex-direction: row-reverse;
+}
+
+.hl-side.home .hl-face {
+  margin-left: 10px;
+}
+
+.hl-side.away .hl-face {
+  margin-right: 10px;
+}
+
+.hl-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.hl-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hl-min {
+  color: var(--muted);
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hl-mid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hl-mid .muted {
+  margin: 0 3px;
+}
+
+.hl-scored {
+  color: var(--text);
+}
+
+.hl.kind-red .hl-name {
+  color: var(--muted);
+}
+
+.hl-face {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--team);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hl-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  object-fit: cover;
+  object-position: top;
+}
+
+.hl-shirt {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--team);
+}
+
 /* Timeline: home on the left, away on the right */
 .timeline {
   margin: 0;
