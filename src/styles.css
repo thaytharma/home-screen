@@ -2136,10 +2136,12 @@ a.place-map {
 
 /* E-scooters: a button in the top row, and the view with a map and a board. */
 .scooter-button {
-  margin-left: auto;
-  margin-right: 12px;
-  background: none;
-  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+}
+
+.scooter-button .icon {
+  margin-right: 8px;
 }
 
 .scooter-map-card .scooter-map {

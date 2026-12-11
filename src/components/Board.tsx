@@ -5,6 +5,7 @@ import { type Departure, fetchDepartures } from '../lib/entur';
 import { formatDeparture } from '../lib/time';
 import { SKELETON_DELAY_MS, useAutoClose, useFlip, usePolling, useSkeleton } from '../hooks';
 import { isAirportBus, pinAirport, STOP_AUTO_CLOSE_MS, STOP_FULL_COUNT, splitSides } from '../lib/departures';
+import { Icon } from './Icon';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
 
 type Props = {
@@ -133,10 +134,17 @@ function DepartureRows({
   );
 }
 
-type FullProps = { board: BoardConfig; now: Date; airportBus?: boolean; onClose: () => void };
+type FullProps = {
+  board: BoardConfig;
+  now: Date;
+  airportBus?: boolean;
+  onClose: () => void;
+  /** Opens the e-scooters near home. */
+  onScooters?: () => void;
+};
 
 /** All departures from one stop: two boards side by side, built like the main screen. */
-export function StopFull({ board, now, airportBus = false, onClose }: FullProps) {
+export function StopFull({ board, now, airportBus = false, onClose, onScooters }: FullProps) {
   const { data, error, departures, showsAirport } = useStop(board, now, airportBus, STOP_FULL_COUNT);
   const sides = splitSides(departures);
   const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
@@ -172,9 +180,16 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
             {showsAirport && <span className="airport-tag">Flybussen</span>}
           </button>
         </h1>
-        <button type="button" className="pill" onClick={onClose}>
-          Lukk
-        </button>
+        <div className="overlay-actions">
+          {onScooters && (
+            <button type="button" className="pill scooter-button" onClick={onScooters}>
+              <Icon name="scooter" /> Sparkesykler
+            </button>
+          )}
+          <button type="button" className="pill" onClick={onClose}>
+            Lukk
+          </button>
+        </div>
       </header>
       <div className="boards stop-boards">
         {phase !== 'done' &&
