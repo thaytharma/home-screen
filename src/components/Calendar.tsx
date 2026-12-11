@@ -13,6 +13,7 @@ import {
 import { type Point, placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
 import { formatClock } from '../lib/time';
+import { findTrips, tripDayText, untilText } from '../lib/trips';
 import { EventDetail } from './EventDetail';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
@@ -36,6 +37,7 @@ import {
   peopleByDay,
   rangeText,
   shiftMonth,
+  span,
   rowTimes,
   SUB_FILTERS,
   SUB_LABEL,
@@ -142,7 +144,9 @@ export function Calendar({
     () => (past.length ? [...past, ...(data?.events ?? [])] : (data?.events ?? NO_EVENTS)),
     [past, data],
   );
-  const events = useMemo(() => filterEvents(allEvents, only, sub), [allEvents, only, sub]);
+  // Each trip (leg out to leg home) shows as one all-day event over its days.
+  const withTrips = useMemo(() => [...allEvents, ...findTrips(allEvents)], [allEvents]);
+  const events = useMemo(() => filterEvents(withTrips, only, sub), [withTrips, only, sub]);
   const people = useMemo(() => peopleByDay(events), [events]);
   const byDay = useMemo(() => eventsByDay(events), [events]);
   const eventsOn = (key: string) => byDay.get(key) ?? NO_EVENTS;
@@ -150,7 +154,7 @@ export function Calendar({
   const dayEvents = eventsOn(selected);
   // The event page: found on its day, or anywhere (a filter may hide it on the day).
   const opened = eventId
-    ? (dayEvents.find((e) => e.id === eventId) ?? allEvents.find((e) => e.id === eventId) ?? null)
+    ? (dayEvents.find((e) => e.id === eventId) ?? withTrips.find((e) => e.id === eventId) ?? null)
     : null;
   // An id that is not in the calendar (deleted, or an old link): back to the day.
   const loaded = Boolean(data || error);
@@ -441,6 +445,12 @@ export function Calendar({
 }
 
 function whenText(e: CalendarEvent, day: string, heading: string | null): string {
+  if (e.trip) {
+    const [first, last] = span(e);
+    const today = dayKey(new Date());
+    const where = today < first ? untilText(first, today) : today > last ? 'ferdig' : tripDayText(e, today);
+    return `${rangeText(first, last)} · ${where}`;
+  }
   const { badge, end } = rowTimes(e, day);
   const date = heading ?? capitalFirst(dayTitle.format(asDate(day)));
   if (badge === 'Dag') return `${date}, hele dagen`;
@@ -515,7 +525,7 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
   // Man Utd matches show the competition, not the stadium and its map.
   const place = mapPlace(e);
   const { point } = usePlace({ ...e, location: place, geo: place ? e.geo : undefined });
-  const sub = place ? placeName(place) : e.categories?.join(', ');
+  const sub = e.trip ? tripDayText(e, day) : place ? placeName(place) : e.categories?.join(', ');
   const content = (
     <>
       <span className="line when-badge" title={who ? WHO_LABEL[who] : undefined}>

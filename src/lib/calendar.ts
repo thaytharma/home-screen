@@ -31,6 +31,8 @@ export type CalendarEvent = {
   attendees?: { name: string; status: string }[];
   /** Minutes before the start, or an exact ISO time. */
   alarms?: (number | string)[];
+  /** Made by the app: one trip from the leg out to the leg home (lib/trips.ts). */
+  trip?: true;
   travelMinutes?: number;
   /** How it repeats, in Norwegian ("Hver uke på fredag"). */
   repeat?: string;
@@ -433,7 +435,10 @@ const PICKUPS: [RegExp, IconName, string][] = [
 ];
 
 /** The icon and its name for an event, or null. */
-export function eventIcon(e: Pick<CalendarEvent, 'title' | 'location'>): { icon: IconName; label: string } | null {
+export function eventIcon(
+  e: Pick<CalendarEvent, 'title' | 'location' | 'trip'>,
+): { icon: IconName; label: string } | null {
+  if (e.trip) return { icon: 'luggage', label: 'Reise' };
   const { who, title } = whoOf(e.title);
   if (who === 'mu') return { icon: 'football', label: 'Manchester United-kamp' };
   if (who === 'nor') return { icon: 'football', label: 'Fotballkamp' };
