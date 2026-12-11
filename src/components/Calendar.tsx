@@ -15,6 +15,7 @@ import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarM
 import { formatClock } from '../lib/time';
 import { EventDetail } from './EventDetail';
 import { EventIcon } from './EventIcon';
+import { Icon } from './Icon';
 import { PlaceMap } from './PlaceMap';
 import { SkeletonRows } from './Skeleton';
 import {
@@ -208,7 +209,7 @@ export function Calendar({
                   aria-pressed={only === w}
                   onClick={() => pickPerson(w)}
                 >
-                  <i aria-hidden />
+                  {only === w ? <Icon name="x" className="legend-x" /> : <i aria-hidden />}
                   {WHO_LABEL[w]}
                 </button>
               ))}
@@ -221,7 +222,7 @@ export function Calendar({
                     aria-pressed={sub === s}
                     onClick={() => setSub((o) => (o === s ? null : s))}
                   >
-                    <i aria-hidden />
+                    {sub === s ? <Icon name="x" className="legend-x" /> : <i aria-hidden />}
                     {SUB_LABEL[s]}
                   </button>
                 ))}

@@ -74,7 +74,7 @@ export function ScootersFull({ home, place, onClose }: Props) {
                 aria-pressed={only === key}
                 onClick={() => setOnly((o) => (o === key ? null : key))}
               >
-                <i aria-hidden />
+                {only === key ? <Icon name="x" className="legend-x" /> : <i aria-hidden />}
                 {OPERATORS[key].name} {data ? count : ''}
               </button>
             ))}

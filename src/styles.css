@@ -864,28 +864,42 @@ ul {
   font-size: 0.9rem;
 }
 
-/* Each name is a filter button: tap to show only that person, tap again for all. */
+/* Each name is a filter chip: tap to show only that person, tap again for all.
+   The picked chip shows an X in its colour (tap to clear) and a border in the same colour. */
 .legend button {
   display: flex;
   align-items: center;
   gap: 7px;
   min-height: 36px;
-  padding: 4px 12px;
-  border: 0;
+  padding: 4px 13px 4px 11px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: none;
+  background: rgba(255, 255, 255, 0.03);
   color: inherit;
   font: inherit;
   touch-action: manipulation;
   transition:
     background-color 0.15s ease,
+    border-color 0.15s ease,
     opacity 0.15s ease;
 }
 
 .legend button[aria-pressed="true"] {
+  border-color: var(--who);
   background: var(--line);
   color: var(--text);
   font-weight: 600;
+}
+
+/* The X takes the place of the dot, with the same width, so the label does not move. */
+.legend .legend-x {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 -1px;
+  stroke: var(--who);
+  stroke-width: 3.5;
+  vertical-align: 0;
 }
 
 .legend button.off {
@@ -902,11 +916,13 @@ ul {
   }
 
   .legend button[aria-pressed="true"]:hover {
+    border-color: var(--who);
     background: #2a3440;
   }
 }
 
 .legend i {
+  flex: none;
   width: 10px;
   height: 10px;
   border-radius: 999px;
