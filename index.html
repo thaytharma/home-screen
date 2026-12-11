@@ -17,6 +17,7 @@
     <script>
       (() => {
         var d = document.createElement('div');
+        var bar;
         d.style.display = 'flex';
         d.style.flexDirection = 'column';
         d.style.rowGap = '1px';
@@ -30,7 +31,7 @@
         // Without the tag, and with the solid .top-edge bar, the status bar is plain.
         // The wall iPad keeps the tag: it has no blur and needs the full screen.
         if (/iPhone/.test(navigator.userAgent)) {
-          var bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+          bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
           if (bar) bar.parentNode.removeChild(bar);
           document.documentElement.className += ' iphone';
         }
