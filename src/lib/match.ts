@@ -244,8 +244,9 @@ function kindOf(k: RawKey): Moment['kind'] | null {
   const type = k.type?.type ?? '';
   const text = k.type?.text ?? '';
   if (type === 'substitution') return 'sub';
-  if (/red/i.test(type) || /red card/i.test(text)) return 'red';
-  if (/yellow/i.test(type)) return 'yellow';
+  // Whole words only: "penalty---scored" holds the letters "red".
+  if (/^(yellow-)?red-card/.test(type) || /^red card/i.test(text)) return 'red';
+  if (/^yellow-card/.test(type) || /^yellow card/i.test(text)) return 'yellow';
   if (/own goal/i.test(text)) return 'own';
   if (/penalty - scored/i.test(text)) return 'pen';
   if (type.startsWith('goal') || /^goal/i.test(text)) return 'goal';

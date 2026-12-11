@@ -5,7 +5,16 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { CalendarEvent, PastFile } from '../src/lib/calendar.ts';
-import { ESPN, type EspnEvent, findMatch, leagueName, MAN_UTD, matchNotes, type Summary } from '../src/lib/football.ts';
+import {
+  ESPN,
+  type EspnEvent,
+  findMatch,
+  leagueName,
+  MAN_UTD,
+  matchNotes,
+  NORWAY,
+  type Summary,
+} from '../src/lib/football.ts';
 import { parseIcs } from '../src/lib/ics.ts';
 import { type Photos, PHOTOS_URL, photoSearch, pickPhoto } from '../src/lib/photos.ts';
 import { isSealedFile, seal, unseal } from '../src/lib/vault.ts';
@@ -103,9 +112,10 @@ for (const feed of FEEDS) {
 const PHOTO_LOOKUPS = 40;
 let writePhotos: Photos | null = null;
 
-// Man Utd: competition, ground, and for played matches the score and the goals, from ESPN.
-// The next matches get the table, the form, the last meetings and the referee.
-// Summaries are fetched only for the latest played and the next matches, to keep the calls few.
+// Football (Man Utd and the Norway men's team): competition, ground, and for played matches the
+// score and the goals, from ESPN. The next matches get the table, the form, the last meetings and
+// the referee. Summaries are fetched only for the latest played and the next matches, to keep the
+// calls few. Each event also gets the ESPN match id, for the match view on the page.
 const SUMMARIES = 8;
 const PREVIEWS = 4;
 async function getJson<T>(link: string): Promise<T> {
@@ -113,20 +123,21 @@ async function getJson<T>(link: string): Promise<T> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as T;
 }
-try {
+
+async function addFootball(prefix: string, team: string): Promise<Summary[]> {
   const lists = await Promise.all(
     ['', '?fixture=true'].map((q) =>
-      getJson<{ events?: EspnEvent[] }>(`${ESPN}/all/teams/${MAN_UTD}/schedule${q}`).then((j) => j.events ?? []),
+      getJson<{ events?: EspnEvent[] }>(`${ESPN}/all/teams/${team}/schedule${q}`).then((j) => j.events ?? []),
     ),
   );
   const espn = lists.flat();
-  const mu = events.filter((e) => e.id.startsWith('MU-'));
-  const played = mu
+  const ours = events.filter((e) => e.id.startsWith(`${prefix}-`));
+  const played = ours
     .map((e) => ({ e, m: findMatch(espn, e.start) }))
     .filter((x) => x.m && x.m.competitions[0].status.type.state !== 'pre')
     .sort((a, b) => b.e.start.localeCompare(a.e.start))
     .slice(0, SUMMARIES);
-  const coming = mu
+  const coming = ours
     .map((e) => ({ e, m: findMatch(espn, e.start) }))
     .filter((x) => x.m && x.m.competitions[0].status.type.state === 'pre')
     .sort((a, b) => a.e.start.localeCompare(b.e.start))
@@ -141,7 +152,7 @@ try {
     }
   }
   let added = 0;
-  for (const e of mu) {
+  for (const e of ours) {
     const m = findMatch(espn, e.start);
     if (!m) continue;
     const sum = summaries.get(m.id);
@@ -151,11 +162,22 @@ try {
     if (league) e.categories = [league];
     added++;
   }
-  console.log(`MU: details for ${added} matches.`);
-  await updatePhotos([...summaries.values()]);
-} catch (e) {
-  console.warn(`::warning title=MU details skipped::${(e as Error).message}`);
+  console.log(`${prefix}: details for ${added} of ${ours.length} matches.`);
+  return [...summaries.values()];
 }
+
+const footballSums: Summary[] = [];
+for (const [prefix, team] of [
+  ['MU', MAN_UTD],
+  ['NOR', NORWAY],
+] as const) {
+  try {
+    footballSums.push(...(await addFootball(prefix, team)));
+  } catch (e) {
+    console.warn(`::warning title=${prefix} details skipped::${(e as Error).message}`);
+  }
+}
+await updatePhotos(footballSums);
 
 events.sort((a, b) => a.start.localeCompare(b.start));
 

@@ -3,6 +3,7 @@
 
 export const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 export const MAN_UTD = '360';
+export const NORWAY = '464';
 
 type Team = { id: string; displayName: string; shortDisplayName?: string };
 type Competitor = { homeAway: 'home' | 'away'; team: Team; score?: { displayValue?: string } | string };

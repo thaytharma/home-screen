@@ -46,7 +46,7 @@ key (`HOME_DATA_KEY` secret) and force-pushes two files to the `calendar` branch
   picture, free key `123`). Public pictures, so not sealed. Each round looks up
   at most 40 new players, 2 s apart, and stops on HTTP 429.
 
-Man Utd events carry the ESPN match id (`match`). The match view
+Man Utd and Herrelandslaget (Norway men, ESPN team 464) events carry the ESPN match id (`match`). The match view
 (`MatchView.tsx`) loads ESPN's open match summary (free, no key, CORS open) when
 the event opens: score, timeline, line-ups on a pitch, bench, team stats, table,
 form and last meetings. While a match is on, it updates every

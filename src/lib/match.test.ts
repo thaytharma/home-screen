@@ -104,4 +104,24 @@ describe('photos', () => {
     ]);
     expect(red.map((r) => r.score)).toEqual([[0, 1], undefined]);
   });
+  it('reads a scored penalty as a goal, not as a red card', () => {
+    const base = raw as RawSummary;
+    const team = base.header?.competitions?.[0].competitors?.[1].team.id;
+    const keyEvents = [
+      {
+        type: { type: 'penalty---scored', text: 'Penalty - Scored' },
+        clock: { displayValue: "90'+6'" },
+        team: { id: team },
+        participants: [{ athlete: { id: '1', displayName: 'Erling Haaland' } }],
+      },
+      {
+        type: { type: 'red-card', text: 'Red Card' },
+        clock: { displayValue: "90'+8'" },
+        team: { id: team },
+        participants: [{ athlete: { id: '2', displayName: 'B' } }],
+      },
+    ];
+    const m = parseMatch({ ...base, keyEvents });
+    expect(m?.moments.map((x) => x.kind)).toEqual(['pen', 'red']);
+  });
 });
