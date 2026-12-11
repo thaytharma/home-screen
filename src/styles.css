@@ -1153,6 +1153,36 @@ ul {
   font-weight: 700;
 }
 
+/* Hover with a mouse: a grey circle behind the day number, like the selected ring but filled. */
+.day-number {
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .day:hover {
+    cursor: pointer;
+  }
+
+  .day:hover:not(.today) .day-number {
+    background: var(--line);
+  }
+
+  .day.today:hover .day-number {
+    background: #d5dbe2;
+  }
+
+  .week-day:hover {
+    background: var(--line);
+    cursor: pointer;
+  }
+
+  .week-day.selected:hover {
+    background: #2a3440;
+  }
+}
+
 .dots {
   display: flex;
   gap: 3px;
