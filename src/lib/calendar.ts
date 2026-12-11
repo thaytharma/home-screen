@@ -68,7 +68,12 @@ export async function fetchCalendar(key: StoredKey, signal?: AbortSignal): Promi
 
 export const PAST_URL = 'https://raw.githubusercontent.com/thaytharma/home-screen/calendar/calendar-past.enc.json';
 const PAST_CACHE = 'calendar-past';
-let pastMemo: { version: string; events: Promise<CalendarEvent[]> } | null = null;
+let pastMemo: { version: string; events: Promise<CalendarEvent[]>; done?: CalendarEvent[] } | null = null;
+
+/** The older events when they are already loaded, so the calendar can open with them. */
+export function pastNow(info: PastInfo | undefined): CalendarEvent[] | null {
+  return info && pastMemo?.version === info.version ? (pastMemo.done ?? null) : null;
+}
 
 /**
  * The older events. Fetched once per version: kept in memory and in
@@ -98,7 +103,11 @@ export function fetchPast(key: StoredKey, info: PastInfo): Promise<CalendarEvent
     if (!isSealedFile(file)) throw new Error('calendar-past.enc.json has the wrong format');
     return (await unseal<{ events: CalendarEvent[] }>(file, key)).events;
   })();
-  pastMemo = { version: info.version, events };
+  const memo: NonNullable<typeof pastMemo> = { version: info.version, events };
+  pastMemo = memo;
+  events.then((done) => {
+    memo.done = done;
+  });
   events.catch(() => {
     if (pastMemo?.events === events) pastMemo = null;
   });
@@ -128,7 +137,20 @@ export function shiftMonth(month: string, n: number): string {
 }
 
 /** First and last Oslo day that the event covers. */
+// span, whoOf and eventIcon run for every event of every year on each index build;
+// the results do not change for an event object, so they are kept.
+const spans = new WeakMap<CalendarEvent, [string, string]>();
+
 export function span(e: CalendarEvent): [string, string] {
+  let hit = spans.get(e);
+  if (!hit) {
+    hit = spanOf(e);
+    spans.set(e, hit);
+  }
+  return hit;
+}
+
+function spanOf(e: CalendarEvent): [string, string] {
   if (e.allDay) return [e.start, addDays(e.end, -1) < e.start ? e.start : addDays(e.end, -1)];
   const start = new Date(e.start).getTime();
   const last = Math.max(start, new Date(e.end).getTime() - 1);
@@ -266,7 +288,18 @@ export const WHO_LABEL: Record<Who, string> = {
 const PERSON = '(?:thay|gabbie|t|g)';
 const WHO_TAG = new RegExp(`^\\s*(${PERSON}\\s*&\\s*${PERSON}|mu|nor|${PERSON})\\s*:\\s*`, 'i');
 
+const whos = new Map<string, { who: Who | null; title: string }>();
+
 export function whoOf(title: string): { who: Who | null; title: string } {
+  let hit = whos.get(title);
+  if (!hit) {
+    hit = whoOfTitle(title);
+    whos.set(title, hit);
+  }
+  return hit;
+}
+
+function whoOfTitle(title: string): { who: Who | null; title: string } {
   const m = title.match(WHO_TAG);
   if (!m) return { who: null, title };
   const tag = m[1].replace(/\s/g, '').toLowerCase();
@@ -438,9 +471,18 @@ const PICKUPS: [RegExp, IconName, string][] = [
 ];
 
 /** The icon and its name for an event, or null. */
+const icons = new WeakMap<object, { icon: IconName; label: string } | null>();
+
 export function eventIcon(
   e: Pick<CalendarEvent, 'title' | 'location' | 'trip'>,
 ): { icon: IconName; label: string } | null {
+  if (icons.has(e)) return icons.get(e) ?? null;
+  const hit = iconOf(e);
+  icons.set(e, hit);
+  return hit;
+}
+
+function iconOf(e: Pick<CalendarEvent, 'title' | 'location' | 'trip'>): { icon: IconName; label: string } | null {
   if (e.trip) return { icon: 'luggage', label: 'Reise' };
   const { who, title } = whoOf(e.title);
   if (who === 'mu') return { icon: 'football', label: 'Manchester United-kamp' };

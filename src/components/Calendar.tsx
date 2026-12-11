@@ -17,8 +17,9 @@ import { formatClock } from '../lib/time';
 import { holidayOn } from '../lib/holidays';
 import { searchEvents } from '../lib/search';
 import { yearStats } from '../lib/year';
-import { type Memory, memoriesOn, titleCounts, yearsAgoText } from '../lib/memories';
-import { findTrips, linkTrips, tripDayText, untilText } from '../lib/trips';
+import { type Memory, memoriesOn, yearsAgoText } from '../lib/memories';
+import { tripDayText, untilText } from '../lib/trips';
+import { allWithTrips, countsIndex, daysIndex, peopleIndex } from '../lib/calendarIndex';
 import { EventDetail } from './EventDetail';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
@@ -33,6 +34,7 @@ import {
   eventsByDay,
   filterEvents,
   fetchPast,
+  pastNow,
   isMaybe,
   mapPlace,
   isPast,
@@ -138,10 +140,11 @@ export function Calendar({
   };
   // The older events come from their own file, cached per version. The recent
   // ones show at once; the past fills in when it is ready.
-  const [past, setPast] = useState<CalendarEvent[]>(NO_EVENTS);
   const pastInfo = data?.past;
+  // Already loaded (the main screen prefetches it): open with it, in one render.
+  const [past, setPast] = useState<CalendarEvent[]>(() => pastNow(pastInfo) ?? NO_EVENTS);
   useEffect(() => {
-    if (!pastInfo) return;
+    if (!pastInfo || pastNow(pastInfo) === past) return;
     let alive = true;
     fetchPast(dataKey, pastInfo)
       .then((events) => alive && setPast(events))
@@ -149,23 +152,16 @@ export function Calendar({
     return () => {
       alive = false;
     };
-  }, [dataKey, pastInfo?.version, pastInfo]);
-  const allEvents = useMemo(
-    () => (past.length ? [...past, ...(data?.events ?? [])] : (data?.events ?? NO_EVENTS)),
-    [past, data],
-  );
+  }, [dataKey, pastInfo?.version, pastInfo, past]);
   // Each trip (leg out to leg home) shows as one all-day event over its days.
   // The trip pages on tharmapalan.com/trips give the trips their name and link.
   const tripPages = useTripPages();
-  const withTrips = useMemo(
-    () => [...allEvents, ...linkTrips(findTrips(allEvents), allEvents.length ? tripPages : [])],
-    [allEvents, tripPages],
-  );
+  const withTrips = allWithTrips(past, data?.events ?? NO_EVENTS, tripPages);
   const events = useMemo(() => filterEvents(withTrips, only, sub), [withTrips, only, sub]);
-  const people = useMemo(() => peopleByDay(events), [events]);
-  const byDay = useMemo(() => eventsByDay(events), [events]);
+  const people = peopleIndex(events);
+  const byDay = daysIndex(events);
   const eventsOn = (key: string) => byDay.get(key) ?? NO_EVENTS;
-  const counts = useMemo(() => titleCounts(withTrips), [withTrips]);
+  const counts = countsIndex(withTrips);
   // Search, in place of the day list. It looks in all events, not only the filtered ones.
   const [query, setQuery] = useState<string | null>(null);
   const hits = useMemo(() => (query ? searchEvents(withTrips, query, today) : []), [withTrips, query, today]);

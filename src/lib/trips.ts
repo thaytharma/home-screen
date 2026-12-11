@@ -193,13 +193,19 @@ export type TripPage = {
 const PAGES_URL = '/trips/trips.json';
 const PAGES_KEY = 'home-screen:trip-pages';
 
+// One list for the whole page, kept as the same array while it does not change,
+// so the calendar indexes built on it can be reused.
+let pagesNow: TripPage[] | null = null;
+
 export function savedTripPages(): TripPage[] {
+  if (pagesNow) return pagesNow;
   try {
     const list = JSON.parse(localStorage.getItem(PAGES_KEY) ?? '[]');
-    return Array.isArray(list) ? list : [];
+    pagesNow = Array.isArray(list) ? list : [];
   } catch {
-    return [];
+    pagesNow = [];
   }
+  return pagesNow;
 }
 
 export async function fetchTripPages(signal?: AbortSignal): Promise<TripPage[]> {
@@ -207,8 +213,11 @@ export async function fetchTripPages(signal?: AbortSignal): Promise<TripPage[]> 
   if (!res.ok) throw new Error(`trips.json ${res.status}`);
   const list = (await res.json()) as TripPage[];
   const pages = list.filter((p) => p && p.title && p.url && /^\d{4}-\d{2}-\d{2}$/.test(p.start) && p.end >= p.start);
+  const text = JSON.stringify(pages);
+  if (pagesNow && JSON.stringify(pagesNow) === text) return pagesNow;
+  pagesNow = pages;
   try {
-    localStorage.setItem(PAGES_KEY, JSON.stringify(pages));
+    localStorage.setItem(PAGES_KEY, text);
   } catch {
     // Full storage: the list is only kept for the next start.
   }

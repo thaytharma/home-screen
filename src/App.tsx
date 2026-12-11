@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Board, StopFull } from './components/Board';
 import { Icon } from './components/Icon';
 import { Calendar } from './components/Calendar';
+import { warmCalendar } from './lib/calendarIndex';
+import { savedTripPages } from './lib/trips';
 import { Login } from './components/Login';
 import { Precipitation } from './components/Precipitation';
 import { ScootersFull } from './components/Scooters';
@@ -35,9 +37,18 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const teamNames = { mu: 'Manchester United', nor: 'Herrelandslaget' };
   // Get the older events ready in the background, so the calendar opens with them.
   const pastInfo = calendar.data?.past;
+  const recent = calendar.data?.events;
   useEffect(() => {
-    if (pastInfo) fetchPast(dataKey, pastInfo).catch(() => {});
-  }, [dataKey, pastInfo]);
+    if (!pastInfo || !recent) return;
+    let alive = true;
+    fetchPast(dataKey, pastInfo)
+      // Build the calendar indexes while the screen is idle, so the calendar opens at once.
+      .then((past) => alive && setTimeout(() => alive && warmCalendar(past, recent, savedTripPages()), 500))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [dataKey, pastInfo, recent]);
   // The open view comes from the URL (see lib/route.ts).
   const { route, go, home, back } = useRoute();
   const stop = route.view === 'stop' ? config.boards.find((b) => slug(b.title) === route.stop) : undefined;
