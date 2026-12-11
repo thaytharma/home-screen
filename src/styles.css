@@ -49,8 +49,9 @@ ul {
   gap: var(--gap);
   height: var(--screen-h);
   overflow: hidden;
-  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
-    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+  /* Gap plus the inset: on an iPhone the content starts below the status bar, not on its edge. */
+  padding: calc(var(--gap) + env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
+    calc(var(--gap) + env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
   transition: filter 2s;
 }
 
@@ -632,8 +633,9 @@ ul {
   flex-direction: column;
   gap: var(--gap);
   overflow: hidden;
-  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
-    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+  /* Gap plus the inset: on an iPhone the content starts below the status bar, not on its edge. */
+  padding: calc(var(--gap) + env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
+    calc(var(--gap) + env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
   background: var(--bg);
 }
 
@@ -1785,8 +1787,9 @@ a.place-map {
   display: flex;
   flex-direction: column;
   gap: var(--gap);
-  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
-    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+  /* Gap plus the inset: on an iPhone the content starts below the status bar, not on its edge. */
+  padding: calc(var(--gap) + env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
+    calc(var(--gap) + env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
   background: var(--bg);
 }
 
