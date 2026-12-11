@@ -260,6 +260,12 @@ ul {
   .card-head h2 {
     font-size: 1.05rem;
   }
+
+  .month,
+  .agenda.card,
+  .event-panel {
+    padding: 0.95rem 1.1rem;
+  }
 }
 
 /* iPad: four boards in a 2 × 2 grid, in both orientations. */
@@ -1160,8 +1166,9 @@ ul {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 18px 20px;
-  border-radius: 20px;
+  /* The same padding and corners as the day list next to it. */
+  padding: 14px 16px;
+  border-radius: var(--radius);
   background: var(--card);
 }
 

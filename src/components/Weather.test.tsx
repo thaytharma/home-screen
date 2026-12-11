@@ -63,14 +63,14 @@ describe('weather', () => {
     render(<Harness />);
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Testgata' })).toBeInTheDocument();
-    expect(screen.getByText('føles -4°')).toBeInTheDocument();
+    expect(screen.getByText('føles \u22124°')).toBeInTheDocument();
     expect(screen.getByText('Klarvær')).toBeInTheDocument();
     expect(screen.getByText('Opphold de neste minuttene.')).toBeInTheDocument();
     expect(screen.getByText('Klarvær nå og skyet i ettermiddag.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Vis hele værvarselet' }));
     const full = screen.getByRole('heading', { level: 1, name: 'Testgata' }).closest('section') as HTMLElement;
     expect(full).toHaveClass('page');
-    expect(within(full).getByText('0.3 mm')).toBeInTheDocument();
+    expect(within(full).getByText('0,3 mm')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Lukk' }));
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });

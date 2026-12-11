@@ -8,6 +8,7 @@ import {
   type Forecast,
   type Nowcast,
   precipitationText,
+  temp,
   WEATHER_AUTO_CLOSE_MS,
   needsSunCream,
   symbolIcon,
@@ -28,9 +29,8 @@ function UvTag({ uv }: { uv: number | null }) {
   return <span className={`aimed uv ${uvClass(uv)}`}> UV {Math.round(uv)}</span>;
 }
 
-function temp(t: number): string {
-  return `${Math.round(t)}°`;
-}
+/** Norwegian decimal comma: 2,7 mm. */
+const mm = (v: number) => `${String(v).replace('.', ',')} mm`;
 
 type FullProps = {
   weather: Polled<Forecast>;
@@ -107,7 +107,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                   <span className="destination">
                     <SymbolIcon symbol={data.now.symbol} />
                     {capital(symbolWord(data.now.symbol) ?? '')}
-                    {data.now.precipitation > 0 && <span className="aimed rain"> {data.now.precipitation} mm</span>}
+                    {data.now.precipitation > 0 && <span className="aimed rain"> {mm(data.now.precipitation)}</span>}
                     <UvTag uv={data.now.uv} />
                   </span>
                   <span className="time">
@@ -122,7 +122,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                     <span className="destination">
                       <SymbolIcon symbol={h.symbol} />
                       {capital(symbolWord(h.symbol) ?? '')}
-                      {h.precipitation > 0 && <span className="aimed rain"> {h.precipitation} mm</span>}
+                      {h.precipitation > 0 && <span className="aimed rain"> {mm(h.precipitation)}</span>}
                       <UvTag uv={h.uv} />
                     </span>
                     <span className="time">
@@ -150,7 +150,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                     <span className="destination">
                       <SymbolIcon symbol={d.symbol} />
                       {capital(symbolWord(d.symbol) ?? '')}
-                      {d.precipitation > 0 && <span className="aimed rain"> {d.precipitation} mm</span>}
+                      {d.precipitation > 0 && <span className="aimed rain"> {mm(d.precipitation)}</span>}
                       <UvTag uv={d.uvMax} />
                     </span>
                     <span className="time">
@@ -255,7 +255,7 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen, skeleton = 
             <span className="destination">
               <SymbolIcon symbol={h.symbol} />
               {capital(symbolWord(h.symbol) ?? '')}
-              {h.precipitation > 0 && <span className="aimed rain"> {h.precipitation} mm</span>}
+              {h.precipitation > 0 && <span className="aimed rain"> {mm(h.precipitation)}</span>}
               <UvTag uv={h.uv} />
             </span>
             <span className="time">

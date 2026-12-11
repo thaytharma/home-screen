@@ -418,3 +418,9 @@ export function uvText(points: WeatherPoint[], now: Date): string | null {
   const when = from.getTime() <= now.getTime() ? `til kl. ${at(to)}` : `kl. ${at(from)}–${at(to)}`;
   return `UV ${max} (${uvLevel(max)}) ${when}. Bruk solkrem.`;
 }
+
+/** A real minus sign (U+2212), not a hyphen: the same width as the digits. */
+export function temp(t: number): string {
+  const n = Math.round(t);
+  return `${n < 0 ? '\u2212' : ''}${Math.abs(n)}°`;
+}

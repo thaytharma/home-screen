@@ -4,7 +4,7 @@ import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, mapPlace, WHO
 import { type Journey, leaveIn } from '../lib/journey';
 import { mapsUrl, type Point, placeLines } from '../lib/places';
 import { formatClock } from '../lib/time';
-import { symbolIcon, symbolWord, type WeatherPoint, windName } from '../lib/weather';
+import { symbolIcon, symbolWord, temp, type WeatherPoint, windName } from '../lib/weather';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
 import { MapSkeleton, PlaceMap } from './PlaceMap';
@@ -254,7 +254,7 @@ function EventWeather({ point }: { point: WeatherPoint }) {
   return (
     <p className="event-weather">
       {icon && <Icon name={icon} className="event-weather-icon" />}
-      <span className="event-weather-temp">{Math.round(point.temperature)}°</span>
+      <span className="event-weather-temp">{temp(point.temperature)}</span>
       <span className="muted">{parts.join(' · ')}</span>
     </p>
   );
