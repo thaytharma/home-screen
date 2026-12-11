@@ -10,11 +10,11 @@ describe('holidays', () => {
   });
 
   it('gives the red days around Easter and the fixed ones', () => {
-    expect(holidayOn('2026-04-02')).toEqual({ name: 'Skjærtorsdag', red: true });
+    expect(holidayOn('2026-04-02')).toEqual({ name: 'Skjærtorsdag', red: true, icon: 'egg' });
     expect(holidayOn('2026-05-14')?.name).toBe('Kristi himmelfartsdag');
     expect(holidayOn('2026-05-25')?.name).toBe('Andre pinsedag');
     expect(holidayOn('2026-05-17')?.name).toBe('Grunnlovsdag');
-    expect(holidayOn('2026-12-24')).toEqual({ name: 'Julaften', red: false });
+    expect(holidayOn('2026-12-24')).toEqual({ name: 'Julaften', red: false, icon: 'tree-pine' });
     expect(holidayOn('2026-12-11')).toBeNull();
     expect([...holidaysOf(2026).values()].filter((h) => h.red)).toHaveLength(13);
   });
