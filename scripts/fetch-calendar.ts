@@ -5,6 +5,15 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { CalendarEvent, PastFile } from '../src/lib/calendar.ts';
+import {
+  ESPN,
+  type EspnEvent,
+  findMatch,
+  type KeyEvent,
+  leagueName,
+  MAN_UTD,
+  matchNotes,
+} from '../src/lib/football.ts';
 import { parseIcs } from '../src/lib/ics.ts';
 import { isSealedFile, seal, unseal } from '../src/lib/vault.ts';
 
@@ -97,6 +106,52 @@ for (const feed of FEEDS) {
     console.warn(`::warning title=${feed.prefix} skipped::${(e as Error).message}`);
   }
 }
+
+// Man Utd: competition, ground, and for played matches the score and the goals, from ESPN.
+// The summaries (goals) are fetched only for the latest played matches, to keep the calls few.
+const SUMMARIES = 8;
+async function getJson<T>(link: string): Promise<T> {
+  const res = await fetch(link);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as T;
+}
+try {
+  const lists = await Promise.all(
+    ['', '?fixture=true'].map((q) =>
+      getJson<{ events?: EspnEvent[] }>(`${ESPN}/all/teams/${MAN_UTD}/schedule${q}`).then((j) => j.events ?? []),
+    ),
+  );
+  const espn = lists.flat();
+  const mu = events.filter((e) => e.id.startsWith('MU-'));
+  const played = mu
+    .map((e) => ({ e, m: findMatch(espn, e.start) }))
+    .filter((x) => x.m && x.m.competitions[0].status.type.state !== 'pre')
+    .sort((a, b) => b.e.start.localeCompare(a.e.start))
+    .slice(0, SUMMARIES);
+  const keys = new Map<string, KeyEvent[]>();
+  for (const { m } of played) {
+    if (!m?.league?.slug) continue;
+    try {
+      const j = await getJson<{ keyEvents?: KeyEvent[] }>(`${ESPN}/${m.league.slug}/summary?event=${m.id}`);
+      keys.set(m.id, j.keyEvents ?? []);
+    } catch {
+      // No goals then; the score still shows.
+    }
+  }
+  let added = 0;
+  for (const e of mu) {
+    const m = findMatch(espn, e.start);
+    if (!m) continue;
+    e.notes = matchNotes(m, keys.get(m.id));
+    const league = leagueName(m);
+    if (league) e.categories = [league];
+    added++;
+  }
+  console.log(`MU: details for ${added} matches.`);
+} catch (e) {
+  console.warn(`::warning title=MU details skipped::${(e as Error).message}`);
+}
+
 events.sort((a, b) => a.start.localeCompare(b.start));
 
 // Two files. The small one has the last month and what comes; the page reads it
