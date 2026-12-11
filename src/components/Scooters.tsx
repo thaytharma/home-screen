@@ -11,8 +11,10 @@ import {
   SCOOTER_RANGE_M,
   SCOOTER_REFRESH_MS,
   type Scooter,
+  walkMinutes,
 } from '../lib/scooters';
 import { STOP_AUTO_CLOSE_MS } from '../lib/departures';
+import { WalkIcon } from './Board';
 import { Icon } from './Icon';
 import { PlaceMap } from './PlaceMap';
 import { SkeletonCard } from './Skeleton';
@@ -111,9 +113,14 @@ export function ScootersFull({ home, place, onClose }: Props) {
                         {OPERATORS[s.operator].name}
                       </span>
                       <span className="destination">
-                        {formatDistance(s.distance)} <span className="muted">{directionText(s.bearing)}</span>
+                        {formatDistance(s.distance)} {directionText(s.bearing)}
+                        {s.rangeKm !== null && <span className="muted"> · {formatRange(s.rangeKm)}</span>}
                       </span>
-                      <span className="time">{s.rangeKm === null ? '' : formatRange(s.rangeKm)}</span>
+                      <span className="time scooter-walk">
+                        <span>
+                          <WalkIcon /> {walkMinutes(s.distance)} min
+                        </span>
+                      </span>
                     </li>
                   ))}
                 </ol>

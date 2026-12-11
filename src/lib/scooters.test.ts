@@ -7,6 +7,7 @@ import {
   operatorOf,
   priceText,
   toScooters,
+  walkMinutes,
 } from './scooters';
 
 const home = { lat: 59.93, lon: 10.74 };
@@ -59,5 +60,7 @@ describe('scooters', () => {
     expect(formatDistance(126)).toBe('130 m');
     expect(formatRange(4.56)).toBe('4,6 km');
     expect(formatRange(28.4)).toBe('28 km');
+    expect(walkMinutes(20)).toBe(1);
+    expect(walkMinutes(250)).toBe(4);
   });
 });

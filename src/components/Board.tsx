@@ -203,7 +203,7 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
 }
 
 // A thin line figure in the text colour.
-function WalkIcon() {
+export function WalkIcon() {
   return (
     <svg className="walk-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="13" cy="4" r="2" />

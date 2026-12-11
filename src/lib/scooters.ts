@@ -6,7 +6,7 @@ import { DIRECTIONS } from './weather';
 const ENDPOINT = 'https://api.entur.io/mobility/v2/graphql';
 const CLIENT_NAME = 'thaytharma-home-screen';
 /** How far from home to look, in metres. */
-export const SCOOTER_RANGE_M = 400;
+export const SCOOTER_RANGE_M = 250;
 export const SCOOTER_REFRESH_MS = 60_000;
 
 export type Operator = { name: string; colour: string; text: string };
@@ -116,6 +116,15 @@ export function directionText(degrees: number): string {
 /** "1,2 km" or "28 km": the range left on the battery. */
 export function formatRange(km: number): string {
   return km < 10 ? `${km.toFixed(1).replace('.', ',')} km` : `${Math.round(km)} km`;
+}
+
+// Streets are not straight lines: about 1.3 × the direct distance, at 80 m a minute (4.8 km/h).
+const DETOUR = 1.3;
+const WALK_M_PER_MIN = 80;
+
+/** Minutes to walk to a scooter, at least 1. */
+export function walkMinutes(distance: number): number {
+  return Math.max(1, Math.round((distance * DETOUR) / WALK_M_PER_MIN));
 }
 
 /** "40 m": rounded to 10 m, so the list does not flicker on GPS noise. */

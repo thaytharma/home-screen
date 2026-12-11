@@ -2169,3 +2169,9 @@ a.place-map {
   margin-right: 5px;
   border-radius: 50%;
 }
+
+.scooter-walk > span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
