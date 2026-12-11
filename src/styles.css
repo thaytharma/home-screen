@@ -4165,3 +4165,9 @@ span.place-map {
   right: -4px;
   left: -4px;
 }
+
+/* The settings link looks like the round buttons next to it. */
+.pill.round.settings-link {
+  color: var(--text);
+  text-decoration: none;
+}

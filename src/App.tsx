@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, StopFull } from './components/Board';
 import { Icon } from './components/Icon';
 import { Calendar } from './components/Calendar';
@@ -12,9 +12,17 @@ import { WeatherFull, WeatherPanel } from './components/Weather';
 import { type HomeConfig, refresh } from './config';
 import { SKELETON_MAX_MS, useIdle, useNow, usePolling, useSkeleton } from './hooks';
 import { useStayFresh, useWakeLock } from './lib/freshness';
-import { type LoadVault, loadVaultFile, useSession } from './lib/session';
+import { fetchSettings, type LoadSettings, type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock, formatDayMonth, formatWeekday } from './lib/time';
-import { airportBusActive, CALENDAR_AUTO_CLOSE_MS, dayKey, fetchCalendar, fetchPast, matchDay } from './lib/calendar';
+import {
+  airportBusActive,
+  applyPeople,
+  CALENDAR_AUTO_CLOSE_MS,
+  dayKey,
+  fetchCalendar,
+  fetchPast,
+  matchDay,
+} from './lib/calendar';
 import { isNight, NIGHT_IDLE_MS } from './lib/night';
 import { lastCalendarDay, slug, useRoute } from './lib/route';
 import { fetchForecast, fetchNowcast, precipitationNow } from './lib/weather';
@@ -193,9 +201,21 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   );
 }
 
-export function App({ loadVault = loadVaultFile }: { loadVault?: LoadVault }) {
-  const { config, key, state, logout } = useSession(loadVault);
+type AppProps = { loadVault?: LoadVault; loadSettings?: LoadSettings };
+
+export function App({ loadVault = loadVaultFile, loadSettings = fetchSettings }: AppProps) {
+  const { config, key, state, logout } = useSession(loadVault, loadSettings);
   if (state === 'checking') return <SkeletonDashboard />;
   if (!config || !key) return <Login />;
-  return <Dashboard config={config} dataKey={key} onLogout={logout} />;
+  return <Live config={config} dataKey={key} onLogout={logout} loadSettings={loadSettings} />;
+}
+
+// Changes saved at /innstillinger reach the wall iPad within a couple of minutes, with no reload.
+function Live({ config, dataKey, onLogout, loadSettings }: DashboardProps & { loadSettings: LoadSettings }) {
+  const load = useCallback((signal: AbortSignal) => loadSettings(dataKey, signal), [loadSettings, dataKey]);
+  const settings = usePolling(load, refresh.settingsMs);
+  const live = settings.data || config;
+  // Before the first paint of the children, so the names and colours are right at once.
+  useMemo(() => applyPeople(live.people), [live.people]);
+  return <Dashboard config={live} dataKey={dataKey} onLogout={onLogout} />;
 }

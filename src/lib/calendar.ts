@@ -284,6 +284,23 @@ export const WHO_LABEL: Record<Who, string> = {
   nor: 'Herrelandslaget',
 };
 
+const DEFAULT_LABEL = { ...WHO_LABEL };
+const COLOUR = /^#[0-9a-f]{6}$/i;
+
+/** Names and colours from /innstillinger. Call before rendering; missing ones get the defaults. */
+export function applyPeople(
+  people: Partial<Record<'thay' | 'gabbie' | 'both', { name?: string; colour?: string }>> = {},
+) {
+  for (const who of ['thay', 'gabbie', 'both'] as const) {
+    const p = people[who];
+    WHO_LABEL[who] = p?.name?.trim() || DEFAULT_LABEL[who];
+    if (typeof document === 'undefined') continue;
+    const style = document.documentElement.style;
+    if (p?.colour && COLOUR.test(p.colour)) style.setProperty(`--${who}`, p.colour);
+    else style.removeProperty(`--${who}`);
+  }
+}
+
 // "T:", "G:", "T&G:" or the names in full ("Thay:", "Gabbie:", "Thay&Gabbie:").
 const PERSON = '(?:thay|gabbie|t|g)';
 const WHO_TAG = new RegExp(`^\\s*(${PERSON}\\s*&\\s*${PERSON}|mu|nor|${PERSON})\\s*:\\s*`, 'i');

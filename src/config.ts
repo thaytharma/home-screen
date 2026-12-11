@@ -13,9 +13,13 @@ export type BoardConfig = {
   walkMinutes?: number;
 };
 
+export type Person = { name: string; colour: string; photo?: string };
+
 export type HomeConfig = {
   home: { name: string; lat: number; lon: number };
   boards: BoardConfig[];
+  /** Names and colours from /innstillinger. Without them, the defaults in calendar.ts. */
+  people?: Partial<Record<'thay' | 'gabbie' | 'both', Person>>;
 };
 
 export function isHomeConfig(value: unknown): value is HomeConfig {
@@ -41,6 +45,8 @@ export const refresh = {
   // The radar nowcast changes every 5 minutes.
   nowcastMs: 5 * 60_000,
   calendarMs: 5 * 60_000,
+  // Changes saved at /innstillinger.
+  settingsMs: 2 * 60_000,
   // Look for a new deploy this often, and reload once a night.
   versionMs: 10 * 60_000,
   nightlyReloadHour: 4,

@@ -306,6 +306,10 @@ export function Calendar({
             >
               <Icon name="search" label="Søk i kalenderen" />
             </button>
+            {/* The settings page is on the shared site, not in the app. */}
+            <a className="pill round settings-link" href="/innstillinger/">
+              <Icon name="settings" label="Innstillinger" />
+            </a>
             {onLogout && (
               <button type="button" className="pill subtle" onClick={onLogout}>
                 Logg ut

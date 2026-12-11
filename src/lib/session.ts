@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { type HomeConfig, isHomeConfig } from '../config';
 import { readItem, writeItem } from './storage';
-import { isVaultFile, unlockWithKey, type VaultFile } from './vault';
+import { isSealedFile, isVaultFile, unlockWithKey, unseal, type VaultFile } from './vault';
 
 const KEY = 'key';
 
@@ -41,6 +41,44 @@ export const loadVaultFile: LoadVault = async () => {
   return file;
 };
 
+/** Saved at /innstillinger: Firestore settings/home, sealed with the home key. Anyone may read it. */
+export const SETTINGS_URL =
+  'https://firestore.googleapis.com/v1/projects/thayanantharmapalan/databases/(default)/documents/settings/home';
+
+export type LoadSettings = (key: string, signal?: AbortSignal) => Promise<HomeConfig | null>;
+
+/** The settings, or null when none are saved yet. Throws when offline or the key does not fit. */
+export const fetchSettings: LoadSettings = async (key, signal) => {
+  const res = await fetch(SETTINGS_URL, { cache: 'no-store', signal });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`settings: HTTP ${res.status}`);
+  const doc = (await res.json()) as { fields?: { sealed?: { stringValue?: string } } };
+  const text = doc.fields?.sealed?.stringValue;
+  if (!text) return null;
+  const file: unknown = JSON.parse(text);
+  if (!isSealedFile(file)) throw new Error('settings have the wrong format');
+  const value = await unseal<unknown>(file, key);
+  if (!isHomeConfig(value)) throw new Error('settings have the wrong format');
+  return value;
+};
+
+/** The settings if they come quickly, else the published file stays in use. */
+function settingsOr(load: LoadSettings, key: string, fallback: HomeConfig): Promise<HomeConfig> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), 3000);
+    load(key).then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value || fallback);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(fallback);
+      },
+    );
+  });
+}
+
 export type SessionState = 'checking' | 'out' | 'in';
 
 async function open(file: VaultFile, key: string): Promise<HomeConfig> {
@@ -52,7 +90,7 @@ async function open(file: VaultFile, key: string): Promise<HomeConfig> {
 // One login per device, from the shared login at /login (or the key of the old
 // password login). The data key is kept in localStorage, so the iPad opens
 // straight to the board after a reload or a restart.
-export function useSession(loadVault: LoadVault = loadVaultFile) {
+export function useSession(loadVault: LoadVault = loadVaultFile, loadSettings: LoadSettings = fetchSettings) {
   const [config, setConfig] = useState<HomeConfig | null>(null);
   // The data key also opens the calendar file.
   const [key, setKey] = useState<string | null>(null);
@@ -86,6 +124,7 @@ export function useSession(loadVault: LoadVault = loadVaultFile) {
           throw e;
         }
       })
+      .then(async ({ value, key }) => ({ value: await settingsOr(loadSettings, key, value), key }))
       .then(({ value, key }) => {
         if (!active) return;
         setConfig(value);
@@ -101,7 +140,7 @@ export function useSession(loadVault: LoadVault = loadVaultFile) {
     return () => {
       active = false;
     };
-  }, [loadVault]);
+  }, [loadVault, loadSettings]);
 
   // Logs out of every app on the site, like the shared login page does.
   const logout = useCallback(() => {
