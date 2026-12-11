@@ -284,33 +284,42 @@ export function Calendar({
               </ol>
             ) : (
               <div className="month-grid">
+                <span className="weekday week-col" aria-hidden />
                 {WEEKDAYS.map((d) => (
                   <span key={d} className="weekday" aria-hidden>
                     {d}
                   </span>
                 ))}
-                {weeks.flat().map((d) => (
-                  <button
-                    type="button"
-                    key={d.key}
-                    aria-pressed={d.key === selected}
-                    aria-label={dayTitle.format(asDate(d.key))}
-                    className={[
-                      'day',
-                      d.inMonth ? '' : 'other',
-                      d.key === today ? 'today' : '',
-                      d.key === selected ? 'selected' : '',
-                    ].join(' ')}
-                    onClick={() => pick(d.key)}
-                  >
-                    <span className="day-number">{Number(d.key.slice(8))}</span>
-                    <span className="dots" aria-hidden>
-                      {(people.get(d.key) ?? []).map((w) => (
-                        <i key={w} className={`who-${w}`} />
-                      ))}
-                    </span>
-                  </button>
-                ))}
+                {weeks.map((w) => [
+                  // The ISO week number, as in Norway, at the start of each row.
+                  <span key={`w${w[0].key}`} className="week-num" aria-hidden>
+                    <span>{weekNumber(w[0].key)}</span>
+                    <i />
+                  </span>,
+                  ...w.map((d, i) => (
+                    <button
+                      type="button"
+                      key={d.key}
+                      aria-pressed={d.key === selected}
+                      aria-label={dayTitle.format(asDate(d.key))}
+                      className={[
+                        'day',
+                        d.inMonth ? '' : 'other',
+                        d.key === today ? 'today' : '',
+                        d.key === selected ? 'selected' : '',
+                        i === 6 ? 'last' : '',
+                      ].join(' ')}
+                      onClick={() => pick(d.key)}
+                    >
+                      <span className="day-number">{Number(d.key.slice(8))}</span>
+                      <span className="dots" aria-hidden>
+                        {(people.get(d.key) ?? []).map((w) => (
+                          <i key={w} className={`who-${w}`} />
+                        ))}
+                      </span>
+                    </button>
+                  )),
+                ])}
               </div>
             )}
           </section>

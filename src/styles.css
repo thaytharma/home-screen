@@ -986,7 +986,8 @@ ul {
 /* Six fixed rows, so nothing moves when you pick a day or change month. */
 .month-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* A narrow column for the week numbers, then the seven days. */
+  grid-template-columns: 2.2em repeat(7, minmax(0, 1fr));
   grid-template-rows: auto repeat(6, minmax(0, 1fr));
   flex: 1;
   min-height: 0;
@@ -1036,13 +1037,52 @@ ul {
   pointer-events: none;
 }
 
-/* Grid children: 7 weekday names, then the days. The first and last column stop at the grid edge. */
-.month-grid .day:nth-child(7n + 8)::before {
-  left: 0;
+/* The line starts at the week number and stops at the grid edge after Sunday. */
+.month-grid .day.last::before {
+  right: 0;
 }
 
-.month-grid .day:nth-child(7n + 14)::before {
-  right: 0;
+/* The week number: small and grey, on the same middle as the day numbers (the empty i takes
+   the place of the dots). */
+.week-num {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  min-height: 0;
+  color: var(--muted);
+  font-size: max(0.95rem, min(1.9vw, 1.15rem));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dim only the number, so the week line keeps its full strength. */
+.week-num > span {
+  opacity: 0.7;
+  display: flex;
+  align-items: center;
+  height: 2.2em;
+  font-size: 0.7em;
+  font-weight: 500;
+}
+
+.week-num > i {
+  height: 6px;
+}
+
+.week-num::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.no-flex-gap .week-num > * + * {
+  margin-top: 5px;
 }
 
 .day-number {
