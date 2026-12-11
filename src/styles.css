@@ -1271,13 +1271,38 @@ ul {
   }
 }
 
+/* Phone: one page that scrolls, not cards that scroll inside a view. The cards
+   take the height of their content, so the week list cannot run into the day list. */
 @media (max-width: 599px) {
   .calendar-body {
     grid-template-rows: auto auto;
+    flex: none;
+    min-height: auto;
   }
 
   .overlay {
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Flat on a phone: no boxes inside the view, so it reads as one page. */
+  .calendar .month,
+  .calendar .agenda {
+    min-height: auto;
+    overflow: visible;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .calendar .agenda {
+    padding-top: var(--gap);
+    border-top: 1px solid var(--line);
+  }
+
+  .calendar .agenda .events {
+    flex: none;
+    overflow: visible;
   }
 
   .week-list {
