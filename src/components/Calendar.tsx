@@ -479,7 +479,7 @@ function WeekDay({ day, weekday, events, today, selected, now, onPick }: WeekDay
           <span className="day-number">{Number(day.slice(8))}</span>
         </span>
         <span className="week-events">
-          {shown.map((e) => {
+          {shown.map((e, i) => {
             const { who, title } = whoOf(e.title);
             const { badge } = rowTimes(e, day);
             return (
@@ -490,10 +490,11 @@ function WeekDay({ day, weekday, events, today, selected, now, onPick }: WeekDay
                 <span className="week-time">{badge === 'Dag' ? 'Hele dagen' : badge}</span>
                 <EventIcon event={e} className="week-icon" />
                 <span className="week-title">{title}</span>
+                {/* On the last line, not a line of its own: a short row has no room for it. */}
+                {more > 0 && i === shown.length - 1 && <span className="week-more">+{more} til</span>}
               </span>
             );
           })}
-          {more > 0 && <span className="week-more">+{more} til</span>}
         </span>
       </button>
     </li>
