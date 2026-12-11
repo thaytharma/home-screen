@@ -2768,14 +2768,13 @@ span.place-map {
   background: var(--text);
 }
 
-/* A header whose note belongs to the title (today's high and low): next to it, on the left.
+/* A note that belongs to the title (today's or the week's high and low): next to it, quiet.
    Margin, not gap: iOS 12. */
-.card-head.head-left {
-  justify-content: flex-start;
-}
-
-.card-head.head-left > .walk {
+.head-note {
   margin-left: 0.75em;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 /* Full weather: the day's low before the bar, quieter than the high after it. */

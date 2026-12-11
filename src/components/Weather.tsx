@@ -81,10 +81,14 @@ function TempBar({ min, max, lo, hi, now }: { min: number; max: number; lo: numb
   );
 }
 
-function BoardHead({ title, children, left = false }: { title: string; children?: ReactNode; left?: boolean }) {
+/** A board header: the title with an optional note next to it on the left, and extra info on the right. */
+function BoardHead({ title, note, children }: { title: string; note?: ReactNode; children?: ReactNode }) {
   return (
-    <header className={left ? 'card-head head-left' : 'card-head'}>
-      <h2>{title}</h2>
+    <header className="card-head">
+      <h2>
+        {title}
+        {note && <span className="head-note">{note}</span>}
+      </h2>
       {children}
     </header>
   );
@@ -148,7 +152,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
         {phase === 'done' && data && (
           <>
             <section className="card board weather-panel weather-full" aria-label="Neste timer">
-              <BoardHead title="Neste timer">
+              <BoardHead title="Neste timer" note={today ? `I dag ${temp(today.max)} / ${temp(today.min)}` : undefined}>
                 {error ? (
                   <span className="stale">Ikke oppdatert</span>
                 ) : (
@@ -195,13 +199,8 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
               <p className="card-foot situations" />
             </section>
             <section className="card board weather-panel weather-full" aria-label="Neste dager">
-              <BoardHead title="Neste dager" left>
-                {today && (
-                  <span className="walk" title="I dag">
-                    I dag {temp(today.max)} / {temp(today.min)}
-                  </span>
-                )}
-              </BoardHead>
+              {/* The same note as the hours: here the week's warmest and coldest, the two ends of the bars. */}
+              <BoardHead title="Neste dager" note={days.length ? `Uka ${temp(hi)} / ${temp(lo)}` : undefined} />
               <ol
                 className="departures"
                 ref={daysList}
