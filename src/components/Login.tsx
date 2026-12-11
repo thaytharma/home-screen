@@ -1,6 +1,7 @@
 import { useNow } from '../hooks';
 import { LOGIN_HREF } from '../lib/session';
 import { formatClock } from '../lib/time';
+import { Icon } from './Icon';
 
 const today = new Intl.DateTimeFormat('nb-NO', {
   weekday: 'long',
@@ -8,6 +9,7 @@ const today = new Intl.DateTimeFormat('nb-NO', {
   month: 'long',
   timeZone: 'Europe/Oslo',
 });
+const ADDRESS = 'Fougstads gate 8B';
 const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 // The login, in the style of the main screen: the clock on top, then one card
@@ -31,19 +33,32 @@ export function Login() {
         <span className="login-date">{capital(today.format(now))}</span>
       </header>
       <div className="card login-card">
+        {/* Two titles take turns, each with its own icon: the heart with "Vårt hjem", the house with
+            the address. Icon and text change together. Screen readers get both once. */}
         <div className="login-title">
-          <svg className="login-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M3.5 10.5 12 3.5l8.5 7M5.5 9v11h13V9M10 20v-6h4v6" />
-          </svg>
-          <div>
-            <h1>Hjem</h1>
+          <span className="login-icon" aria-hidden="true">
+            <Icon name="heart" className="swap-a heart" />
+            <Icon name="house" className="swap-b" />
+          </span>
+          <div className="login-head">
+            <h1>
+              <span className="sr-only">Vårt hjem, {ADDRESS}</span>
+              <span className="login-swap" aria-hidden="true">
+                <span className="swap-a">Vårt hjem</span>
+                <span className="swap-b">{ADDRESS}</span>
+              </span>
+            </h1>
             <p className="muted">Avganger, vær og kalender</p>
           </div>
         </div>
         <a className="login-submit" href={LOGIN_HREF}>
           Logg inn
         </a>
-        <p className="login-note muted">Med e-post og passord. Du logger inn én gang per enhet.</p>
+        <p className="login-note muted">
+          Med e-post og passord.
+          <br />
+          Du logger inn én gang per enhet.
+        </p>
       </div>
     </main>
   );

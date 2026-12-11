@@ -318,18 +318,99 @@ ul {
 }
 
 .login-icon {
+  position: relative;
   flex: none;
   width: 44px;
   height: 44px;
   margin-right: 14px;
-  padding: 9px;
   border-radius: 12px;
   background: var(--line);
-  fill: none;
-  stroke: var(--text);
+}
+
+.login-icon .icon {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  width: 22px;
+  height: 22px;
   stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+}
+
+.login-icon .heart {
+  color: #ff6fae;
+  fill: rgba(255, 111, 174, 0.18);
+}
+
+.login-head {
+  min-width: 0;
+}
+
+/* The two titles sit on top of each other; the address is the wider one. */
+.login-swap {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+}
+
+.login-swap .swap-b {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* One cycle of 10 s: "Vårt hjem" leaves upwards as the address comes in from below, and back.
+   The address runs the same steps half a cycle later. Only opacity and transform (cheap on iOS 12). */
+.login-swap > span,
+.login-icon .icon {
+  display: block;
+  animation: login-swap 10s ease-in-out infinite;
+}
+
+.login-icon .icon {
+  animation-name: login-swap-icon;
+}
+
+.login-title .swap-b {
+  opacity: 0;
+  animation-delay: -5s;
+}
+
+@keyframes login-swap {
+  0%,
+  40% {
+    opacity: 1;
+    transform: none;
+  }
+  46% {
+    opacity: 0;
+    transform: translateY(-0.45em);
+  }
+  47%,
+  94% {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes login-swap-icon {
+  0%,
+  40% {
+    opacity: 1;
+    transform: none;
+  }
+  46%,
+  94% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-20deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .login h1 {
@@ -388,6 +469,7 @@ ul {
   bottom: 0;
   left: 0;
   z-index: -1;
+  overflow: hidden;
   background: var(--bg);
 }
 
@@ -402,6 +484,31 @@ ul {
   height: 100%;
   object-fit: cover;
   object-position: 50% 20%;
+  /* A slow zoom in and out again, not much: 8 % over 30 s. */
+  transform-origin: 50% 35%;
+  animation: login-zoom 30s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes login-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-backdrop img,
+  .login-swap > span,
+  .login-icon .icon {
+    animation: none;
+  }
+
+  .login-title .swap-b {
+    display: none;
+  }
 }
 
 /* A dark veil, so the clock and the card read well on any part of the photo. */
