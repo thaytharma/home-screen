@@ -15,6 +15,9 @@ import { fetchPhotos, type Photos } from '../lib/photos';
 import { formatClock } from '../lib/time';
 import { Icon } from './Icon';
 
+/** Keeps "B. Fernandes" on one line: a no-break space after the initial. */
+const nb = (name: string) => name.replace(/\. /g, '.\u00a0');
+
 type Props = { league: string; id: string; onFail?: () => void };
 
 /** A football match in full: score, timeline, line-ups with photos, stats, table and form. */
@@ -186,7 +189,7 @@ function Highlights({ rows, home, away, photos }: { rows: Highlight[]; home: Tea
           <span className="hl-who">
             <HighlightFace id={h.id} team={team} photos={photos} />
             <span className="hl-text">
-              <span className="hl-name">{h.who}</span>
+              <span className="hl-name">{nb(h.who)}</span>
               <span className="hl-min">
                 {h.minute}
                 {h.kind === 'pen' && ' (str.)'}
@@ -256,8 +259,10 @@ function Timeline({ moments, home, away }: { moments: Moment[]; home: Team; away
         {moments.map((m, i) => {
           const text = (
             <span className="moment-text">
-              <span className={m.kind === 'sub' ? '' : 'moment-who'}>{m.who}</span>
-              {m.other && <span className="muted">{m.kind === 'sub' ? ` for ${m.other}` : ` (${m.other})`}</span>}
+              <span className={m.kind === 'sub' ? '' : 'moment-who'}>{nb(m.who)}</span>
+              {m.other && (
+                <span className="muted">{m.kind === 'sub' ? ` for ${nb(m.other)}` : ` (${nb(m.other)})`}</span>
+              )}
               {m.kind === 'own' && <span className="muted"> (selvmål)</span>}
               {m.kind === 'pen' && <span className="muted"> (straffe)</span>}
             </span>

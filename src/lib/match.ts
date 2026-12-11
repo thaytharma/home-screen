@@ -253,6 +253,12 @@ function kindOf(k: RawKey): Moment['kind'] | null {
   return null;
 }
 
+/** "Bruno Fernandes" → "B. Fernandes"; a one-word name stays. */
+export function shortName(full: string): string {
+  const parts = full.trim().split(/\s+/);
+  return parts.length < 2 ? full.trim() : `${parts[0][0]}. ${parts.slice(1).join(' ')}`;
+}
+
 /** ESPN's summary as the parts the match view shows. */
 export function parseMatch(raw: RawSummary): Match | null {
   const comp = raw.header?.competitions?.[0];
@@ -263,6 +269,13 @@ export function parseMatch(raw: RawSummary): Match | null {
   const state = (comp.status?.type?.state ?? 'pre') as Match['state'];
   const sideOfTeam = (id?: string): Side => (id === rawAway.team.id ? 'away' : 'home');
 
+  // Players by their short name ("B. Fernandes"), from the rosters when ESPN has them there.
+  const shorts = new Map<string, string>();
+  for (const r of raw.rosters ?? [])
+    for (const p of r.roster ?? []) if (p.athlete.shortName) shorts.set(p.athlete.id, p.athlete.shortName);
+  const short = (a?: { id?: string; displayName: string }) =>
+    a ? (a.id && shorts.get(a.id)) || shortName(a.displayName) : '';
+
   const moments: Moment[] = [];
   for (const k of raw.keyEvents ?? []) {
     const kind = kindOf(k);
@@ -272,9 +285,9 @@ export function parseMatch(raw: RawSummary): Match | null {
       minute: k.clock?.displayValue ?? '',
       kind,
       side: sideOfTeam(k.team?.id),
-      who: a?.athlete.displayName ?? '',
+      who: short(a?.athlete),
       ...(a?.athlete.id ? { id: a.athlete.id } : {}),
-      ...(b ? { other: b.athlete.displayName } : {}),
+      ...(b ? { other: short(b.athlete) } : {}),
     });
   }
   // Per player: the goals, the cards and when he came on or went off.

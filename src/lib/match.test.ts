@@ -1,5 +1,5 @@
 import raw from './fixtures/espn-summary-post.json';
-import { espnImage, highlights, lineOf, parseMatch, pitchRows, type RawSummary, sideOf } from './match';
+import { espnImage, highlights, shortName, lineOf, parseMatch, pitchRows, type RawSummary, sideOf } from './match';
 import { pickPhoto } from './photos';
 
 describe('match', () => {
@@ -16,13 +16,10 @@ describe('match', () => {
 
   it('gives the goals, cards and substitutions in order, per side', () => {
     const goals = m?.moments.filter((x) => x.kind === 'goal');
-    expect(goals?.map((g) => `${g.minute} ${g.who} ${g.side}`)).toEqual([
-      "33' Mason Mount home",
-      "63' Ridle Baku away",
-    ]);
-    expect(goals?.[0].other).toBe('Joshua Zirkzee');
+    expect(goals?.map((g) => `${g.minute} ${g.who} ${g.side}`)).toEqual(["33' M. Mount home", "63' R. Baku away"]);
+    expect(goals?.[0].other).toBe('J. Zirkzee');
     const sub = m?.moments.find((x) => x.kind === 'sub');
-    expect([sub?.who, sub?.other]).toEqual(['Diogo Dalot', 'Luke Shaw']);
+    expect([sub?.who, sub?.other]).toEqual(['D. Dalot', 'L. Shaw']);
     expect(m?.moments.filter((x) => x.kind === 'yellow')).toHaveLength(5);
   });
 
@@ -90,12 +87,17 @@ describe('photos', () => {
     expect(pickPhoto({ player: [p('X', 'A', 'a.png'), p('X', 'B', 'b.png')] }, 'C')).toBeNull();
     expect(pickPhoto({ player: null }, 'C')).toBeNull();
   });
+  it('shortens player names', () => {
+    expect(shortName('Bruno Fernandes')).toBe('B. Fernandes');
+    expect(shortName('Matthijs de Ligt')).toBe('M. de Ligt');
+    expect(shortName('Rômulo')).toBe('Rômulo');
+  });
   it('lists goals with the running score and red cards for the highlights', () => {
     const m = parseMatch(raw as RawSummary);
     const rows = highlights(m?.moments ?? []);
     expect(rows.map((r) => [r.who, r.minute, r.score])).toEqual([
-      ['Mason Mount', "33'", [1, 0]],
-      ['Ridle Baku', "63'", [1, 1]],
+      ['M. Mount', "33'", [1, 0]],
+      ['R. Baku', "63'", [1, 1]],
     ]);
     expect(rows[0].id).toBe('231167');
     const red = highlights([
