@@ -7,7 +7,8 @@ import { formatClock } from '../lib/time';
 import { symbolIcon, symbolWord, temp, type WeatherPoint, WINDY_MS, windName } from '../lib/weather';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
-import { MapSkeleton, PlaceMap } from './PlaceMap';
+import { MovableMap } from './MovableMap';
+import { MapSkeleton } from './PlaceMap';
 import { CloseButton } from './CloseButton';
 import { MatchView } from './MatchView';
 import { TripDetails } from './TripDetails';
@@ -128,11 +129,9 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
         <div className="event-panel-body">
           {location &&
             (point ? (
-              <PlaceMap
+              <MovableMap
                 point={point}
-                zoom={16}
                 className="panel"
-                attribution
                 href={url}
                 label={`${placeLines(location)[0]}, åpne i Google Maps`}
               />
@@ -167,11 +166,9 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
       {location ? (
         <div className="event-detail-body">
           {point ? (
-            <PlaceMap
+            <MovableMap
               point={point}
-              zoom={16}
               className="big"
-              attribution
               href={url}
               label={`${placeLines(location)[0]}, åpne i Google Maps`}
             />

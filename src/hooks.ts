@@ -386,7 +386,7 @@ export function useMapGestures(
       move = null;
     };
     const onStart = (e: TouchEvent) => {
-      if ((e.target as Element).closest('button')) return;
+      if ((e.target as Element).closest('button, a')) return;
       e.preventDefault();
       if (move) commit();
       start(e.touches);
@@ -423,7 +423,7 @@ export function useMapGestures(
     // Mouse: drag with the button down, a click is a tap, the wheel zooms around the cursor.
     let mouse = false;
     const onDown = (e: MouseEvent) => {
-      if (e.button !== 0 || (e.target as Element).closest('button')) return;
+      if (e.button !== 0 || (e.target as Element).closest('button, a')) return;
       e.preventDefault();
       rect = el.getBoundingClientRect();
       origin = local(e.clientX, e.clientY);
