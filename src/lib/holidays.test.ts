@@ -18,4 +18,7 @@ describe('holidays', () => {
     expect(holidayOn('2026-12-11')).toBeNull();
     expect([...holidaysOf(2026).values()].filter((h) => h.red)).toHaveLength(13);
   });
+  it('joins two holidays on the same date', () => {
+    expect(holidayOn('2027-05-17')).toEqual({ name: 'Grunnlovsdag · Andre pinsedag', red: true, icon: 'sofa' });
+  });
 });

@@ -37,7 +37,9 @@ export function holidaysOf(year: number): Map<string, Holiday> {
   const e = easter(year);
   const red = (key: string, name: string): [string, Holiday] => [key, { name, red: true, icon: OFF }];
   const other = (key: string, name: string, icon: IconName): [string, Holiday] => [key, { name, red: false, icon }];
-  const list = new Map<string, Holiday>([
+  const list = new Map<string, Holiday>();
+  // Two holidays on one date (17 May and Andre pinsedag in 2027): one entry with both names.
+  for (const [key, h] of [
     red(`${year}-01-01`, 'Første nyttårsdag'),
     red(addDays(e, -7), 'Palmesøndag'),
     red(addDays(e, -3), 'Skjærtorsdag'),
@@ -53,7 +55,13 @@ export function holidaysOf(year: number): Map<string, Holiday> {
     red(`${year}-12-25`, 'Første juledag'),
     red(`${year}-12-26`, 'Andre juledag'),
     other(`${year}-12-31`, 'Nyttårsaften', 'party-popper'),
-  ]);
+  ]) {
+    const had = list.get(key);
+    list.set(
+      key,
+      had ? { name: `${had.name} · ${h.name}`, red: had.red || h.red, icon: had.red ? had.icon : h.icon } : h,
+    );
+  }
   cache.set(year, list);
   return list;
 }
