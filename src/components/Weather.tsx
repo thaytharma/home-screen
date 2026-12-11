@@ -106,12 +106,17 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
   const hourWind = hours.some((h) => h.wind >= WINDY_MS) || (data?.now.wind ?? 0) >= WINDY_MS;
   const hourCols = `3.4em minmax(0, 1fr)${hourRain ? ' 3.4em' : ''}${hourWind ? ' 4.2em' : ''} 2.6em`;
   const days = data?.days ?? [];
+  // The rain goes after the weather word (it belongs to the weather), not next to the low number.
+  const rainEm = 3.4;
   const dayRain = days.some((d) => d.precipitation > 0);
-  // The word column fits the longest word (icon + about 0.56em a letter); the bar takes the rest, so every row lines up.
-  const longest = Math.max(0, ...days.map((d) => (symbolWord(d.symbol) ?? '').length));
-  const dayCols = `3.4em minmax(0, ${(1.7 + longest * 0.56).toFixed(1)}em)${dayRain ? ' 3.1em' : ''} 2.2em minmax(3em, 1fr) 2.2em`;
+  // The word column fits the longest word and its rain (icon + about 0.56em a letter); the bar takes the rest.
+  const longest = Math.max(
+    0,
+    ...days.map((d) => (symbolWord(d.symbol) ?? '').length * 0.56 + (d.precipitation > 0 ? rainEm : 0)),
+  );
+  const dayCols = `3.4em minmax(0, ${(1.7 + longest).toFixed(1)}em) 2.2em minmax(3em, 1fr) 2.2em`;
   // Narrow cards (iPad in portrait, phones): only the icon, so the bar keeps its room.
-  const dayColsNarrow = `3.4em 1.7em${dayRain ? ' 3.1em' : ''} 2.2em minmax(3em, 1fr) 2.2em`;
+  const dayColsNarrow = `3.4em ${dayRain ? 1.7 + rainEm : 1.7}em 2.2em minmax(3em, 1fr) 2.2em`;
   const lo = Math.min(...days.map((d) => d.min));
   const hi = Math.max(...days.map((d) => d.max));
   const words = data ? [data.now, ...hours].map((p) => capital(symbolWord(p.symbol) ?? '')) : [];
@@ -208,9 +213,9 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                     <span className="destination">
                       <SymbolIcon symbol={d.symbol} />
                       <span className="day-word">{capital(symbolWord(d.symbol) ?? '')}</span>
+                      {d.precipitation > 0 && <span className="aimed rain"> {mm(d.precipitation)}</span>}
                       <UvTag uv={d.uvMax} />
                     </span>
-                    {dayRain && <RainCell mm={d.precipitation} />}
                     {/* Low, bar, high: the bar sits between its own two numbers, like iOS Weather. */}
                     <span className="time day-low">
                       <span key={temp(d.min)} className="tick">
