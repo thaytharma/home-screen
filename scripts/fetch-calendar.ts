@@ -2,10 +2,11 @@
 // seals them with the data key into out/calendar.enc.json. Runs in
 // .github/workflows/calendar.yml. ICAL_URL (the private calendar link) and
 // HOME_DATA_KEY are secrets: never printed.
+import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import type { CalendarEvent } from '../src/lib/calendar.ts';
+import type { CalendarEvent, PastFile } from '../src/lib/calendar.ts';
 import { parseIcs } from '../src/lib/ics.ts';
-import { seal } from '../src/lib/vault.ts';
+import { isSealedFile, seal, unseal } from '../src/lib/vault.ts';
 
 const url = process.env.ICAL_URL?.trim().replace(/^webcal:/i, 'https:');
 const key = process.env.HOME_DATA_KEY?.trim();
@@ -98,7 +99,38 @@ for (const feed of FEEDS) {
 }
 events.sort((a, b) => a.start.localeCompare(b.start));
 
-const file = await seal({ updated: now.toISOString(), events }, key);
+// Two files. The small one has the last month and what comes; the page reads it
+// often. The past file has the older events and stays the same (same version)
+// until an old event changes, so the page can keep it in its cache.
+const cutoff = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString();
+const past = events.filter((e) => e.end <= cutoff);
+const recent = events.filter((e) => e.end > cutoff);
+
+const PAST_URL = 'https://raw.githubusercontent.com/thaytharma/home-screen/calendar/calendar-past.enc.json';
+async function pastFile(): Promise<PastFile> {
+  // Keep the published file when nothing in it changed: the version then stays.
+  try {
+    const res = await fetch(PAST_URL, { cache: 'no-store' });
+    if (res.ok) {
+      const old = (await res.json()) as PastFile;
+      if (isSealedFile(old) && typeof old.version === 'string') {
+        const before = await unseal<{ events: CalendarEvent[] }>(old, key as string);
+        if (JSON.stringify(before.events) === JSON.stringify(past)) return old;
+      }
+    }
+  } catch {
+    // No old file, or another key: write a new one.
+  }
+  const sealed = await seal({ events: past }, key as string);
+  return { ...sealed, version: createHash('sha256').update(sealed.data).digest('hex').slice(0, 16) };
+}
+const pastSealed = await pastFile();
+
+const file = await seal(
+  { updated: now.toISOString(), events: recent, past: { before: cutoff, version: pastSealed.version } },
+  key,
+);
 mkdirSync('out', { recursive: true });
 writeFileSync('out/calendar.enc.json', `${JSON.stringify(file)}\n`);
-console.log(`Sealed ${events.length} events.`);
+writeFileSync('out/calendar-past.enc.json', `${JSON.stringify(pastSealed)}\n`);
+console.log(`Sealed ${recent.length} events, and ${past.length} past events (version ${pastSealed.version}).`);

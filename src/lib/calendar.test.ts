@@ -7,6 +7,7 @@ import {
   filterEvents,
   coveredDays,
   eventsByDay,
+  fetchPast,
   mapPlace,
   eventsOnDay,
   isMaybe,
@@ -149,6 +150,26 @@ it('seals data with the key from the login', async () => {
   const sealed = await seal({ events: ['secret'] }, key);
   expect(JSON.stringify(sealed)).not.toContain('secret');
   expect(await unseal(sealed, key)).toEqual({ events: ['secret'] });
+});
+
+describe('fetchPast', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('fetches the past file once per version, then uses the cache', async () => {
+    const vault = await encrypt({ x: 1 }, ['pw'], { iterations: 1000 });
+    const { key } = await unlock(vault, 'pw');
+    const event = { id: 'a', title: 'Gammel', start: '2024-05-01', end: '2024-05-02', allDay: true };
+    const file = { ...(await seal({ events: [event] }, key)), version: 'v1' };
+    const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify(file)));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const info = { before: '2026-11-01', version: 'v1' };
+    expect((await fetchPast(key, info)).map((e) => e.title)).toEqual(['Gammel']);
+    expect((await fetchPast(key, info)).map((e) => e.title)).toEqual(['Gammel']);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('?v=v1');
+    expect(localStorage.getItem('home-screen:calendar-past')).toContain('"version":"v1"');
+  });
 });
 
 describe('whoOf', () => {

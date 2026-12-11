@@ -1,6 +1,7 @@
 import { formatClock } from './time';
 import type { IconName } from './icons';
-import { isSealedFile, type StoredKey, unseal } from './vault';
+import { readItem, writeItem } from './storage';
+import { isSealedFile, type SealedFile, type StoredKey, unseal } from './vault';
 
 // Timed events have ISO times. All-day events have dates (YYYY-MM-DD) and an
 // end date that is not part of the event, as in iCalendar.
@@ -37,7 +38,12 @@ export type CalendarEvent = {
   modified?: string;
 };
 
-export type CalendarData = { updated: string; events: CalendarEvent[] };
+/** The small file: the last month and what comes. `past` tells where the older events are. */
+export type CalendarData = { updated: string; events: CalendarEvent[]; past?: PastInfo };
+/** Events that end before `before` are in the past file, at this version. */
+export type PastInfo = { before: string; version: string };
+/** The past file: sealed, with its version in the open. */
+export type PastFile = SealedFile & { version: string };
 
 // The calendar job (.github/workflows/calendar.yml) pushes this file to the
 // calendar branch. GitHub serves raw files with CORS open, at no cost.
@@ -51,6 +57,45 @@ export async function fetchCalendar(key: StoredKey, signal?: AbortSignal): Promi
   const file: unknown = await res.json();
   if (!isSealedFile(file)) throw new Error('calendar.enc.json has the wrong format');
   return unseal<CalendarData>(file, key);
+}
+
+export const PAST_URL = 'https://raw.githubusercontent.com/thaytharma/home-screen/calendar/calendar-past.enc.json';
+const PAST_CACHE = 'calendar-past';
+let pastMemo: { version: string; events: Promise<CalendarEvent[]> } | null = null;
+
+/**
+ * The older events. Fetched once per version: kept in memory and in
+ * localStorage, so the calendar opens at once and the page does not download
+ * years of events every 10 minutes.
+ */
+export function fetchPast(key: StoredKey, info: PastInfo): Promise<CalendarEvent[]> {
+  if (pastMemo?.version === info.version) return pastMemo.events;
+  const events = (async () => {
+    let file: unknown = null;
+    try {
+      const cached = JSON.parse(readItem(PAST_CACHE) ?? 'null') as PastFile | null;
+      if (cached?.version === info.version) file = cached;
+    } catch {
+      // A broken cache: fetch again.
+    }
+    if (!file) {
+      // The version in the URL: a new version is never an old cached copy.
+      const res = await fetch(`${PAST_URL}?v=${info.version}`);
+      if (!res.ok) throw new Error(`Kalender: HTTP ${res.status}`);
+      file = await res.json();
+      if ((file as PastFile).version === info.version) {
+        writeItem(PAST_CACHE, null);
+        writeItem(PAST_CACHE, JSON.stringify(file));
+      }
+    }
+    if (!isSealedFile(file)) throw new Error('calendar-past.enc.json has the wrong format');
+    return (await unseal<{ events: CalendarEvent[] }>(file, key)).events;
+  })();
+  pastMemo = { version: info.version, events };
+  events.catch(() => {
+    if (pastMemo?.events === events) pastMemo = null;
+  });
+  return events;
 }
 
 const osloDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' });

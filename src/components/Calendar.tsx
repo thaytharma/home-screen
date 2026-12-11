@@ -16,6 +16,7 @@ import {
   eventsByDay,
   filterEvents,
   fetchCalendar,
+  fetchPast,
   isMaybe,
   mapPlace,
   isPast,
@@ -100,7 +101,24 @@ export function Calendar({ dataKey, day: selected, onDay, onClose, onLogout }: P
     setOnly((o) => (o === p ? null : p));
     setSub(null);
   };
-  const allEvents = data?.events ?? [];
+  // The older events come from their own file, cached per version. The recent
+  // ones show at once; the past fills in when it is ready.
+  const [past, setPast] = useState<CalendarEvent[]>(NO_EVENTS);
+  const pastInfo = data?.past;
+  useEffect(() => {
+    if (!pastInfo) return;
+    let alive = true;
+    fetchPast(dataKey, pastInfo)
+      .then((events) => alive && setPast(events))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [dataKey, pastInfo?.version, pastInfo]);
+  const allEvents = useMemo(
+    () => (past.length ? [...past, ...(data?.events ?? [])] : (data?.events ?? NO_EVENTS)),
+    [past, data],
+  );
   const events = useMemo(() => filterEvents(allEvents, only, sub), [allEvents, only, sub]);
   const people = useMemo(() => peopleByDay(events), [events]);
   const byDay = useMemo(() => eventsByDay(events), [events]);

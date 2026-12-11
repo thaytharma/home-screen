@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Board, StopFull } from './components/Board';
 import { Calendar } from './components/Calendar';
 import { Login } from './components/Login';
@@ -10,7 +10,7 @@ import { SKELETON_MAX_MS, useNow, usePolling, useSkeleton } from './hooks';
 import { useStayFresh, useWakeLock } from './lib/freshness';
 import { type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock } from './lib/time';
-import { airportBusActive, CALENDAR_AUTO_CLOSE_MS, dayKey, fetchCalendar } from './lib/calendar';
+import { airportBusActive, CALENDAR_AUTO_CLOSE_MS, dayKey, fetchCalendar, fetchPast } from './lib/calendar';
 import { isNight, NIGHT_WAKE_MS } from './lib/night';
 import { lastCalendarDay, slug, useRoute } from './lib/route';
 import { fetchForecast, fetchNowcast, precipitationNow } from './lib/weather';
@@ -31,6 +31,11 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const loadCalendar = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
   const calendar = usePolling(loadCalendar, refresh.calendarMs);
   const airportBus = airportBusActive(calendar.data?.events ?? [], now);
+  // Get the older events ready in the background, so the calendar opens with them.
+  const pastInfo = calendar.data?.past;
+  useEffect(() => {
+    if (pastInfo) fetchPast(dataKey, pastInfo).catch(() => {});
+  }, [dataKey, pastInfo]);
   // The open view comes from the URL (see lib/route.ts).
   const { route, go, home } = useRoute();
   const stop = route.view === 'stop' ? config.boards.find((b) => slug(b.title) === route.stop) : undefined;
