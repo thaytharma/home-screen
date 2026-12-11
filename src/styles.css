@@ -1912,14 +1912,33 @@ a.place-map {
   margin-left: var(--gap);
 }
 
-/* Phone: map above, details below. */
+/* Phone: a short map above, the details below; the whole page scrolls. */
 @media (max-width: 599px) {
+  .event-detail {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .event-detail-body {
+    flex: none;
     flex-direction: column;
   }
 
-  .event-detail-side {
+  .place-map.big {
+    flex: none;
+    height: 200px;
+  }
+
+  /* The place name below already links to Google Maps. */
+  .place-open {
+    display: none;
+  }
+
+  .event-detail-side,
+  .event-detail-only {
+    flex: none;
     width: auto;
+    overflow: visible;
   }
 }
 
@@ -2069,22 +2088,35 @@ a.place-map {
 }
 
 /* Event details: notes, link, people and the other facts from the calendar app. */
-.event-detail-side {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+.event-detail-only {
+  margin-left: 0;
 }
 
-.event-detail-only {
-  flex: 1;
-  margin-left: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+@media (min-width: 600px) {
+  .event-detail-side {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .event-detail-only {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 .event-notes {
-  margin: 12px 0 0;
-  white-space: pre-line;
+  margin-top: 12px;
   line-height: 1.4;
+}
+
+.event-notes p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.event-notes p + p {
+  margin-top: 8px;
 }
 
 .event-link {

@@ -24,7 +24,17 @@ export function EventDetail({ event, when, onClose, onHome }: Props) {
   if (!location && event.location) facts.splice(1, 0, { label: 'Sted', value: placeLines(event.location)[0] });
   const details = (
     <>
-      {event.notes && <p className="event-notes">{event.notes}</p>}
+      {event.notes && (
+        <div className="event-notes">
+          {event.notes
+            .trim()
+            .split(/\n\s*\n+/)
+            .map((para, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed text, never reordered
+              <p key={i}>{para}</p>
+            ))}
+        </div>
+      )}
       {event.url && (
         <a className="event-link" href={event.url} target="_blank" rel="noreferrer">
           {event.url.replace(/^https?:\/\/(www\.)?/, '')}
