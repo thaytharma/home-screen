@@ -813,8 +813,9 @@ ul {
     cursor: pointer;
   }
 
+  /* The same hover as the calendar filters, so it shows clearly on the page background. */
   .pill.subtle:hover:not(:disabled) {
-    background: var(--card);
+    background: var(--line);
     color: var(--text);
   }
 }
