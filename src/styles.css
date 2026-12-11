@@ -695,6 +695,58 @@ ul {
   touch-action: manipulation;
 }
 
+/* Match day (Man Utd or Norway): a football in the team colour bounces next to the clock.
+   transform and opacity only, so it is cheap on the wall iPad. */
+.clock-button .clock {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.match-ball {
+  display: inline-block;
+  margin-left: 0.35em;
+  color: var(--who);
+  font-size: max(1.3rem, min(2.6vw, 1.7rem));
+  line-height: 1;
+  vertical-align: middle;
+  animation: match-bounce 2.4s ease-in-out infinite;
+}
+
+.match-ball .icon {
+  display: block;
+  width: 1em;
+  height: 1em;
+  vertical-align: 0;
+}
+
+/* Norway is white: a thin dark outline would vanish, so it gets a soft glow instead. */
+.match-ball.who-nor .icon {
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.25));
+}
+
+@keyframes match-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-0.35em) rotate(120deg);
+  }
+  40% {
+    transform: translateY(0) rotate(240deg);
+  }
+  50% {
+    transform: translateY(-0.1em) rotate(300deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-ball {
+    animation: none;
+  }
+}
+
 /* Full-screen views (calendar) */
 
 .overlay {

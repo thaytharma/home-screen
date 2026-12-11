@@ -3,6 +3,7 @@ import {
   alarmText,
   durationText,
   airportBusActive,
+  matchDay,
   eventIcon,
   filterEvents,
   coveredDays,
@@ -566,4 +567,18 @@ describe('weeks', () => {
 it('writes a short date range', () => {
   expect(rangeText('2026-12-07', '2026-12-13')).toBe('7.–13. des.');
   expect(rangeText('2026-12-28', '2027-01-03')).toBe('28. des. – 3. jan.');
+});
+
+describe('matchDay', () => {
+  const ev = (title: string, start: string, end: string) =>
+    ({ id: title, title, start, end, allDay: false }) as CalendarEvent;
+  it('names the teams that play today', () => {
+    const events = [
+      ev('MU: Palace vs Man Utd', '2026-12-13T19:00:00Z', '2026-12-13T21:00:00Z'),
+      ev('NOR: Norge vs Wales', '2026-12-13T17:00:00Z', '2026-12-13T19:00:00Z'),
+      ev('T: Kontoret', '2026-12-14T08:00:00Z', '2026-12-14T15:00:00Z'),
+    ];
+    expect(matchDay(events, new Date('2026-12-13T08:00:00Z'))).toEqual(['mu', 'nor']);
+    expect(matchDay(events, new Date('2026-12-14T08:00:00Z'))).toEqual([]);
+  });
 });

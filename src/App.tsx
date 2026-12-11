@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Board, StopFull } from './components/Board';
+import { Icon } from './components/Icon';
 import { Calendar } from './components/Calendar';
 import { Login } from './components/Login';
 import { Precipitation } from './components/Precipitation';
@@ -11,7 +12,7 @@ import { SKELETON_MAX_MS, useIdle, useNow, usePolling, useSkeleton } from './hoo
 import { useStayFresh, useWakeLock } from './lib/freshness';
 import { type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock } from './lib/time';
-import { airportBusActive, CALENDAR_AUTO_CLOSE_MS, dayKey, fetchCalendar, fetchPast } from './lib/calendar';
+import { airportBusActive, CALENDAR_AUTO_CLOSE_MS, dayKey, fetchCalendar, fetchPast, matchDay } from './lib/calendar';
 import { isNight, NIGHT_IDLE_MS } from './lib/night';
 import { lastCalendarDay, slug, useRoute } from './lib/route';
 import { fetchForecast, fetchNowcast, precipitationNow } from './lib/weather';
@@ -32,6 +33,9 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const loadCalendar = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
   const calendar = usePolling(loadCalendar, refresh.calendarMs);
   const airportBus = airportBusActive(calendar.data?.events ?? [], now);
+  // Match day for Man Utd or Norway: a bouncing football next to the clock.
+  const teams = matchDay(calendar.data?.events ?? [], now);
+  const teamNames = { mu: 'Manchester United', nor: 'Norge' };
   // Get the older events ready in the background, so the calendar opens with them.
   const pastInfo = calendar.data?.past;
   useEffect(() => {
@@ -78,6 +82,17 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
                 <time className="clock" dateTime={now.toISOString()}>
                   {formatClock(now)}
                 </time>
+                {teams.map((t, i) => (
+                  <span
+                    key={t}
+                    className={`match-ball who-${t}`}
+                    style={{ animationDelay: `${i * 0.35}s` }}
+                    title={`Kampdag: ${teamNames[t]}`}
+                  >
+                    <Icon name="football" />
+                    <span className="sr-only">Kampdag: {teamNames[t]}</span>
+                  </span>
+                ))}
               </button>
               {/* Top right, on two lines: "Torsdag" over "10. desember". Same action as the clock,
                 so screen readers and the keyboard only get the clock button. */}

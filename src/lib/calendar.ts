@@ -448,6 +448,19 @@ export function airportBusActive(events: CalendarEvent[], now: Date): boolean {
   });
 }
 
+/** The teams that play today ("mu", "nor"), for the football next to the clock. */
+export function matchDay(events: CalendarEvent[], now: Date): ('mu' | 'nor')[] {
+  const today = dayKey(now);
+  const teams = new Set<'mu' | 'nor'>();
+  for (const e of events) {
+    const { who } = whoOf(e.title);
+    if (who !== 'mu' && who !== 'nor') continue;
+    const [first, last] = span(e);
+    if (first <= today && today <= last) teams.add(who);
+  }
+  return (['mu', 'nor'] as const).filter((t) => teams.has(t));
+}
+
 /** "Kanskje" anywhere in the title: a plan that is not sure yet. */
 export function isMaybe(title: string): boolean {
   return /kanskje/i.test(title);
