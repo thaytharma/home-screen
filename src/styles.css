@@ -686,7 +686,8 @@ ul {
 }
 
 .departures li {
-  min-height: 1.75em;
+  /* Just above the badge height: on the iPad in landscape this fits 8 rows, not 7. */
+  min-height: 1.6em;
   padding: 1px 0;
   border-top: 1px solid var(--line);
   font-size: max(1rem, min(1.9vw, 1.2rem));
