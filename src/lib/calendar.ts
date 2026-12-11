@@ -284,35 +284,83 @@ export function peopleByDay(events: CalendarEvent[]): Map<string, (Who | 'other'
 // wins, so the order matters: "Julelunsj @ DNB" is food, not the office.
 const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/^\s*MU\s*:/i, 'football', 'Manchester United-kamp'],
-  [/^\s*NOR\s*:|\bfotball/i, 'football', 'Fotballkamp'],
-  [/\b(bursdag|burdag|birthday|bday)/i, 'cake', 'Bursdag'],
-  // Ball sports before training: "Tennis @ SATS" is tennis.
+  // Other ball sports before football: "Volleyball-kamp" is volleyball.
   [/tennis/i, 'tennis-ball', 'Tennis'],
   [/volleyball|volleyb|\bvolley\b/i, 'volleyball', 'Volleyball'],
+  [/^\s*NOR\s*:|\bfotball|football|cageball|\bkamp\b|\bunited\b/i, 'football', 'Fotballkamp'],
+  [/\b(bursdag|burdag|birthday|bday)/i, 'cake', 'Bursdag'],
+  // Running before training: "Løping @ SATS" is running.
+  [/løping|løpet\b|stafett|jogg|afterrun|\brunning\b/i, 'run', 'Løping'],
   // "trening" anywhere: Styrketrening, Treningsøkt.
-  [/\bsats\b|trening|\b(gym|yoga|pilates|crossfit|spinning)/i, 'dumbbell', 'Trening'],
+  [
+    /\bsats\b|trening|\b(gym|yoga|pilates|crossfit|spinning|hiit|bodypump|les mills|cycling|sykling|svømming)|fitness/i,
+    'dumbbell',
+    'Trening',
+  ],
   // Forms and deadlines, before baby: "Frist barnehageplass-søknad" is paperwork.
-  [/skattekort|strømavtale|forsikring|\b(avslutte|frist|registrere|søknad|pass)\b/i, 'file-text', 'Papirarbeid'],
+  [
+    /skattekort|skatteetaten|strømavtale|forsikring|sykemeld|dokumentasjon|printe|overføre feriedager|\b(avslutte|frist|registrere|søknad|pass|nav|visa)\b/i,
+    'file-text',
+    'Papirarbeid',
+  ],
   // Pregnancy check-ups and courses, before baby: "Jordmor @ Helsestasjon" is a check-up.
-  [/\b(jordmor|ultralyd|svangerskap|gravid|pregnancy|fødselsforbered|ammekurs|amming)/i, 'heart-pulse', 'Svangerskap'],
+  [
+    /\b(jordmor|ultralyd|svangerskap|gravid|pregnancy|fødselsforbered|ammekurs|amming|doula|fødsel(?!sdag))/i,
+    'heart-pulse',
+    'Svangerskap',
+  ],
   [/\b(termin|baby|babyen|barnehage|helsestasjon)/i, 'baby', 'Baby'],
-  [/\b(lege|tannlege|psykolog|fysio)/i, 'stethoscope', 'Lege'],
+  [/vaksin|influensa/i, 'syringe', 'Vaksine'],
+  // The dentist before the doctor: "tannlege" ends in "lege".
+  [/tannlege|tannrens|tannhelse|tannpleier|dentist/i, 'dental', 'Tannlege'],
+  [/\b(lege|psykolog|pyskolog|fysio|ortoped|aleris|røntgen|mr|dr\.?\s?dropin)/i, 'stethoscope', 'Lege'],
+  [/massasje|massaje|massage|osteopat|kiropraktor|naprapat/i, 'hand-heart', 'Massasje'],
+  [/frisør|hårinstitutt|hårklipp|\bklipp|barber|\bshave\b|skjegg/i, 'scissors', 'Frisør'],
+  [/negler|voksing|microneedling|beauty|vipper|hudpleie|\bprp\b/i, 'sparkles', 'Velvære'],
+  [/vitamin|medisin|minox|tablett|\bpille|biotin|melatonin|lipitor/i, 'pill', 'Medisin'],
+  [/drikke (mye )?vann/i, 'glass-water', 'Vann'],
   // Flybussen is a bus and Flytoget a train, so those come before the plane.
   [/\bflybuss|\bbuss(en)?\b/i, 'bus', 'Buss'],
   [/\bflytog|\b(tog|toget|train)\b/i, 'train', 'Tog'],
   [/\b(fly|flyet|flight|flyreise|flytur)\b|\bgardermoen\b/i, 'plane', 'Fly'],
-  [/frokost|lunsj|brunsj|middag|grød|julebord|\b(kfc|restaurant|pizza|sushi)\b/i, 'utensils', 'Mat'],
+  [/overnatting|hotell?\b|\breise\b|\bturen\b|-tur\b|koffert|pakke bag/i, 'luggage', 'Reise'],
+  [
+    /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|\b(kfc|restaurant|pizza|sushi|taco|burger)\b/i,
+    'utensils',
+    'Mat',
+  ],
+  [/kaffe|coffee|tearoom/i, 'coffee', 'Kaffe'],
   // Days off, before the office: "Fri fra jobb" is a day off.
   [
     /\b(fri|fridag|friuke|ferie|feriedag|sommerferie|vinterferie|høstferie|juleferie|påskeferie|vacation|holiday)\b/i,
     'tree-palm',
     'Fri',
   ],
-  [/\b(kontor|kontoret|jobb|office|dnb)\b/i, 'building', 'Kontoret'],
-  [/konsert|pre-sales?|billett|\bticket/i, 'ticket', 'Billetter'],
-  // "Med Bianca", "foreldre på besøk".
-  [/besøk|foreldre|(^|:)\s*med\s/i, 'users', 'Besøk'],
-  [/madrass|juletre|rydde|vaske|støvsug/i, 'house', 'Hjemme'],
+  [/oncall|on-call|\bvakt\b/i, 'siren', 'Vakt'],
+  // Before the office: "Sommerfest med DNB", "Kjøpe DNB-aksjer" and "Tur etter jobb" are not work.
+  [/vielse|bryllup|anniversary|jubileum|kjæresten/i, 'heart', 'Kjæreste'],
+  [/fest\b|party|after ?work|\but med\b/i, 'party-popper', 'Fest'],
+  [/\bspare\b|nedbetaling|aksje|akjse|\bbank\b|betale|faktura|refusjon/i, 'wallet', 'Penger'],
+  [/\b(tur|gåtur|spasertur|bading)\b/i, 'footprints', 'Tur'],
+  [/møte\b|intervju|samtale|\bcall\b|workshop|siste jobbdag/i, 'briefcase', 'Møte'],
+  [/hjemmekontor|\b(kontor|kontoret|jobb|office|dnb)\b/i, 'building', 'Kontoret'],
+  [
+    /konsert|pre-sales?|billett|\bticket|stand ?up|teater|\bkino\b|forestilling|musikal|festival|tusenfryd/i,
+    'ticket',
+    'Billetter',
+  ],
+  [
+    /elektriker|rørlegger|snekker|befaring|montering|\bmaling|reparer|ingen strøm|plissegardin/i,
+    'wrench',
+    'Håndverker',
+  ],
+  [/visning|nøkkel|nøklene|flytte|verdivurdering|overtakelse/i, 'key-round', 'Bolig'],
+  [/hente bilen|\bbil(en)?\b|hertz|\bbolt\b|taxi|uber|leiebil/i, 'car', 'Bil'],
+  [/ikea|jollyroom|kjøpe|bestille|handle|shopping|\bdress\b|hente ring|boozt|\bretur\b/i, 'shopping-bag', 'Handle'],
+  [/\bpakke\b|\bpakken\b|posten/i, 'package', 'Pakke'],
+  // "Med Bianca", "foreldre på besøk", "Hos Lorena".
+  [/besøk|foreldre|familie|(^|:)\s*(med|hos)\s|\bhos\b/i, 'users', 'Besøk'],
+  [/madrass|juletre|rydde|vaske|støvsug|dugnad|hente ved|\b(hjemme|hjem|seng)\b/i, 'house', 'Hjemme'],
   // The camera emoji in a title, written as code so the source has no emoji.
   [/\uD83D\uDCF7|\bfoto/i, 'camera', 'Foto'],
 ];
