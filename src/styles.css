@@ -2173,8 +2173,8 @@ ul {
   width: 256px;
   height: 256px;
   max-width: none;
-  /* Dark map, to match the page. */
-  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+  /* Esri's grey, a little darker and bluer to match the cards. */
+  filter: brightness(0.72) sepia(0.35) hue-rotate(180deg) saturate(1.6);
   -webkit-user-drag: none;
 }
 

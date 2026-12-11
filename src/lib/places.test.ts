@@ -36,7 +36,7 @@ describe('places', () => {
       expect(t.left + 256).toBeGreaterThan(0);
       expect(t.top).toBeLessThan(120);
       expect(t.top + 256).toBeGreaterThan(0);
-      expect(t.url).toMatch(/^https:\/\/tile\.openstreetmap\.org\/15\/\d+\/\d+\.png$/);
+      expect(t.url).toMatch(/\/World_Dark_Gray_Base\/MapServer\/tile\/15\/\d+\/\d+$/);
     }
   });
 });

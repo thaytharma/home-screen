@@ -21,7 +21,7 @@ type Props = {
   pending?: boolean;
 };
 
-/** OpenStreetMap tiles around a point, with a pin in the middle. Sized by its CSS. */
+/** Map tiles around a point, with a pin in the middle. Sized by its CSS. */
 export function PlaceMap({
   point,
   zoom = 15,
@@ -67,7 +67,7 @@ export function PlaceMap({
       ))}
       {phase === 'done' && markers.length > 0 && <MarkerDots centre={point} zoom={zoom} markers={markers} />}
       <span className="place-pin" />
-      {attribution && <span className="place-credit">© OpenStreetMap</span>}
+      {attribution && <span className="place-credit">© Esri, OpenStreetMap</span>}
       <MapCover phase={phase} />
     </>
   );
