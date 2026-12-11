@@ -71,6 +71,12 @@ ul {
   cursor: pointer;
   touch-action: manipulation;
   transition: opacity 0.4s ease;
+  /* Its own layer: on iOS 12 a list that scrolls with momentum is drawn
+     above fixed elements without one, so rows showed through while scrolling. */
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 /* After a tap: half as dark, and taps go through to the page. */

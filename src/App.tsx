@@ -55,17 +55,6 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   const awake = Date.now() < wakeUntil;
   return (
     <main className="screen">
-      {night && (
-        // Dark: the first tap only brightens, so it does not open anything by mistake.
-        // Brightened: taps go through to the page (the calendar, the weather).
-        <button
-          type="button"
-          className={awake ? 'night-cover awake' : 'night-cover'}
-          aria-label="Nattmodus. Trykk for å lysne skjermen."
-          tabIndex={awake ? -1 : 0}
-          onClick={() => setWakeUntil(Date.now() + NIGHT_WAKE_MS)}
-        />
-      )}
       <header className="top">
         <div className="when">
           {/* Only the clock and the date open the calendar, not the space between them. */}
@@ -117,6 +106,18 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
           onDay={pickDay}
           onClose={home}
           onLogout={import.meta.env.DEV ? onLogout : undefined}
+        />
+      )}
+      {night && (
+        // Last in the page, so it paints over the views too.
+        // Dark: the first tap only brightens, so it does not open anything by mistake.
+        // Brightened: taps go through to the page (the calendar, the weather).
+        <button
+          type="button"
+          className={awake ? 'night-cover awake' : 'night-cover'}
+          aria-label="Nattmodus. Trykk for å lysne skjermen."
+          tabIndex={awake ? -1 : 0}
+          onClick={() => setWakeUntil(Date.now() + NIGHT_WAKE_MS)}
         />
       )}
     </main>
