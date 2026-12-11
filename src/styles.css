@@ -1002,6 +1002,32 @@ ul {
   touch-action: manipulation;
 }
 
+/* A thin line above each week, like the row lines on the boards. It reaches over the half gaps,
+   so the line runs unbroken across the week. */
+.day {
+  position: relative;
+}
+
+.day::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  left: -2px;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+/* Grid children: 7 weekday names, then the days. The first and last column stop at the grid edge. */
+.month-grid .day:nth-child(7n + 8)::before {
+  left: 0;
+}
+
+.month-grid .day:nth-child(7n + 14)::before {
+  right: 0;
+}
+
 .day-number {
   display: grid;
   place-items: center;
@@ -1012,7 +1038,8 @@ ul {
   font-weight: 500;
 }
 
-.day.other {
+/* On the content, not the button, so the week line stays at full strength. */
+.day.other > * {
   color: var(--muted);
   opacity: 0.4;
 }
