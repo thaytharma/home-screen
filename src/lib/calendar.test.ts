@@ -288,8 +288,15 @@ describe('eventIcon', () => {
     expect(icon('Kontoret')).toBe('building');
     expect(icon('Baby termin')).toBe('baby');
     expect(icon('Frist barnehageplass-søknad')).toBe('file-text');
-    expect(icon('T: Endre skattekort')).toBe('file-text');
-    expect(icon('Avslutte Gjensidige forsikring')).toBe('file-text');
+    expect(icon('T: Endre skattekort')).toBe('list-todo');
+    expect(icon('Avslutte Gjensidige forsikring')).toBe('list-todo');
+    expect(icon('Bytte strømavtale')).toBe('list-todo');
+    expect(icon('Bytte regulering')).toBe('list-todo');
+    expect(icon('Kansellere abonnement')).toBe('list-todo');
+    expect(icon('Bestille Bolt')).toBe('list-todo');
+    expect(icon('G: Sjekke Visa/Vaksine')).toBe('list-todo');
+    expect(icon('Fysioterapi (husk sko)')).toBe('stethoscope');
+    expect(icon('Frist barnehageplass-søknad')).toBe('file-text');
     expect(icon('Pass til babyen')).toBe('file-text');
     expect(icon('Ferie')).toBe('tree-palm');
     expect(icon('Bruno Mars Pre-sales')).toBe('ticket');
