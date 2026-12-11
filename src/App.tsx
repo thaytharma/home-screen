@@ -115,6 +115,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
       {route.view === 'calendar' && (
         <Calendar
           dataKey={dataKey}
+          calendar={calendar}
           day={calendarDay ?? dayKey(now)}
           eventId={calendarEvent}
           onDay={pickDay}

@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { Icon } from './Icon';
-import { type Polled, SKELETON_DELAY_MS, useFlip, useSkeleton } from '../hooks';
+import { type Polled, SKELETON_DELAY_MS, useAutoClose, useFlip, useSkeleton } from '../hooks';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
 import {
   daySummary,
@@ -56,15 +56,7 @@ function BoardHead({ title, children }: { title: string; children?: ReactNode })
 export function WeatherFull({ weather, now, place, onClose }: FullProps) {
   const { data, error } = weather;
 
-  useEffect(() => {
-    const id = setTimeout(onClose, WEATHER_AUTO_CLOSE_MS);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => {
-      clearTimeout(id);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [onClose]);
+  useAutoClose(onClose, WEATHER_AUTO_CLOSE_MS);
 
   const todayKey = osloDay.format(now);
   const today = data?.days.find((d) => d.date === todayKey);

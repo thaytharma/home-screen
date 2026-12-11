@@ -11,6 +11,23 @@ export function useNow(intervalMs = 10_000): Date {
   return now;
 }
 
+/**
+ * Closes a full view after ms, and on Escape. restartOn restarts the timer
+ * (a tap in the calendar), so it does not close while you look around.
+ */
+export function useAutoClose(onClose: () => void, ms: number, restartOn: unknown = null): void {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: restartOn only restarts the timer.
+  useEffect(() => {
+    const id = setTimeout(onClose, ms);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [onClose, ms, restartOn]);
+}
+
 export type Polled<T> = { data: T | null; error: string | null; updated: Date | null };
 
 // Loads now, then again every intervalMs and when the tab becomes visible.
@@ -31,7 +48,8 @@ export function usePolling<T>(load: (signal: AbortSignal) => Promise<T>, interva
         });
     };
     run();
-    const id = setInterval(run, intervalMs);
+    // No fetches while the page is hidden (a phone in the pocket); it loads again when shown.
+    const id = setInterval(() => document.visibilityState !== 'hidden' && run(), intervalMs);
     const onVisible = () => document.visibilityState === 'visible' && run();
     document.addEventListener('visibilitychange', onVisible);
     return () => {

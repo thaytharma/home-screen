@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SKELETON_DELAY_MS, useFlip, useNow, usePlace, usePolling, useSkeleton } from '../hooks';
+import { type Polled, SKELETON_DELAY_MS, useAutoClose, useFlip, useNow, usePlace, useSkeleton } from '../hooks';
 import { placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
 import { formatClock } from '../lib/time';
@@ -37,8 +37,6 @@ import {
   whoOf,
 } from '../lib/calendar';
 
-const REFRESH_MS = 10 * 60_000;
-
 const monthName = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' });
 const yearName = new Intl.DateTimeFormat('nb-NO', { year: 'numeric', timeZone: 'UTC' });
 const NO_EVENTS: CalendarEvent[] = [];
@@ -59,6 +57,8 @@ const capitalFirst = (text: string) => `${text.charAt(0).toUpperCase()}${text.sl
 
 type Props = {
   dataKey: string;
+  /** The calendar the main screen already polls: the view does not fetch it again. */
+  calendar: Polled<CalendarData>;
   /** The picked day, from the URL. */
   day: string;
   onDay: (day: string) => void;
@@ -73,6 +73,7 @@ type Props = {
 
 export function Calendar({
   dataKey,
+  calendar,
   day: selected,
   eventId,
   onDay,
@@ -88,26 +89,17 @@ export function Calendar({
   const [month, setMonth] = useState(selected.slice(0, 7));
   const [mode, setMode] = useState<CalendarMode>(calendarMode);
   const [week, setWeek] = useState(() => weekStart(selected));
-  const load = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
-  const { data, error } = usePolling<CalendarData>(load, REFRESH_MS);
+  const { data, error } = calendar;
   const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
 
-  // Any tap restarts the timer, so it does not close while you look around.
+  // Any tap restarts the timer. On the document: the event page sits beside the calendar.
   const [touched, setTouched] = useState(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: touched only restarts the timer.
   useEffect(() => {
-    const id = setTimeout(onClose, CALENDAR_AUTO_CLOSE_MS);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    // On the document: the event page sits beside the calendar, not inside it.
     const onTap = () => setTouched((n) => n + 1);
-    document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onTap);
-    return () => {
-      clearTimeout(id);
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onTap);
-    };
-  }, [onClose, touched]);
+    return () => document.removeEventListener('pointerdown', onTap);
+  }, []);
+  useAutoClose(onClose, CALENDAR_AUTO_CLOSE_MS, touched);
 
   // A tap on a name in the legend shows only that person's events; a second tap shows all again.
   // A picked person shows its narrower filters (Thay: Man Utd, Norge; Gabbie: SATS).

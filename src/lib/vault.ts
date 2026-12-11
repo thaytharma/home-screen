@@ -55,8 +55,18 @@ async function passwordKey(password: string, salt: Uint8Array<ArrayBuffer>, iter
   );
 }
 
+// The same key decrypts the calendar every 10 minutes: import it once.
+const imported = new Map<string, Promise<CryptoKey>>();
+
 function dataKey(raw: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
-  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const id = toBase64(raw);
+  let key = imported.get(id);
+  if (!key) {
+    key = crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+    key.catch(() => imported.delete(id));
+    imported.set(id, key);
+  }
+  return key;
 }
 
 /** Raw data key, base64. We keep it on the device so you only log in once. */

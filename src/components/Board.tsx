@@ -3,7 +3,7 @@ import type { BoardConfig } from '../config';
 import { refresh } from '../config';
 import { type Departure, fetchDepartures } from '../lib/entur';
 import { formatDeparture } from '../lib/time';
-import { SKELETON_DELAY_MS, useFlip, usePolling, useSkeleton } from '../hooks';
+import { SKELETON_DELAY_MS, useAutoClose, useFlip, usePolling, useSkeleton } from '../hooks';
 import { isAirportBus, pinAirport, STOP_AUTO_CLOSE_MS, STOP_FULL_COUNT, splitSides } from '../lib/departures';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
 
@@ -141,15 +141,7 @@ export function StopFull({ board, now, airportBus = false, onClose }: FullProps)
   const sides = splitSides(departures);
   const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
 
-  useEffect(() => {
-    const id = setTimeout(onClose, STOP_AUTO_CLOSE_MS);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => {
-      clearTimeout(id);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [onClose]);
+  useAutoClose(onClose, STOP_AUTO_CLOSE_MS);
 
   const head = (title: string) => (
     <>
