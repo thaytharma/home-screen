@@ -61,7 +61,8 @@ async function getIcs(link: string, name: string): Promise<string> {
 }
 
 const now = new Date();
-const from = new Date(now.getTime() - 2 * 86_400_000);
+// All past events, so you can look back in the calendar.
+const from = new Date(0);
 const to = new Date(now.getTime() + 120 * 86_400_000);
 
 let events: CalendarEvent[];
