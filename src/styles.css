@@ -1734,8 +1734,10 @@ ul {
   margin: 0 6px 4px 0;
 }
 
-.no-flex-gap .legend button > * + * {
-  margin-left: 7px;
+/* The label is a bare text node, so the space goes on the dot or the X before it. */
+.no-flex-gap .legend button > i,
+.no-flex-gap .legend button > .legend-x {
+  margin-right: 6px;
 }
 
 .no-flex-gap .month-head > * + * {
