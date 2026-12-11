@@ -48,7 +48,7 @@ export function Login() {
                 <span className="swap-b">{ADDRESS}</span>
               </span>
             </h1>
-            <p className="muted">Avganger, vær og kalender</p>
+            <p className="muted">Kalender, vær og avganger</p>
           </div>
         </div>
         <a className="login-submit" href={LOGIN_HREF}>
