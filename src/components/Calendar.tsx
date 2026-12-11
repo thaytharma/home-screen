@@ -689,7 +689,7 @@ function HolidayLine({ day }: { day: string }) {
   if (!holiday) return null;
   return (
     <p className={`holiday-line${holiday.red ? ' red' : ''}`}>
-      <Icon name="flag" />
+      <Icon name={holiday.icon} />
       {holiday.name}
     </p>
   );
@@ -736,7 +736,7 @@ function WeekDay({ day, weekday, events, today, selected, now, onPick }: WeekDay
         <span className="week-events">
           {holiday && (
             <span className={`week-event week-holiday${holiday.red ? ' red' : ''}`}>
-              <Icon name="flag" className="week-icon" />
+              <Icon name={holiday.icon} className="week-icon" />
               <span className="week-title">{holiday.name}</span>
             </span>
           )}
