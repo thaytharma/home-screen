@@ -223,7 +223,11 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/^\s*MU\s*:/i, 'football', 'Manchester United-kamp'],
   [/^\s*NOR\s*:|\bfotball/i, 'football', 'Fotballkamp'],
   [/\b(bursdag|burdag|birthday|bday)/i, 'cake', 'Bursdag'],
-  [/\b(sats|trening|gym|yoga|pilates)\b/i, 'dumbbell', 'Trening'],
+  // Ball sports before training: "Tennis @ SATS" is tennis.
+  [/tennis/i, 'tennis-ball', 'Tennis'],
+  [/volleyball|volleyb|\bvolley\b/i, 'volleyball', 'Volleyball'],
+  // "trening" anywhere: Styrketrening, Treningsøkt.
+  [/\bsats\b|trening|\b(gym|yoga|pilates|crossfit|spinning)/i, 'dumbbell', 'Trening'],
   // Forms and deadlines, before baby: "Frist barnehageplass-søknad" is paperwork.
   [/skattekort|strømavtale|forsikring|\b(avslutte|frist|registrere|søknad|pass)\b/i, 'file-text', 'Papirarbeid'],
   // Pregnancy check-ups, before baby: "Jordmor @ Helsestasjon" is a check-up.

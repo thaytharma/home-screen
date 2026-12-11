@@ -197,6 +197,14 @@ describe('eventIcon', () => {
     expect(icon('Ultralyd')).toBe('heart-pulse');
     expect(icon('Baby termin')).toBe('baby');
     expect(icon('Pregnancy Yoga', 'SATS Yoga Majorstuen')).toBe('dumbbell');
+    expect(icon('Trening')).toBe('dumbbell');
+    expect(icon('Styrketrening')).toBe('dumbbell');
+    expect(icon('Treningsøkt')).toBe('dumbbell');
+    expect(icon('Tennis med Alex', 'SATS Bislett')).toBe('tennis-ball');
+    expect(icon('Padel og tennis')).toBe('tennis-ball');
+    expect(icon('Volleyball')).toBe('volleyball');
+    expect(icon('Sandvolleyball')).toBe('volleyball');
+    expect(icon('Volley i parken')).toBe('volleyball');
     expect(icon('Baby termin')).toBe('baby');
     expect(icon('Frist barnehageplass-søknad')).toBe('file-text');
     expect(icon('T: Endre skattekort')).toBe('file-text');
