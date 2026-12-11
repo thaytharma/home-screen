@@ -18,6 +18,7 @@
       (() => {
         var d = document.createElement('div');
         var bar;
+        var hour;
         d.style.display = 'flex';
         d.style.flexDirection = 'column';
         d.style.rowGap = '1px';
@@ -26,6 +27,17 @@
         document.documentElement.appendChild(d);
         if (d.scrollHeight !== 1) document.documentElement.className += ' no-flex-gap';
         document.documentElement.removeChild(d);
+
+        // Light from 09 to 20 Oslo time (lib/theme.ts), set before the first frame: no dark flash by day.
+        try {
+          hour = Number(
+            new Intl.DateTimeFormat('nb-NO', { hour: 'numeric', hour12: false, timeZone: 'Europe/Oslo' }).format(new Date()),
+          ) % 24;
+          if (hour >= 9 && hour < 20) {
+            document.documentElement.className += ' light';
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#eef1f5');
+          }
+        } catch (e) {}
 
         // iPhone (iOS 26+) blurs the top of a home screen app that uses black-translucent.
         // Without the tag, and with the solid .top-edge bar, the status bar is plain.

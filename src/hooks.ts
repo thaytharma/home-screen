@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 're
 import type { CalendarEvent } from './lib/calendar';
 import { fetchJourney, type Journey, wantsJourney } from './lib/journey';
 import { locate, type MapMove, type Point } from './lib/places';
+import { applyTheme, type Theme, themeAt } from './lib/theme';
 import { fetchTripPages, savedTripPages, type TripPage } from './lib/trips';
 import { fetchEventWeather, type WeatherPoint, wantsEventWeather } from './lib/weather';
 
@@ -470,4 +471,11 @@ export function useMapGestures(
       el.removeEventListener('wheel', onWheel);
     };
   }, [box, layer]);
+}
+
+/** Light by day, dark at night: checked every minute, and set on <html> for the CSS. */
+export function useTheme(): Theme {
+  const theme = themeAt(useNow(60_000));
+  useLayoutEffect(() => applyTheme(theme), [theme]);
+  return theme;
 }

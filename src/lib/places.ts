@@ -95,7 +95,10 @@ export function locate(location: string): Promise<Point | null> {
 // Map tiles: the standard "slippy map" numbers. Esri's free Dark Gray Canvas (no key, street
 // names in the tiles, data to zoom 16) suits the dark page. Esri puts the row before the column.
 const TILE = 256;
-const TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile';
+const TILE_URL = {
+  dark: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile',
+  light: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile',
+};
 
 export function worldPixel(point: Point, zoom: number): { x: number; y: number } {
   const size = TILE * 2 ** zoom;
@@ -109,7 +112,13 @@ export function worldPixel(point: Point, zoom: number): { x: number; y: number }
 export type Tile = { url: string; left: number; top: number };
 
 /** The tiles that cover a box of width × height with the point in the middle. */
-export function tilesAround(point: Point, zoom: number, width: number, height: number): Tile[] {
+export function tilesAround(
+  point: Point,
+  zoom: number,
+  width: number,
+  height: number,
+  theme: 'light' | 'dark' = 'dark',
+): Tile[] {
   const c = worldPixel(point, zoom);
   const x0 = c.x - width / 2;
   const y0 = c.y - height / 2;
@@ -120,7 +129,7 @@ export function tilesAround(point: Point, zoom: number, width: number, height: n
       if (ty < 0 || ty >= max) continue;
       const wx = ((tx % max) + max) % max;
       tiles.push({
-        url: `${TILE_URL}/${zoom}/${ty}/${wx}`,
+        url: `${TILE_URL[theme]}/${zoom}/${ty}/${wx}`,
         left: Math.round(tx * TILE - x0),
         top: Math.round(ty * TILE - y0),
       });

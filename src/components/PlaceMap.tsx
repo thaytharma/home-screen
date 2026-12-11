@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
-import { SKELETON_DELAY_MS, useSkeleton } from '../hooks';
+import { SKELETON_DELAY_MS, useSkeleton, useTheme } from '../hooks';
 import { dotSize, type Point, tilesAround, worldPixel } from '../lib/places';
 
 // Esri's dark grey base has data up to z16; closer zooms scale those tiles up.
@@ -64,7 +64,8 @@ export function PlaceMap({
   const scale = 2 ** (zoom - tileZoom);
   const layerW = Math.ceil(size.w / scale);
   const layerH = Math.ceil(size.h / scale);
-  const tiles = size.w > 0 ? tilesAround(point, tileZoom, layerW, layerH) : [];
+  const theme = useTheme();
+  const tiles = size.w > 0 ? tilesAround(point, tileZoom, layerW, layerH, theme) : [];
   // Tiles that loaded (or failed): the skeleton stays until all of them are in.
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(() => new Set());
   const done = (url: string) => setLoaded((old) => (old.has(url) ? old : new Set(old).add(url)));

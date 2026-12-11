@@ -10,7 +10,7 @@ import { ScootersFull } from './components/Scooters';
 import { SkeletonDashboard } from './components/Skeleton';
 import { WeatherFull, WeatherPanel } from './components/Weather';
 import { type HomeConfig, refresh } from './config';
-import { SKELETON_MAX_MS, useIdle, useNow, usePolling, useSkeleton } from './hooks';
+import { SKELETON_MAX_MS, useIdle, useNow, usePolling, useSkeleton, useTheme } from './hooks';
 import { useStayFresh, useWakeLock } from './lib/freshness';
 import { fetchSettings, type LoadSettings, type LoadVault, loadVaultFile, useSession } from './lib/session';
 import { formatClock, formatDayMonth, formatWeekday } from './lib/time';
@@ -205,6 +205,8 @@ type AppProps = { loadVault?: LoadVault; loadSettings?: LoadSettings };
 
 export function App({ loadVault = loadVaultFile, loadSettings = fetchSettings }: AppProps) {
   const { config, key, state, logout } = useSession(loadVault, loadSettings);
+  // Light by day, dark at night; also on the login page.
+  useTheme();
   if (state === 'checking') return <SkeletonDashboard />;
   if (!config || !key) return <Login />;
   return <Live config={config} dataKey={key} onLogout={logout} loadSettings={loadSettings} />;

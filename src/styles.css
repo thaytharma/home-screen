@@ -10,6 +10,27 @@
   --bad: #ff5c5c;
   --radius: 14px;
   --gap: max(10px, min(1.6vw, 20px));
+  /* Faint layers over the page (hover, rings, skeleton lines): light on dark, dark on light. */
+  --tint-1: rgba(255, 255, 255, 0.03);
+  --tint-2: rgba(255, 255, 255, 0.045);
+  --tint-3: rgba(255, 255, 255, 0.065);
+  --tint-4: rgba(255, 255, 255, 0.08);
+  --tint-5: rgba(255, 255, 255, 0.16);
+  --shadow: rgba(0, 0, 0, 0.45);
+  --overlay: rgba(14, 19, 26, 0.9);
+  --card-glass: rgba(20, 26, 34, 0.85);
+  --card-deep: #11161d;
+  --line-strong: #2a3440;
+  --text-hover: #d5dbe2;
+  --red: #ff6b6b;
+  --map-bg: #1c2430;
+  /* Esri's grey, a little darker and bluer to match the cards. */
+  --tile-filter: brightness(0.72) sepia(0.35) hue-rotate(180deg) saturate(1.6);
+  --bg-fade: rgba(11, 15, 20, 0.55);
+  --bg-fade-0: rgba(11, 15, 20, 0);
+  --rain: rgba(170, 200, 240, 0.9);
+  --rain-0: rgba(170, 200, 240, 0);
+  --flake: #fff;
 
   color-scheme: dark;
   font-family: "Inter Variable", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -548,6 +569,8 @@ ul {
 }
 
 .login-when {
+  /* On the photo: always light text, also in light mode. */
+  color: #f2f5f8;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
 }
 
@@ -577,11 +600,12 @@ ul {
   /* A light frost: a milky veil fades the photo a little, and its left edge melts into the page. */
   .login-backdrop::after {
     background:
-      linear-gradient(90deg, rgba(11, 15, 20, 0.55), rgba(11, 15, 20, 0) 22%),
+      linear-gradient(90deg, var(--bg-fade), var(--bg-fade-0) 22%),
       linear-gradient(rgba(170, 180, 195, 0.14), rgba(170, 180, 195, 0.14));
   }
 
   .login-when {
+    color: var(--text);
     text-shadow: none;
   }
 
@@ -1023,6 +1047,50 @@ ul {
   --other: #8a96a3;
 }
 
+/* Light mode, by day (09-20, lib/theme.ts). Same layout; only colours change.
+   The who colours are a little darker, so they read as text on white. */
+/* Brand colours made for a dark page (Ryde lime): darker on white, so the names read. */
+html.light .line.op-badge,
+html.light .legend-x {
+  filter: brightness(0.72) saturate(1.3);
+}
+
+html.light {
+  --bg: #eef1f5;
+  --card: #ffffff;
+  --line: #e1e6ec;
+  --text: #121821;
+  --muted: #5d6976;
+  --warn: #b26a00;
+  --bad: #d93636;
+  --tint-1: rgba(15, 25, 40, 0.025);
+  --tint-2: rgba(15, 25, 40, 0.04);
+  --tint-3: rgba(15, 25, 40, 0.06);
+  --tint-4: rgba(15, 25, 40, 0.08);
+  --tint-5: rgba(15, 25, 40, 0.16);
+  --shadow: rgba(20, 30, 45, 0.18);
+  --overlay: rgba(255, 255, 255, 0.94);
+  --card-glass: rgba(255, 255, 255, 0.86);
+  --card-deep: #f4f6f9;
+  --line-strong: #d3dae2;
+  --text-hover: #3a4552;
+  --red: #d93636;
+  --map-bg: #e6e9ed;
+  --tile-filter: none;
+  --bg-fade: rgba(238, 241, 245, 0.55);
+  --bg-fade-0: rgba(238, 241, 245, 0);
+  --rain: rgba(60, 110, 170, 0.75);
+  --rain-0: rgba(60, 110, 170, 0);
+  --flake: #9fb2c6;
+  --thay: #2f7fe6;
+  --gabbie: #16a06a;
+  --both: #e5468f;
+  --nor: #3a4552;
+  --other: #6b7785;
+
+  color-scheme: light;
+}
+
 .who-thay {
   --who: var(--thay);
 }
@@ -1063,7 +1131,7 @@ ul {
   gap: 6px;
   min-height: 30px;
   padding: 3px 11px 3px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--tint-4);
   border-radius: 999px;
   background: none;
   color: inherit;
@@ -1077,7 +1145,7 @@ ul {
 
 .legend button[aria-pressed="true"] {
   border-color: var(--who);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--tint-2);
   color: var(--text);
   font-weight: 600;
 }
@@ -1100,8 +1168,8 @@ ul {
 /* A dimmed name lights up under the mouse, so the hover shows on it too. */
 @media (hover: hover) {
   .legend button:hover {
-    border-color: rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--tint-5);
+    background: var(--tint-2);
     color: var(--text);
     opacity: 1;
     cursor: pointer;
@@ -1109,7 +1177,7 @@ ul {
 
   .legend button[aria-pressed="true"]:hover {
     border-color: var(--who);
-    background: rgba(255, 255, 255, 0.07);
+    background: var(--tint-3);
   }
 }
 
@@ -1323,17 +1391,17 @@ ul {
   }
 
   .day.today:hover .day-number {
-    background: #d5dbe2;
+    background: var(--text-hover);
   }
 
   /* Fainter than the picked day, so a hovered row next to it does not merge with it. */
   .week-day:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--tint-1);
     cursor: pointer;
   }
 
   .week-day.selected:hover {
-    background: #2a3440;
+    background: var(--line-strong);
   }
 }
 
@@ -1416,11 +1484,11 @@ ul {
   }
 
   .mode-switch button:not([aria-pressed="true"]):hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--tint-4);
   }
 
   .mode-switch button[aria-pressed="true"]:hover {
-    background: #d5dbe2;
+    background: var(--text-hover);
     color: var(--bg);
   }
 }
@@ -2096,13 +2164,13 @@ ul {
 
 .precipitation .drop {
   width: 1px;
-  background: linear-gradient(rgba(170, 200, 240, 0), rgba(170, 200, 240, 0.9));
+  background: linear-gradient(var(--rain-0), var(--rain));
   animation-name: fall-rain;
 }
 
 .precipitation .flake {
   border-radius: 50%;
-  background: #fff;
+  background: var(--flake);
   animation-name: fall-snow;
 }
 
@@ -2135,7 +2203,7 @@ ul {
 
 /* The cards let a hint of it through. */
 .precipitation ~ .boards > .card {
-  background: rgba(20, 26, 34, 0.85);
+  background: var(--card-glass);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2195,7 +2263,7 @@ ul {
 .place-map {
   position: relative;
   overflow: hidden;
-  background: #1c2430;
+  background: var(--map-bg);
 }
 
 /* The tile layer sits in the middle; a fractional zoom scales it (transform only). */
@@ -2210,8 +2278,7 @@ ul {
   width: 256px;
   height: 256px;
   max-width: none;
-  /* Esri's grey, a little darker and bluer to match the cards. */
-  filter: brightness(0.72) sepia(0.35) hue-rotate(180deg) saturate(1.6);
+  filter: var(--tile-filter);
   -webkit-user-drag: none;
 }
 
@@ -2237,7 +2304,7 @@ a.place-map {
   left: 12px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(11, 15, 20, 0.85);
+  background: var(--overlay);
   color: var(--text);
   font-size: 0.9rem;
   font-weight: 600;
@@ -2276,29 +2343,11 @@ a.place-map {
   bottom: 0;
   left: 0;
   z-index: 2;
-  background-color: #1c2430;
+  background-color: var(--map-bg);
   background-image:
-    linear-gradient(
-      90deg,
-      transparent 47%,
-      rgba(255, 255, 255, 0.06) 47%,
-      rgba(255, 255, 255, 0.06) 53%,
-      transparent 53%
-    ),
-    linear-gradient(
-      0deg,
-      transparent 47%,
-      rgba(255, 255, 255, 0.06) 47%,
-      rgba(255, 255, 255, 0.06) 53%,
-      transparent 53%
-    ),
-    linear-gradient(
-      35deg,
-      transparent 49%,
-      rgba(255, 255, 255, 0.045) 49%,
-      rgba(255, 255, 255, 0.045) 51%,
-      transparent 51%
-    );
+    linear-gradient(90deg, transparent 47%, var(--tint-3) 47%, var(--tint-3) 53%, transparent 53%),
+    linear-gradient(0deg, transparent 47%, var(--tint-3) 47%, var(--tint-3) 53%, transparent 53%),
+    linear-gradient(35deg, transparent 49%, var(--tint-2) 49%, var(--tint-2) 51%, transparent 51%);
   background-size:
     64px 64px,
     64px 64px,
@@ -2330,7 +2379,7 @@ a.place-map {
   margin: -7px 0 0 -7px;
   border-radius: 50%;
   background: var(--line);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.04);
+  box-shadow: 0 0 0 4px var(--tint-2);
 }
 
 span.place-map {
@@ -2356,7 +2405,7 @@ span.place-map {
   bottom: 4px;
   padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--overlay);
   color: var(--muted);
   font-size: 0.65rem;
 }
@@ -2885,9 +2934,9 @@ span.place-map {
    (and on a card, where its fill is the same colour). Shadows only: no layout change. */
 .pill.round {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
-    0 2px 6px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 var(--tint-3),
+    inset 0 0 0 1px var(--tint-3),
+    0 2px 6px var(--shadow);
 }
 
 .pill.round .icon {
@@ -2964,8 +3013,8 @@ span.place-map {
   margin: 0;
   padding: 8px 12px;
   border-radius: 10px;
-  background: rgba(20, 26, 34, 0.94);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  background: var(--overlay);
+  box-shadow: 0 6px 20px var(--shadow);
   cursor: default;
 }
 
@@ -3068,7 +3117,7 @@ span.place-map {
 .movable-map {
   position: relative;
   overflow: hidden;
-  background: #1c2430;
+  background: var(--map-bg);
   touch-action: none;
   cursor: grab;
   -webkit-user-select: none;
@@ -3270,9 +3319,9 @@ span.place-map {
   position: relative;
   overflow: hidden;
   padding: 16px 12px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--tint-3);
   border-radius: 12px;
-  background: #11161d;
+  background: var(--card-deep);
 }
 
 /* A soft glow of each team's colour behind its crest. */
@@ -3463,7 +3512,7 @@ span.place-map {
   height: 2.25rem;
   border: 2px solid var(--team);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--tint-3);
 }
 
 .hl-face img {
@@ -3717,7 +3766,7 @@ span.place-map {
 }
 
 .mark-off {
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--muted);
 }
 
 .mark-off::before {
@@ -4000,7 +4049,7 @@ span.place-map {
 }
 
 .journey.late .journey-in {
-  color: #ff6b6b;
+  color: var(--red);
 }
 
 .journey-legs {
@@ -4033,7 +4082,7 @@ span.place-map {
 /* Red days (public holidays): the day number in red, like a paper calendar. */
 .day.red:not(.today) .day-number,
 .week-day.red:not(.today) .day-number {
-  color: #ff6b6b;
+  color: var(--red);
 }
 
 .holiday-line {
@@ -4046,7 +4095,7 @@ span.place-map {
 }
 
 .holiday-line.red {
-  color: #ff6b6b;
+  color: var(--red);
 }
 
 .holiday-line .icon {
@@ -4061,7 +4110,7 @@ span.place-map {
 }
 
 .week-holiday.red {
-  color: #ff6b6b;
+  color: var(--red);
 }
 
 /* "For ett år siden": quiet lines under the day's events. */
@@ -4226,7 +4275,7 @@ span.place-map {
   display: block;
   height: 0.62rem;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--tint-2);
 }
 
 .year-days i.out {
@@ -4250,7 +4299,7 @@ span.place-map {
 }
 
 .year-days i.red {
-  box-shadow: inset 0 -2px 0 #ff6b6b;
+  box-shadow: inset 0 -2px 0 var(--red);
 }
 
 .year-days i.today {
@@ -4263,7 +4312,7 @@ span.place-map {
 
 @media (hover: hover) {
   .year-month:hover {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--tint-2);
     cursor: pointer;
   }
 }
