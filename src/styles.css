@@ -2062,6 +2062,18 @@ ul {
   outline: none;
 }
 
+/* With a keyboard (html.kbd, set on Tab in main.tsx), focus shows a clear ring.
+   iOS 12 has no :focus-visible, so a class does it. */
+.kbd :focus {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* A heading gets focus when its view opens; it is not something to act on. */
+.kbd h1:focus {
+  outline: none;
+}
+
 /* Rain and snow right now: a quiet layer behind the boards. */
 .precipitation {
   position: fixed;
@@ -4107,4 +4119,29 @@ span.place-map {
 
 .trip-stop .trip-row-icon {
   color: var(--text);
+}
+
+/* Small chips and round buttons keep their look, but get a 44 px tall tap area
+   (Apple's minimum). Only up and down, so neighbours in a row do not overlap. */
+.legend button,
+.mode-switch button,
+.month-nav .pill {
+  position: relative;
+}
+
+.legend button::after,
+.mode-switch button::after,
+.month-nav .pill::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 44px;
+  margin-top: -22px;
+}
+
+.month-nav .pill::after {
+  right: -4px;
+  left: -4px;
 }

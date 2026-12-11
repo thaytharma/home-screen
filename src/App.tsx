@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Board, StopFull } from './components/Board';
 import { Icon } from './components/Icon';
 import { Calendar } from './components/Calendar';
@@ -51,6 +51,22 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   }, [dataKey, pastInfo, recent]);
   // The open view comes from the URL (see lib/route.ts).
   const { route, go, home, back } = useRoute();
+  // A new view: move focus to its heading, so a screen reader says where you are
+  // and Tab starts in the view, not in the hidden page behind it.
+  const viewKey = `${route.view}/${route.view === 'stop' ? route.stop : ''}`;
+  const lastView = useRef(viewKey);
+  useEffect(() => {
+    // Not on the first render: a fresh page load keeps the normal start.
+    if (lastView.current === viewKey) return;
+    lastView.current = viewKey;
+    const id = requestAnimationFrame(() => {
+      const heading = document.querySelector<HTMLElement>('.page:not([hidden]) h1');
+      if (!heading) return;
+      heading.setAttribute('tabindex', '-1');
+      heading.focus();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [viewKey]);
   const stop = route.view === 'stop' ? config.boards.find((b) => slug(b.title) === route.stop) : undefined;
   const calendarDay = route.view === 'calendar' ? route.day : undefined;
   const calendarEvent = route.view === 'calendar' ? route.event : undefined;
@@ -82,6 +98,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   return (
     <>
       <main className="screen page" hidden={!onHome}>
+        <h1 className="sr-only">Hjem</h1>
         <header className="top">
           <div className="when">
             {/* Only the clock and the date open the calendar, not the space between them. */}

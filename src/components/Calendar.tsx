@@ -260,6 +260,7 @@ export function Calendar({
   return (
     <>
       <section className="overlay calendar page" hidden={Boolean(eventId) && !wide} aria-label="Kalender">
+        <h1 className="sr-only">Kalender</h1>
         <header className="overlay-head">
           {/* The time as the title, like the main screen, with today's date under it.
             A tap goes back to the main screen, the same way the clock opened the calendar. */}
