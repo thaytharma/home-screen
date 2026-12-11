@@ -3,6 +3,7 @@ import {
   alarmText,
   durationText,
   airportBusActive,
+  eventIcon,
   coveredDays,
   eventsOnDay,
   isMaybe,
@@ -160,6 +161,26 @@ describe('whoOf', () => {
       timed('2026-12-10T12:00:00Z', '2026-12-10T13:00:00Z', 'T: Lunsj'),
     ]);
     expect(map.get('2026-12-10')).toEqual(['thay', 'gabbie']);
+  });
+});
+
+describe('eventIcon', () => {
+  const icon = (title: string, location?: string) => eventIcon({ title, location })?.icon ?? null;
+
+  it('finds the kind of event in the title or the place', () => {
+    expect(icon('Devika sin bursdag')).toBe('🎂');
+    expect(icon('Happy Birthday!')).toBe('🎂');
+    expect(icon('G: Reformer Pilates', 'SATS Bislett')).toBe('🏋️');
+    expect(icon('T: Legetime')).toBe('👨‍⚕️');
+    expect(icon('T: Psykolog (dobbel)')).toBe('👨‍⚕️');
+    expect(icon('T: Fysioterapi', 'Nemus Bislett AS')).toBe('👨‍⚕️');
+    expect(icon('G: Fysio')).toBe('👨‍⚕️');
+  });
+
+  it('leaves other events and words inside other words alone', () => {
+    expect(icon('T: Kontoret')).toBeNull();
+    expect(icon('Kollega-lunsj')).toBeNull();
+    expect(icon('Satsing på jobb')).toBeNull();
   });
 });
 

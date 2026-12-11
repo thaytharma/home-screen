@@ -208,6 +208,21 @@ export function peopleByDay(events: CalendarEvent[]): Map<string, (Who | 'other'
   return new Map([...days].map(([key, set]) => [key, order.filter((w) => set.has(w))]));
 }
 
+// An icon for the kind of event, from words in the title or place. Only emoji
+// that iOS 12 has (no 🩺): the wall iPad shows a box for newer ones.
+const EVENT_ICONS: [RegExp, string, string][] = [
+  [/\b(bursdag|birthday|bday)/i, '🎂', 'Bursdag'],
+  [/\bsats\b/i, '🏋️', 'Trening'],
+  [/\b(lege|psykolog|fysio)/i, '👨‍⚕️', 'Lege'],
+];
+
+/** The icon and its name for an event, or null. */
+export function eventIcon(e: Pick<CalendarEvent, 'title' | 'location'>): { icon: string; label: string } | null {
+  const text = `${e.title} ${e.location ?? ''}`;
+  const hit = EVENT_ICONS.find(([re]) => re.test(text));
+  return hit ? { icon: hit[1], label: hit[2] } : null;
+}
+
 // "Flybussen" (or "Flybuss") in the title or place of an event.
 const AIRPORT_BUS = /flybuss/i;
 /** Show the airport bus from this long before a timed event. */

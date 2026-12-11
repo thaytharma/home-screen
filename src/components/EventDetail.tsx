@@ -1,6 +1,7 @@
 import { usePlace } from '../hooks';
 import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, WHO_LABEL, whoOf } from '../lib/calendar';
 import { mapsUrl, placeLines } from '../lib/places';
+import { EventIcon } from './EventIcon';
 import { PlaceMap } from './PlaceMap';
 import { QrCode } from './QrCode';
 
@@ -55,6 +56,7 @@ export function EventDetail({ event, when, onClose, onHome }: Props) {
         <div className="event-detail-title">
           <h1>
             <button type="button" className="title-button" onClick={onHome}>
+              <EventIcon event={event} />
               {title}
             </button>
           </h1>

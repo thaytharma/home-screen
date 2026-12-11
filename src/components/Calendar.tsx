@@ -4,6 +4,7 @@ import { placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
 import { formatClock } from '../lib/time';
 import { EventDetail } from './EventDetail';
+import { EventIcon } from './EventIcon';
 import { PlaceMap } from './PlaceMap';
 import { SkeletonRows } from './Skeleton';
 import {
@@ -345,7 +346,10 @@ function WeekDay({ day, weekday, events, today, selected, now, onPick }: WeekDay
                 className={`week-event who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${isPast(e, now) ? ' past' : ''}`}
               >
                 <span className="week-time">{badge === 'Dag' ? 'Hele dagen' : badge}</span>
-                <span className="week-title">{title}</span>
+                <span className="week-title">
+                  <EventIcon event={e} />
+                  {title}
+                </span>
               </span>
             );
           })}
@@ -369,7 +373,10 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
         {badge}
       </span>
       <span className="event-main">
-        <span className="destination">{title}</span>
+        <span className="destination">
+          <EventIcon event={e} />
+          {title}
+        </span>
         {(who || e.location) && (
           <span className="event-place">
             {who && <span className="event-who">{WHO_LABEL[who]}</span>}

@@ -1123,6 +1123,11 @@ ul {
   text-overflow: ellipsis;
 }
 
+.event-icon {
+  margin-right: 0.3em;
+  font-style: normal;
+}
+
 .week-event.maybe {
   opacity: 0.45;
 }
