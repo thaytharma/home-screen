@@ -41,8 +41,12 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
   if (!location && event.location) facts.splice(1, 0, { label: 'Sted', value: placeLines(event.location)[0] });
   const details = (
     <>
-      {weather && <EventWeather point={weather} />}
-      {journey && <JourneyBlock journey={journey} />}
+      {(weather || journey) && (
+        <div className="event-plan">
+          {weather && <EventWeather point={weather} />}
+          {journey && <JourneyBlock journey={journey} />}
+        </div>
+      )}
       {event.tripPage && <TripDetails page={event.tripPage} />}
       {event.match && !matchFailed && (
         <MatchView league={event.match.league} id={event.match.id} onFail={() => setMatchFailed(true)} />
@@ -201,29 +205,23 @@ const MODE_LABEL: Record<string, string> = {
   coach: 'Buss',
 };
 
-/** When to leave home, and the legs: walk, line badges like the bus boards. */
+/** When to leave home: one line, with the rides as line badges like the bus boards. The walks are in the total time. */
 function JourneyBlock({ journey }: { journey: Journey }) {
   const now = useNow(30_000);
   const late = journey.leave.getTime() <= now.getTime();
   const left = leaveIn(journey.leave, now);
+  const rides = journey.legs.filter((l) => l.mode !== 'foot');
   return (
-    <div className={`journey${late ? ' late' : ''}`}>
+    <div className={`event-plan-row journey${late ? ' late' : ''}`}>
+      <Icon name={rides.length ? 'bus' : 'footprints'} className="event-plan-icon" />
       <p className="journey-head">
         <span className="journey-leave">Dra {formatClock(journey.leave)}</span>
         {left && <span className="journey-in">{left}</span>}
-        <span className="muted">
-          {journey.minutes} min, fram {formatClock(journey.arrive)}
-        </span>
+        <span className="muted">fram {formatClock(journey.arrive)}</span>
       </p>
-      <ol className="journey-legs" aria-label="Reisen">
-        {journey.legs.map((l, i) =>
-          l.mode === 'foot' ? (
-            // biome-ignore lint/suspicious/noArrayIndexKey: legs keep their order
-            <li key={i} className="journey-walk">
-              <Icon name="footprints" label="Gå" />
-              {l.minutes} min
-            </li>
-          ) : (
+      {rides.length > 0 ? (
+        <ol className="journey-legs" aria-label="Reisen">
+          {rides.map((l, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: legs keep their order
             <li key={i} className="journey-ride">
               <span
@@ -235,25 +233,30 @@ function JourneyBlock({ journey }: { journey: Journey }) {
               </span>
               <span className="journey-stop">fra {l.from}</span>
             </li>
-          ),
-        )}
-      </ol>
+          ))}
+        </ol>
+      ) : (
+        <span className="journey-legs muted">Gå {journey.minutes} min</span>
+      )}
     </div>
   );
 }
+
+const WINDY_MS = 5.5;
 
 /** The forecast at the place when the event starts: symbol, temperature, words, rain and wind. */
 function EventWeather({ point }: { point: WeatherPoint }) {
   const icon = symbolIcon(point.symbol);
   const word = symbolWord(point.symbol);
+  // Wind only when you notice it (laber bris, 5.5 m/s, and up); rain only when there is some.
   const parts = [
     word,
     point.precipitation >= 0.1 ? `${point.precipitation.toFixed(1).replace('.', ',')} mm` : null,
-    `${windName(point.wind).toLowerCase()} ${Math.round(point.wind)} m/s`,
+    point.wind >= WINDY_MS ? `${windName(point.wind).toLowerCase()} ${Math.round(point.wind)} m/s` : null,
   ].filter(Boolean);
   return (
-    <p className="event-weather">
-      {icon && <Icon name={icon} className="event-weather-icon" />}
+    <p className="event-plan-row event-weather">
+      {icon && <Icon name={icon} className="event-plan-icon" />}
       <span className="event-weather-temp">{temp(point.temperature)}</span>
       <span className="muted">{parts.join(' · ')}</span>
     </p>
