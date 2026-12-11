@@ -535,18 +535,18 @@ ul {
      old iPad stays smooth). The zoom never goes under 1.05, so the soft edges stay outside. */
   filter: blur(3px);
   -webkit-filter: blur(3px);
-  /* A slow zoom in and out again, not much: about 8 % over 30 s. */
+  /* Slow and calm: a zoom in with a small drift, then back again, 25 s each way. */
   transform-origin: 50% 35%;
-  animation: login-zoom 30s ease-in-out infinite alternate;
+  animation: login-zoom 25s ease-in-out infinite alternate;
   will-change: transform;
 }
 
 @keyframes login-zoom {
   from {
-    transform: scale(1.05);
+    transform: scale(1.06) translate3d(-1.5%, 1%, 0);
   }
   to {
-    transform: scale(1.13);
+    transform: scale(1.2) translate3d(1.5%, -1.5%, 0);
   }
 }
 
