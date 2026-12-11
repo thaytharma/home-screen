@@ -2380,3 +2380,59 @@ a.place-map {
   align-items: center;
   white-space: nowrap;
 }
+
+/* Larger screens: the event in place of the day list, in the same card. */
+.event-panel {
+  padding: 14px 16px;
+}
+
+.event-panel-head {
+  display: flex;
+  align-items: flex-start;
+  flex: none;
+  gap: 12px;
+}
+
+.no-flex-gap .event-panel-head > * + * {
+  margin-left: 12px;
+}
+
+.event-panel-head .pill.round {
+  flex: none;
+}
+
+.event-panel-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.25;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.event-panel-head .event-icon {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 8px;
+  vertical-align: -0.15em;
+}
+
+.event-panel-body {
+  flex: 1;
+  min-height: 0;
+  margin-top: 14px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* The address under the map already links to Google Maps. */
+.place-map.panel .place-open {
+  display: none;
+}
+
+.place-map.panel {
+  display: block;
+  height: 200px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+}

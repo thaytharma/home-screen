@@ -510,6 +510,7 @@ export const ICONS = {
     ['circle', { cx: '12', cy: '12', r: '10' }],
     ['path', { d: 'm16 9-5.5 5.5L8 12' }],
   ],
+  'chevron-left': [['path', { d: 'm15 18-6-6 6-6' }]],
   x: [
     ['path', { d: 'M18 6 6 18' }],
     ['path', { d: 'm6 6 12 12' }],

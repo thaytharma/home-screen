@@ -1,6 +1,15 @@
 import { CloseButton } from './CloseButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type Polled, SKELETON_DELAY_MS, useAutoClose, useFlip, useNow, usePlace, useSkeleton } from '../hooks';
+import {
+  type Polled,
+  SKELETON_DELAY_MS,
+  useAutoClose,
+  useFlip,
+  useMedia,
+  useNow,
+  usePlace,
+  useSkeleton,
+} from '../hooks';
 import { placeName } from '../lib/places';
 import { type CalendarMode, calendarMode, rememberCalendarDay, rememberCalendarMode } from '../lib/route';
 import { formatClock } from '../lib/time';
@@ -149,6 +158,9 @@ export function Calendar({
     [addDays(today, 1)]: 'I morgen',
   };
   const heading = near[selected] ?? null;
+  // Larger screens show the event in place of the day list; a phone gives it its own page.
+  const wide = useMedia('(min-width: 600px)');
+  const inlineEvent = wide && opened;
   const onToday = selected === today && (mode === 'week' ? week === weekStart(today) : month === today.slice(0, 7));
   const days = weekDays(week);
 
@@ -176,7 +188,7 @@ export function Calendar({
 
   return (
     <>
-      <section className="overlay calendar page" hidden={Boolean(eventId)} aria-label="Kalender">
+      <section className="overlay calendar page" hidden={Boolean(eventId) && !wide} aria-label="Kalender">
         <header className="overlay-head">
           {/* The time as the title, like the main screen, with today's date under it.
             A tap goes back to the main screen, the same way the clock opened the calendar. */}
@@ -303,8 +315,22 @@ export function Calendar({
             )}
           </section>
 
+          {inlineEvent && (
+            <EventDetail
+              key={inlineEvent.id}
+              event={inlineEvent}
+              when={whenText(inlineEvent, selected, heading)}
+              onClose={() => onCloseEvent(selected)}
+              onHome={onClose}
+              inline
+            />
+          )}
           {/* The day, built like a departure board: a time badge, the title, the end time. */}
-          <section className="card board agenda" aria-label={heading ?? dayTitle.format(asDate(selected))}>
+          <section
+            className="card board agenda"
+            hidden={Boolean(inlineEvent)}
+            aria-label={heading ?? dayTitle.format(asDate(selected))}
+          >
             <header className="card-head">
               <h2>{heading ?? capitalFirst(dayTitle.format(asDate(selected)))}</h2>
               {heading && <span className="walk">{capitalFirst(dayTitle.format(asDate(selected)))}</span>}
@@ -333,7 +359,7 @@ export function Calendar({
           </section>
         </div>
       </section>
-      {opened && (
+      {opened && !wide && (
         <EventDetail
           event={opened}
           when={whenText(opened, selected, heading)}
