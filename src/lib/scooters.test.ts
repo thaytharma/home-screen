@@ -1,5 +1,8 @@
+import { afterEach, vi } from 'vitest';
 import {
   bearing,
+  feedVehicles,
+  fetchScooters,
   directionText,
   distanceM,
   formatDistance,
@@ -62,5 +65,63 @@ describe('scooters', () => {
     expect(formatRange(28.4)).toBe('28 km');
     expect(walkMinutes(20)).toBe(1);
     expect(walkMinutes(250)).toBe(4);
+  });
+
+  it('reads a GBFS feed as scooters in range, with the plan prices', () => {
+    const types = [
+      { vehicle_type_id: 's', form_factor: 'scooter_standing', default_pricing_plan_id: 'p' },
+      { vehicle_type_id: 'b', form_factor: 'bicycle' },
+    ];
+    const plans = [{ plan_id: 'p', price: 10, per_min_pricing: [{ rate: 2.5, interval: 1 }] }];
+    const bike = (id: string, type: string, dLat: number) => ({
+      bike_id: id,
+      lat: home.lat + dLat,
+      lon: home.lon,
+      is_reserved: false,
+      is_disabled: false,
+      vehicle_type_id: type,
+      current_range_meters: 12_000,
+    });
+    const out = feedVehicles(
+      'voioslo',
+      [bike('a', 's', 0.001), bike('b', 'b', 0.001), bike('c', 's', 0.01)],
+      types,
+      plans,
+      home,
+    );
+    expect(out.map((v) => v.id)).toEqual(['a']);
+    expect(out[0].pricingPlan).toEqual({ price: 10, perMinPricing: [{ rate: 2.5, interval: 1 }] });
+    expect(toScooters(out, home)[0]).toMatchObject({ operator: 'voi', start: 10, perMin: 2.5, rangeKm: 12 });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('falls back to the GBFS feeds when the GraphQL request is blocked', async () => {
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      urls.push(url);
+      if (url.endsWith('/graphql')) throw new TypeError('Load failed');
+      const body = url.endsWith('free_bike_status')
+        ? { data: { bikes: [{ bike_id: url, lat: home.lat, lon: home.lon, is_reserved: false, is_disabled: false }] } }
+        : url.endsWith('vehicle_types')
+          ? { data: { vehicle_types: [] } }
+          : { data: { plans: [] } };
+      return { ok: true, json: async () => body };
+    });
+    // The feed requests wait FEED_GAP_MS between them: run the timers.
+    vi.useFakeTimers();
+    const first = fetchScooters(home);
+    await vi.runAllTimersAsync();
+    const list = await first;
+    expect(list.map((s) => s.operator).sort()).toEqual(['bolt', 'ryde', 'voi']);
+    // Once blocked, the next fetch goes straight to the feeds.
+    urls.length = 0;
+    const second = fetchScooters(home);
+    await vi.runAllTimersAsync();
+    await second;
+    expect(urls.some((u) => u.endsWith('/graphql'))).toBe(false);
   });
 });

@@ -95,7 +95,23 @@ export function toScooters(raw: RawVehicle[], home: Point): Scooter[] {
   return list.sort((a, b) => a.distance - b.distance);
 }
 
+// Safari 12 (the wall iPad) does not accept the API's "Access-Control-Allow-Headers: *",
+// so the GraphQL request fails there. The plain GBFS feeds need no preflight: use them instead.
+let useFeeds = false;
+
 export async function fetchScooters(home: Point, signal?: AbortSignal): Promise<Scooter[]> {
+  if (useFeeds) return fetchFromFeeds(home, signal);
+  try {
+    return await fetchFromGraphql(home, signal);
+  } catch (error) {
+    // A blocked request is a TypeError; a stop or a server error is not.
+    if (!(error instanceof TypeError) || signal?.aborted) throw error;
+    useFeeds = true;
+    return fetchFromFeeds(home, signal);
+  }
+}
+
+async function fetchFromGraphql(home: Point, signal?: AbortSignal): Promise<Scooter[]> {
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'ET-Client-Name': CLIENT_NAME },
@@ -106,6 +122,97 @@ export async function fetchScooters(home: Point, signal?: AbortSignal): Promise<
   const json = (await res.json()) as { data?: { vehicles: RawVehicle[] }; errors?: { message: string }[] };
   if (!json.data) throw new Error(json.errors?.[0]?.message ?? 'Entur: ingen data');
   return toScooters(json.data.vehicles, home);
+}
+
+const FEEDS = 'https://api.entur.io/mobility/v2/gbfs/v2';
+/** The Oslo systems of the operators the view shows. */
+export const FEED_SYSTEMS = ['voioslo', 'rydeoslo', 'boltoslo'];
+
+type FeedBike = {
+  bike_id: string;
+  lat: number;
+  lon: number;
+  is_reserved: boolean;
+  is_disabled: boolean;
+  vehicle_type_id?: string;
+  current_range_meters?: number;
+  pricing_plan_id?: string;
+};
+type FeedType = { vehicle_type_id: string; form_factor: string; default_pricing_plan_id?: string };
+type FeedPlan = { plan_id: string; price: number; per_min_pricing?: { rate: number; interval: number }[] };
+
+/** Vehicle types and prices change seldom: fetched once per system. */
+const feedInfo: Record<string, Promise<{ types: FeedType[]; plans: FeedPlan[] }>> = {};
+
+// Entur allows about 2 requests a second: the feed requests go one at a time, with a gap.
+export const FEED_GAP_MS = 600;
+let queue: Promise<unknown> = Promise.resolve();
+
+function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const run = queue.then(async () => {
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    const res = await fetch(url, { signal });
+    if (!res.ok) throw new Error(`Entur ${res.status}`);
+    return (await res.json()) as T;
+  });
+  const gap = () => new Promise((resolve) => setTimeout(resolve, FEED_GAP_MS));
+  queue = run.then(gap, gap);
+  return run;
+}
+
+function infoOf(system: string) {
+  if (!feedInfo[system]) {
+    feedInfo[system] = Promise.all([
+      getJson<{ data: { vehicle_types: FeedType[] } }>(`${FEEDS}/${system}/vehicle_types`),
+      getJson<{ data: { plans: FeedPlan[] } }>(`${FEEDS}/${system}/system_pricing_plans`),
+    ]).then(([t, p]) => ({ types: t.data.vehicle_types, plans: p.data.plans }));
+    feedInfo[system].catch(() => delete feedInfo[system]);
+  }
+  return feedInfo[system];
+}
+
+/** One system's feed as the same vehicles the GraphQL API gives: scooters only, within range. */
+export function feedVehicles(
+  system: string,
+  bikes: FeedBike[],
+  types: FeedType[],
+  plans: FeedPlan[],
+  home: Point,
+): RawVehicle[] {
+  const typeById: Record<string, FeedType> = {};
+  for (const t of types) typeById[t.vehicle_type_id] = t;
+  const planById: Record<string, FeedPlan> = {};
+  for (const p of plans) planById[p.plan_id] = p;
+  const out: RawVehicle[] = [];
+  for (const b of bikes) {
+    const type = b.vehicle_type_id ? typeById[b.vehicle_type_id] : undefined;
+    if (type && !type.form_factor.startsWith('scooter')) continue;
+    if (distanceM(home, b) > SCOOTER_RANGE_M) continue;
+    const planId = b.pricing_plan_id ?? type?.default_pricing_plan_id;
+    const plan = planId ? planById[planId] : undefined;
+    out.push({
+      id: b.bike_id,
+      lat: b.lat,
+      lon: b.lon,
+      isReserved: b.is_reserved,
+      isDisabled: b.is_disabled,
+      currentRangeMeters: b.current_range_meters ?? null,
+      system: { id: system },
+      pricingPlan: plan ? { price: plan.price, perMinPricing: plan.per_min_pricing ?? null } : null,
+    });
+  }
+  return out;
+}
+
+async function fetchFromFeeds(home: Point, signal?: AbortSignal): Promise<Scooter[]> {
+  const lists = await Promise.all(
+    FEED_SYSTEMS.map(async (system) => {
+      const info = await infoOf(system);
+      const status = await getJson<{ data: { bikes: FeedBike[] } }>(`${FEEDS}/${system}/free_bike_status`, signal);
+      return feedVehicles(system, status.data.bikes, info.types, info.plans, home);
+    }),
+  );
+  return toScooters(([] as RawVehicle[]).concat(...lists), home);
 }
 
 /** "nordøst": where the scooter is, seen from home. */
