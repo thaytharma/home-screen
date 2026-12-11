@@ -253,7 +253,7 @@ export const WHO_LABEL: Record<Who, string> = {
   thay: 'Thay',
   gabbie: 'Gabbie',
   both: 'Thay & Gabbie',
-  mu: 'Man Utd',
+  mu: 'Manchester United',
   nor: 'Norge',
 };
 
@@ -410,7 +410,7 @@ export type Person = 'thay' | 'both' | 'gabbie';
 export type SubFilter = 'mu' | 'nor' | 'sats';
 
 export const SUB_FILTERS: Record<Person, SubFilter[]> = { thay: ['mu', 'nor'], both: [], gabbie: ['sats'] };
-export const SUB_LABEL: Record<SubFilter, string> = { mu: 'Man Utd', nor: 'Norge', sats: 'SATS' };
+export const SUB_LABEL: Record<SubFilter, string> = { mu: 'Manchester United', nor: 'Norge', sats: 'SATS' };
 
 const isSats = (e: CalendarEvent) => /\bsats\b/i.test(`${e.title} ${e.location ?? ''}`);
 
