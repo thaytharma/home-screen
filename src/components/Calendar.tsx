@@ -1,3 +1,4 @@
+import { CloseButton } from './CloseButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Polled, SKELETON_DELAY_MS, useAutoClose, useFlip, useNow, usePlace, useSkeleton } from '../hooks';
 import { placeName } from '../lib/places';
@@ -218,9 +219,7 @@ export function Calendar({
                 Logg ut
               </button>
             )}
-            <button type="button" className="pill" onClick={onClose}>
-              Lukk
-            </button>
+            <CloseButton onClick={onClose} />
           </div>
         </header>
 

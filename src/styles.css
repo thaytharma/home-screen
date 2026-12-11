@@ -691,6 +691,16 @@ ul {
   flex: none;
 }
 
+/* A long title wraps; the close button stays in the top right corner. */
+.event-detail .overlay-head {
+  align-items: flex-start;
+}
+
+.close-button {
+  flex: none;
+  margin-left: 12px;
+}
+
 .overlay-head h1 {
   margin: 0;
   font-size: max(1.4rem, min(3vw, 2rem));

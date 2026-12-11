@@ -18,6 +18,7 @@ import { WalkIcon } from './Board';
 import { Icon } from './Icon';
 import { PlaceMap } from './PlaceMap';
 import { SkeletonCard } from './Skeleton';
+import { CloseButton } from './CloseButton';
 
 // How many scooters the list shows; the card cuts what does not fit.
 const LIST_COUNT = 30;
@@ -79,9 +80,7 @@ export function ScootersFull({ home, place, onClose }: Props) {
               </button>
             ))}
           </div>
-          <button type="button" className="pill" onClick={onClose}>
-            Lukk
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
       </header>
       <div className="boards stop-boards">

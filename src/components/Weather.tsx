@@ -1,3 +1,4 @@
+import { CloseButton } from './CloseButton';
 import { type ReactNode, useRef } from 'react';
 import { Icon } from './Icon';
 import { type Polled, SKELETON_DELAY_MS, useAutoClose, useFlip, useSkeleton } from '../hooks';
@@ -78,9 +79,7 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
             {place}
           </button>
         </h1>
-        <button type="button" className="pill" onClick={onClose}>
-          Lukk
-        </button>
+        <CloseButton onClick={onClose} />
       </header>
       <div className="boards stop-boards">
         {phase !== 'done' && (

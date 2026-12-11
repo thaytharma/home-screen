@@ -3,6 +3,7 @@ import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, mapPlace, WHO
 import { mapsUrl, placeLines } from '../lib/places';
 import { EventIcon } from './EventIcon';
 import { PlaceMap } from './PlaceMap';
+import { CloseButton } from './CloseButton';
 
 type Props = {
   event: CalendarEvent;
@@ -78,9 +79,7 @@ export function EventDetail({ event, when, onClose, onHome }: Props) {
             {(isMaybe(event.title) || event.tentative) && ' · kanskje'}
           </p>
         </div>
-        <button type="button" className="pill" onClick={onClose}>
-          Tilbake
-        </button>
+        <CloseButton onClick={onClose} />
       </header>
       {location ? (
         <div className="event-detail-body">

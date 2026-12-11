@@ -7,6 +7,7 @@ import { SKELETON_DELAY_MS, useAutoClose, useFlip, usePolling, useSkeleton } fro
 import { isAirportBus, pinAirport, STOP_AUTO_CLOSE_MS, STOP_FULL_COUNT, splitSides } from '../lib/departures';
 import { Icon } from './Icon';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
+import { CloseButton } from './CloseButton';
 
 type Props = {
   board: BoardConfig;
@@ -215,9 +216,7 @@ export function StopFull({ board, now, airportBus = false, onClose, onScooters }
               <Icon name="scooter" label="Sparkesykler" />
             </button>
           )}
-          <button type="button" className="pill" onClick={onClose}>
-            Lukk
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
       </header>
       <div className="boards stop-boards">
