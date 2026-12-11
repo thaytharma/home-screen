@@ -109,9 +109,9 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
   const dayRain = days.some((d) => d.precipitation > 0);
   // The word column fits the longest word (icon + about 0.56em a letter); the bar takes the rest, so every row lines up.
   const longest = Math.max(0, ...days.map((d) => (symbolWord(d.symbol) ?? '').length));
-  const dayCols = `3.4em minmax(0, ${(1.7 + longest * 0.56).toFixed(1)}em)${dayRain ? ' 3.4em' : ''} minmax(2.5em, 1fr) 4.2em`;
+  const dayCols = `3.4em minmax(0, ${(1.7 + longest * 0.56).toFixed(1)}em)${dayRain ? ' 3.1em' : ''} 2.2em minmax(3em, 1fr) 2.2em`;
   // Narrow cards (iPad in portrait, phones): only the icon, so the bar keeps its room.
-  const dayColsNarrow = `3.4em 1.7em${dayRain ? ' 3.4em' : ''} minmax(2.5em, 1fr) 4.2em`;
+  const dayColsNarrow = `3.4em 1.7em${dayRain ? ' 3.1em' : ''} 2.2em minmax(3em, 1fr) 2.2em`;
   const lo = Math.min(...days.map((d) => d.min));
   const hi = Math.max(...days.map((d) => d.max));
   const words = data ? [data.now, ...hours].map((p) => capital(symbolWord(p.symbol) ?? '')) : [];
@@ -211,6 +211,12 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                       <UvTag uv={d.uvMax} />
                     </span>
                     {dayRain && <RainCell mm={d.precipitation} />}
+                    {/* Low, bar, high: the bar sits between its own two numbers, like iOS Weather. */}
+                    <span className="time day-low">
+                      <span key={temp(d.min)} className="tick">
+                        {temp(d.min)}
+                      </span>
+                    </span>
                     <TempBar
                       min={d.min}
                       max={d.max}
@@ -219,8 +225,8 @@ export function WeatherFull({ weather, now, place, onClose }: FullProps) {
                       now={d.date === todayKey ? data.now.temperature : undefined}
                     />
                     <span className="time">
-                      <span key={`${temp(d.max)}${temp(d.min)}`} className="tick">
-                        {temp(d.max)} <span className="day-min">{temp(d.min)}</span>
+                      <span key={temp(d.max)} className="tick">
+                        {temp(d.max)}
                       </span>
                     </span>
                   </li>

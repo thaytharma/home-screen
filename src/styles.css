@@ -2698,6 +2698,12 @@ span.place-map {
   grid-template-columns: var(--wf-cols);
 }
 
+/* The day rows have more columns: a smaller gap gives the bar and the words room. */
+.weather-full .departures[style*="--wf-cols-narrow"] li {
+  grid-column-gap: 6px;
+  column-gap: 6px;
+}
+
 /* Narrow cards: the day rows keep the icon and drop the word (still read out), so the bar has room. */
 @media (max-width: 900px) {
   .weather-full .departures[style*="--wf-cols-narrow"] li {
@@ -2762,8 +2768,8 @@ span.place-map {
   background: var(--text);
 }
 
-/* Full weather: the night low after the day high, like Yr. */
-.day-min {
+/* Full weather: the day's low before the bar, quieter than the high after it. */
+.day-low {
   color: var(--muted);
   font-weight: 500;
 }
