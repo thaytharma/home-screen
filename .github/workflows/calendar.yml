@@ -2,28 +2,42 @@ name: Calendar
 
 # Fetch the iCloud calendar, seal it with the data key and push it to the
 # calendar branch, where the home screen reads it. Free: the repo is public.
+#
+# GitHub does not start short schedules reliably. So one run loops: it fetches
+# every 5 minutes for about 5.5 hours (jobs stop at 6), then starts the next run
+# itself. The schedule is the fallback: it starts a new loop if the chain stops.
+# A scheduled run stops at once when a loop already runs. A started run takes
+# over: an older loop that sees a newer started run stops.
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # Off the quarter hour, when GitHub is less busy.
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
-
-concurrency:
-  group: calendar
-  cancel-in-progress: true
+  actions: write
 
 jobs:
   calendar:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
-      - name: Check secrets
+      - name: Check secrets and the loop
         id: secrets
         env:
           ICAL_URL: ${{ secrets.ICAL_URL }}
           HOME_DATA_KEY: ${{ secrets.HOME_DATA_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            others=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow calendar.yml --status in_progress \
+              --json databaseId -q "[.[] | select(.databaseId != $GITHUB_RUN_ID)] | length")
+            if [ "$others" != "0" ]; then
+              echo "The loop runs. Nothing to do."
+              exit 0
+            fi
+          fi
           if [ -n "$ICAL_URL" ] && [ -n "$HOME_DATA_KEY" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
@@ -42,21 +56,51 @@ jobs:
       - if: steps.secrets.outputs.enabled == 'true'
         run: pnpm install --frozen-lockfile
 
-      - name: Fetch and seal the calendar
+      - name: Fetch and publish every 5 minutes
         if: steps.secrets.outputs.enabled == 'true'
         env:
           ICAL_URL: ${{ secrets.ICAL_URL }}
           HOME_DATA_KEY: ${{ secrets.HOME_DATA_KEY }}
-        run: node scripts/fetch-calendar.ts
-
-      # One commit on its own branch, replaced each time, so no history builds up.
-      - name: Publish to the calendar branch
-        if: steps.secrets.outputs.enabled == 'true'
-        working-directory: out
+          GH_TOKEN: ${{ github.token }}
+          PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
-          git init -q -b calendar
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add calendar.enc.json calendar-past.enc.json
-          git commit -q -m "chore: update the calendar"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" calendar
+          stop_at=$(( $(date +%s) + 330 * 60 ))
+
+          newer_run() {
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow calendar.yml --status in_progress \
+              --json databaseId,event -q "[.[] | select(.databaseId > $GITHUB_RUN_ID and .event != \"schedule\")] | length" 2>/dev/null || echo 0
+          }
+
+          publish() {
+            # One commit on its own branch, replaced each time, so no history builds up.
+            (
+              cd out
+              rm -rf .git
+              git init -q -b calendar
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add calendar.enc.json calendar-past.enc.json
+              git commit -q -m "chore: update the calendar"
+              git push -q --force "$PUSH_URL" calendar
+            )
+          }
+
+          while :; do
+            if [ "$(newer_run)" != "0" ]; then
+              echo "A newer run took over."
+              exit 0
+            fi
+            # A failed fetch or push does not stop the loop: the next round tries again.
+            if node scripts/fetch-calendar.ts && publish; then
+              echo "Published at $(date -u +%H:%M)."
+            else
+              echo "::warning title=Calendar round failed::Trying again in 5 minutes."
+            fi
+            if [ $(( $(date +%s) + 300 )) -ge "$stop_at" ]; then
+              break
+            fi
+            sleep 300
+          done
+
+          echo "Starting the next run."
+          gh workflow run calendar.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
