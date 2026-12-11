@@ -221,6 +221,28 @@ ul {
   color: var(--muted);
 }
 
+/* Large desktop screens: the whole page grows with the window (text, rows, gaps, padding),
+   so the boards fill the screen like a sign, not small text in big boxes. Sizes in rem follow
+   the root size. The iPad and phones never match this. */
+@media (min-width: 1280px) and (min-height: 720px) {
+  html {
+    font-size: max(16px, min(1.1vw, 1.85vh));
+  }
+
+  :root {
+    --gap: max(20px, min(1.6vw, 2.8vh));
+    --radius: 1.1rem;
+  }
+
+  .card {
+    padding: 0.85rem 1.1rem;
+  }
+
+  .card-head h2 {
+    font-size: 1.05rem;
+  }
+}
+
 /* iPad: four boards in a 2 × 2 grid, in both orientations. */
 @media (min-width: 600px) {
   .boards {
