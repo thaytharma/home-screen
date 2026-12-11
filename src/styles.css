@@ -559,6 +559,8 @@ ul {
   flex-direction: column;
   align-items: flex-end;
   font-weight: 600;
+  /* Same width for every digit, so a rolling digit does not push the others. */
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
 }
@@ -1964,6 +1966,7 @@ a.place-map {
   }
 }
 
+/* A changed weather value fades in. */
 .tick {
   animation: tick 0.4s ease both;
 }
@@ -1977,10 +1980,104 @@ a.place-map {
   }
 }
 
+/* Text only for screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* A changed time rolls like a counter (RollingText in Board.tsx): the new character slides in,
+   the old one slides out. Down when the minutes count down, up when the bus is late. */
+.roll {
+  white-space: pre;
+}
+
+.roll-char {
+  position: relative;
+  display: inline-block;
+  /* Room for the ring on å, then the same space taken back. */
+  margin: -0.15em 0;
+  padding: 0.15em 0;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.roll-in {
+  display: inline-block;
+}
+
+.roll-out {
+  position: absolute;
+  top: 0.15em;
+  left: 0;
+}
+
+.roll-down .roll-in {
+  animation: roll-in-down 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.roll-down .roll-out {
+  animation: roll-out-down 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.roll-up .roll-in {
+  animation: roll-in-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.roll-up .roll-out {
+  animation: roll-out-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes roll-in-down {
+  from {
+    transform: translateY(-110%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes roll-out-down {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes roll-in-up {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes roll-out-up {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-110%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .row-enter,
-  .tick {
+  .tick,
+  .roll-in,
+  .roll-out {
     animation: none;
+  }
+
+  .roll-out {
+    display: none;
   }
 }
 

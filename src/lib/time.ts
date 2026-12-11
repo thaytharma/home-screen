@@ -12,6 +12,37 @@ export function formatDeparture(expected: Date, now: Date): string {
   return formatClock(expected);
 }
 
+export type RollChar = { char: string; prev?: string };
+
+const kind = (t: string) => (/^\d+ min$/.test(t) ? 'min' : /^\d{2}:\d{2}$/.test(t) ? 'clock' : t);
+
+/**
+ * Pairs the characters of two times from the right, so "7 min" to "6 min" only changes the 7.
+ * Times in another format ("nå", "12:20", "Innstilt") change as one piece.
+ */
+export function rollChars(prev: string | undefined, next: string): RollChar[] {
+  if (prev === undefined || prev === next) return next.split('').map((char) => ({ char }));
+  if (kind(prev) !== kind(next)) return [{ char: next, prev }];
+  const out: RollChar[] = [];
+  for (let i = 1; i <= next.length; i++) {
+    const char = next[next.length - i];
+    const old = prev[prev.length - i] ?? '';
+    out.unshift(old === char ? { char } : { char, prev: old });
+  }
+  return out;
+}
+
+/** "up" when the time grows (6 to 7 min, or a later clock time), else "down". */
+export function rollDirection(prev: string, next: string): 'up' | 'down' {
+  const value = (t: string) => {
+    const clock = /^(\d{2}):(\d{2})$/.exec(t);
+    if (clock) return 1000 + Number(clock[1]) * 60 + Number(clock[2]);
+    const min = /^(\d+) min$/.exec(t);
+    return min ? Number(min[1]) : 0;
+  };
+  return value(next) > value(prev) ? 'up' : 'down';
+}
+
 export function delayMinutes(aimed: Date, expected: Date): number {
   return Math.round((expected.getTime() - aimed.getTime()) / 60_000);
 }

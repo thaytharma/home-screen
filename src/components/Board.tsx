@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BoardConfig } from '../config';
 import { refresh } from '../config';
 import { type Departure, fetchDepartures } from '../lib/entur';
-import { formatDeparture } from '../lib/time';
+import { formatDeparture, rollChars, rollDirection } from '../lib/time';
 import { SKELETON_DELAY_MS, useAutoClose, useFlip, usePolling, useSkeleton } from '../hooks';
 import { isAirportBus, pinAirport, STOP_AUTO_CLOSE_MS, STOP_FULL_COUNT, splitSides } from '../lib/departures';
 import { Icon } from './Icon';
@@ -121,16 +121,45 @@ function DepartureRows({
             </span>
             <span className="destination">{d.destination}</span>
             <span className="time">
-              {/* A new key on each change, so the new time fades in. */}
-              <span key={time} className="tick">
+              <span>
                 {!d.realtime && !d.cancelled && <small className="planned">ca.</small>}
-                {time}
+                <RollingText text={time} />
               </span>
             </span>
           </li>
         );
       })}
     </ol>
+  );
+}
+
+/** A time that rolls like a counter: only the characters that change slide in, the old ones slide out. */
+function RollingText({ text }: { text: string }) {
+  const [state, setState] = useState<{ text: string; prev?: string }>({ text });
+  if (state.text !== text) setState({ text, prev: state.text });
+  const chars = rollChars(state.prev, state.text);
+  const dir = state.prev === undefined ? 'down' : rollDirection(state.prev, state.text);
+  return (
+    <span className="roll">
+      <span className="sr-only">{text}</span>
+      {chars.map((c, i) => {
+        const pos = chars.length - i;
+        if (c.prev === undefined) {
+          return (
+            <span key={pos} className="roll-char" aria-hidden="true">
+              {c.char}
+            </span>
+          );
+        }
+        return (
+          // A new key on each change restarts the animation.
+          <span key={`${pos}:${c.prev}>${c.char}`} className={`roll-char roll-${dir}`} aria-hidden="true">
+            <span className="roll-in">{c.char}</span>
+            {c.prev && <span className="roll-out">{c.prev}</span>}
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
