@@ -182,8 +182,8 @@ export function StopFull({ board, now, airportBus = false, onClose, onScooters }
         </h1>
         <div className="overlay-actions">
           {onScooters && (
-            <button type="button" className="pill scooter-button" onClick={onScooters}>
-              <Icon name="scooter" /> Sparkesykler
+            <button type="button" className="pill round" onClick={onScooters} aria-label="Vis sparkesykler">
+              <Icon name="scooter" label="Sparkesykler" />
             </button>
           )}
           <button type="button" className="pill" onClick={onClose}>

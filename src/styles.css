@@ -2138,13 +2138,19 @@ a.place-map {
 }
 
 /* E-scooters: a button in the top row, and the view with a map and a board. */
-.scooter-button {
+/* A round icon button, as tall as the Lukk pill (44 px, the touch minimum). */
+.pill.round {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
 }
 
-.scooter-button .icon {
-  margin-right: 8px;
+.pill.round .icon {
+  width: 24px;
+  height: 24px;
 }
 
 .scooter-map-card .scooter-map {
