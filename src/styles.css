@@ -8,6 +8,7 @@
   --text: #f2f5f8;
   --muted: #8a96a3;
   --warn: #ffb020;
+  --good: #3ecf8e;
   --bad: #ff5c5c;
   --radius: 14px;
   --gap: max(10px, min(1.6vw, 20px));
@@ -816,6 +817,162 @@ ul {
   color: var(--bad);
 }
 
+/* Cancelled: the timetable time struck through under "Innstilt". */
+.cancelled .time s.aimed {
+  text-decoration: line-through;
+}
+
+/* Late against the timetable: a small "+3" before the time. */
+.time .delay {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* Too late to walk there: the row stays, dimmed, so the list keeps its rows. */
+.departures li.missed {
+  opacity: 0.4;
+}
+
+/* The next bus you can reach: "Gå om 3 min" under its time. */
+.time .leave {
+  color: var(--good);
+  font-weight: 600;
+}
+
+/* Stop view: each row is a button that opens the trip. The grid sits on the inner span,
+   because Safari 12 ignores grid on a button. */
+.departures li.trip-row {
+  display: block;
+  padding: 0;
+}
+
+.dep-open {
+  display: block;
+  width: calc(100% + 12px);
+  height: 100%;
+  margin: 0 -6px;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease;
+}
+
+.dep-row {
+  display: grid;
+  grid-template-columns: 3.4em 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 1.6em;
+  height: 100%;
+}
+
+@media (hover: hover) {
+  .dep-open:hover {
+    background: var(--tint-3);
+  }
+}
+
+/* The trip: one board over the whole width, in place of the two sides. */
+.stop-boards.trip-open {
+  grid-template-columns: 1fr;
+}
+
+.trip-head {
+  justify-content: flex-start;
+}
+
+.trip-head h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trip-back {
+  flex: none;
+  margin: -6px 0 -6px -10px;
+  background: none;
+  box-shadow: none;
+}
+
+.trip-stops {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.trip-stops > li {
+  flex: none;
+  max-height: none;
+}
+
+/* A line of dots down the left, like a route map; the tapped stop is the big one. */
+.trip-dot {
+  justify-self: center;
+  width: 0.6em;
+  height: 0.6em;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+
+.trip-stops .here .trip-dot {
+  width: 0.9em;
+  height: 0.9em;
+  border-color: var(--text);
+  background: var(--text);
+}
+
+.trip-stops .here .destination {
+  font-weight: 700;
+}
+
+.trip-stops .before,
+.trip-stops .passed {
+  opacity: 0.45;
+}
+
+/* Ruter's notices with their full text, under the boards in the stop view. */
+.notices {
+  flex: none;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+}
+
+.notice + .notice {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.notice-icon {
+  flex: none;
+  margin: 0.1em 10px 0 0;
+  color: var(--warn);
+}
+
+.notice p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.notice strong,
+.notice span {
+  display: block;
+}
+
+.notice span {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .situations {
   flex: none;
   margin-top: 4px;
@@ -1098,6 +1255,7 @@ html.light {
   --text: #121821;
   --muted: #5d6976;
   --warn: #b26a00;
+  --good: #12814f;
   --bad: #d93636;
   --tint-1: rgba(15, 25, 40, 0.025);
   --tint-2: rgba(15, 25, 40, 0.04);

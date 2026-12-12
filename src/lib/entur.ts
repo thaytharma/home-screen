@@ -13,15 +13,24 @@ export type Departure = {
   expected: Date;
   realtime: boolean;
   cancelled: boolean;
+  /** The trip (service journey) and its service date, for the trip view. */
+  journeyId: string;
+  date: string;
 };
+
+/** A Ruter notice: the short summary for the boards, the long text for the stop view. */
+export type Situation = { summary: string; description?: string };
 
 export type StopDepartures = {
   name: string;
   departures: Departure[];
-  situations: string[];
+  situations: Situation[];
 };
 
+type RawText = { value: string; language: string | null }[];
+
 type RawCall = {
+  date?: string;
   aimedDepartureTime: string;
   expectedDepartureTime: string;
   realtime: boolean;
@@ -36,10 +45,11 @@ type RawCall = {
       presentation: { colour: string | null; textColour: string | null } | null;
     };
   };
-  situations: { summary: { value: string; language: string | null }[] }[];
+  situations: { summary: RawText; description?: RawText }[];
 };
 
 const CALL_FIELDS = `
+      date
       aimedDepartureTime
       expectedDepartureTime
       realtime
@@ -50,7 +60,7 @@ const CALL_FIELDS = `
         id
         line { publicCode transportMode presentation { colour textColour } }
       }
-      situations { summary { value language } }`;
+      situations { summary { value language } description { value language } }`;
 
 // One side of the street: ask the quays, not the whole stop.
 const QUAY_QUERY = `query ($ids: [String]!, $n: Int!) {
@@ -90,19 +100,26 @@ export function parseCalls(calls: RawCall[], hidden: string[] = []): Departure[]
       expected: new Date(c.expectedDepartureTime),
       realtime: c.realtime,
       cancelled: c.cancellation,
+      journeyId: c.serviceJourney.id,
+      date: c.date ?? c.aimedDepartureTime.slice(0, 10),
     }))
     .filter((d) => !hide.has(lineKey(d)));
 }
 
-function situationText(calls: RawCall[]): string[] {
-  const texts = new Set<string>();
+const norwegian = (t: RawText | undefined) =>
+  (t?.find((x) => x.language === 'nob' || x.language === 'no') ?? t?.[0])?.value?.trim() || undefined;
+
+export function situationList(calls: Pick<RawCall, 'situations'>[]): Situation[] {
+  const out = new Map<string, Situation>();
   for (const c of calls) {
     for (const s of c.situations) {
-      const nb = s.summary.find((x) => x.language === 'nob' || x.language === 'no') ?? s.summary[0];
-      if (nb?.value) texts.add(nb.value);
+      const summary = norwegian(s.summary);
+      if (!summary || out.has(summary)) continue;
+      const description = norwegian(s.description);
+      out.set(summary, description && description !== summary ? { summary, description } : { summary });
     }
   }
-  return [...texts];
+  return [...out.values()];
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: the two queries give different shapes, checked below.
@@ -138,6 +155,109 @@ export async function fetchDepartures(
   return {
     name,
     departures: parseCalls(calls, hidden).slice(0, count),
-    situations: situationText(calls),
+    situations: situationList(calls),
   };
+}
+
+const LAST_QUERY = `query ($id: String!, $n: Int!, $range: Int!) {
+  stopPlace(id: $id) {
+    estimatedCalls(numberOfDepartures: $n, timeRange: $range) {${CALL_FIELDS}
+    }
+  }
+}`;
+
+const LAST_QUAY_QUERY = `query ($ids: [String]!, $n: Int!, $range: Int!) {
+  quays(ids: $ids) {
+    estimatedCalls(numberOfDepartures: $n, timeRange: $range) {${CALL_FIELDS}
+    }
+  }
+}`;
+
+/** The service night ends at 04:00: the next 04:00 after now. */
+export function nightEnd(now: Date): Date {
+  const end = new Date(now);
+  end.setHours(4, 0, 0, 0);
+  if (end.getTime() <= now.getTime()) end.setDate(end.getDate() + 1);
+  return end;
+}
+
+/** The last bus (not cancelled, not hidden) before the night ends, or null when none is left. */
+export function lastDeparture(list: Departure[], end: Date): Departure | null {
+  let last: Departure | null = null;
+  for (const d of list) {
+    if (d.cancelled || d.expected.getTime() > end.getTime()) continue;
+    if (!last || d.expected.getTime() > last.expected.getTime()) last = d;
+  }
+  return last;
+}
+
+/** The last departure tonight from the stop (or its quays). */
+export async function fetchLastDeparture(
+  stopPlaceId: string,
+  now: Date,
+  { hidden = [], quayIds, signal }: Options = {},
+): Promise<Departure | null> {
+  const end = nightEnd(now);
+  const range = Math.max(60, Math.round((end.getTime() - now.getTime()) / 1000));
+  const n = 300;
+  let calls: RawCall[];
+  if (quayIds?.length) {
+    const json = await post(LAST_QUAY_QUERY, { ids: quayIds, n, range }, signal);
+    calls = (json.data?.quays ?? []).flatMap((q: { estimatedCalls: RawCall[] }) => q.estimatedCalls);
+  } else {
+    const json = await post(LAST_QUERY, { id: stopPlaceId, n, range }, signal);
+    calls = json.data?.stopPlace?.estimatedCalls ?? [];
+  }
+  return lastDeparture(parseCalls(calls, hidden), end);
+}
+
+export type TripStop = {
+  quayId: string;
+  name: string;
+  /** Arrival at the stop (the departure time for the first stop). */
+  expected: Date;
+  aimed: Date;
+  cancelled: boolean;
+};
+
+const TRIP_QUERY = `query ($id: String!, $date: Date) {
+  serviceJourney(id: $id) {
+    estimatedCalls(date: $date) {
+      quay { id name }
+      aimedArrivalTime
+      expectedArrivalTime
+      aimedDepartureTime
+      expectedDepartureTime
+      cancellation
+    }
+  }
+}`;
+
+type RawTripCall = {
+  quay: { id: string; name: string } | null;
+  aimedArrivalTime: string | null;
+  expectedArrivalTime: string | null;
+  aimedDepartureTime: string | null;
+  expectedDepartureTime: string | null;
+  cancellation: boolean;
+};
+
+export function parseTrip(calls: RawTripCall[]): TripStop[] {
+  return calls
+    .filter((c) => c.quay)
+    .map((c) => ({
+      quayId: c.quay?.id ?? '',
+      name: c.quay?.name ?? '',
+      expected: new Date((c.expectedArrivalTime ?? c.expectedDepartureTime) as string),
+      aimed: new Date((c.aimedArrivalTime ?? c.aimedDepartureTime) as string),
+      cancelled: c.cancellation,
+    }));
+}
+
+/** Every stop of one trip, with live times. */
+export async function fetchTrip(journeyId: string, date: string, signal?: AbortSignal): Promise<TripStop[]> {
+  const json = await post(TRIP_QUERY, { id: journeyId, date }, signal);
+  const calls: RawTripCall[] | undefined = json.data?.serviceJourney?.estimatedCalls;
+  if (!calls) throw new Error('Fant ikke turen');
+  return parseTrip(calls);
 }

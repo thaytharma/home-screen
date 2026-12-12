@@ -1,10 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BoardConfig } from '../config';
 import { refresh } from '../config';
-import { type Departure, fetchDepartures } from '../lib/entur';
-import { formatDeparture, rollChars, rollDirection } from '../lib/time';
+import { type Departure, fetchDepartures, fetchLastDeparture, type Situation } from '../lib/entur';
+import { formatClock, formatDeparture, rollChars, rollDirection } from '../lib/time';
 import { SKELETON_DELAY_MS, useAutoClose, useFlip, usePolling, useSkeleton } from '../hooks';
-import { isAirportBus, pinAirport, STOP_AUTO_CLOSE_MS, STOP_FULL_COUNT, splitSides } from '../lib/departures';
+import {
+  DELAY_SHOWN_MIN,
+  delayMinutes,
+  isAirportBus,
+  isLate,
+  leaveText,
+  pinAirport,
+  reach,
+  STOP_AUTO_CLOSE_MS,
+  STOP_FULL_COUNT,
+  splitSides,
+} from '../lib/departures';
+import { TripView } from './TripView';
 import { Icon } from './Icon';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
 import { CloseButton } from './CloseButton';
@@ -35,16 +47,36 @@ function useStop(board: BoardConfig, now: Date, airportBus: boolean, count: numb
     [board.stopPlaceId, count, board.quayIds, hidden],
   );
   const { data, error } = usePolling(load, refresh.departuresMs);
+  // The last bus tonight: only asked for in the evening (a longer time range), else no request.
+  const loadLast = useCallback(
+    (signal: AbortSignal) => {
+      const at = new Date();
+      return isLate(at)
+        ? fetchLastDeparture(board.stopPlaceId, at, { hidden, quayIds: board.quayIds, signal })
+        : Promise.resolve(null);
+    },
+    [board.stopPlaceId, board.quayIds, hidden],
+  );
+  const lastPoll = usePolling(loadLast, LAST_POLL_MS);
   // Drop departures that have left since the last fetch.
   const upcoming = data?.departures.filter((d) => d.expected.getTime() > now.getTime() - 30_000) ?? [];
   // On a Flybussen day the next two airport buses go first, so they never fall off the list.
   const departures = showsAirport ? pinAirport(upcoming) : upcoming;
-  return { data, error, departures, showsAirport };
+  const late = isLate(now) && lastPoll.updated !== null;
+  const last = lastPoll.data && lastPoll.data.expected.getTime() > now.getTime() - 30_000 ? lastPoll.data : null;
+  const lastText = !late ? '' : last ? `Siste avgang ${formatClock(last.expected)}` : 'Siste avgang har gått';
+  return { data, error, departures, showsAirport, lastText };
 }
+
+const LAST_POLL_MS = 5 * 60_000;
+
+/** The footer line: the last bus in the evening, then the short Ruter notices. */
+const footText = (lastText: string, situations: Situation[] = []) =>
+  [lastText, ...situations.map((x) => x.summary)].filter(Boolean).join(' · ');
 
 export function Board({ board, now, airportBus = false, onOpen, skeleton = false, onSettled }: Props) {
   // The list shows as many rows as fit on the screen (see styles.css).
-  const { data, error, departures, showsAirport } = useStop(board, now, airportBus, board.departures);
+  const { data, error, departures, showsAirport, lastText } = useStop(board, now, airportBus, board.departures);
   const settled = Boolean(data || error);
   useEffect(() => {
     if (settled) onSettled?.();
@@ -84,36 +116,41 @@ export function Board({ board, now, airportBus = false, onOpen, skeleton = false
       ) : (
         <>
           {data && departures.length === 0 && <p className="muted">Ingen avganger</p>}
-          <DepartureRows departures={departures} now={now} showsAirport={showsAirport} />
+          <DepartureRows
+            departures={departures}
+            now={now}
+            showsAirport={showsAirport}
+            walkMinutes={board.walkMinutes}
+          />
         </>
       )}
       {/* Always there, empty or not, so every card has the same room for rows. */}
-      <p className="card-foot situations">{data && !loading ? data.situations.join(' · ') : ''}</p>
+      <p className="card-foot situations">{data && !loading ? footText(lastText, data.situations) : ''}</p>
     </section>
   );
 }
 
-function DepartureRows({
-  departures,
-  now,
-  showsAirport,
-}: {
+type RowsProps = {
   departures: Departure[];
   now: Date;
   showsAirport: boolean;
-}) {
+  /** Walk from home: buses you cannot reach are dimmed, the next one gets "Gå om 3 min". */
+  walkMinutes?: number;
+  /** Stop view: a tap on a row opens the trip with all its stops. */
+  onTrip?: (d: Departure) => void;
+};
+
+function DepartureRows({ departures, now, showsAirport, walkMinutes, onTrip }: RowsProps) {
   const list = useRef<HTMLOListElement>(null);
   useFlip(list);
+  const { missed, next } = reach(departures, walkMinutes, now);
   return (
     <ol className="departures" ref={list}>
       {departures.map((d) => {
         const time = d.cancelled ? 'Innstilt' : formatDeparture(d.expected, now);
-        return (
-          <li
-            key={d.id}
-            data-key={d.id}
-            className={[d.cancelled ? 'cancelled' : '', showsAirport && isAirportBus(d) ? 'airport' : ''].join(' ')}
-          >
+        const delay = delayMinutes(d);
+        const cells = (
+          <>
             <span
               className={`line mode-${d.mode}`}
               style={d.colour ? { background: `#${d.colour}`, color: `#${d.textColour ?? 'FFFFFF'}` } : undefined}
@@ -124,9 +161,36 @@ function DepartureRows({
             <span className="time">
               <span>
                 {!d.realtime && !d.cancelled && <small className="planned">ca.</small>}
+                {delay >= DELAY_SHOWN_MIN && <small className="delay">+{delay}</small>}
                 <RollingText text={time} />
               </span>
+              {d.cancelled && <s className="aimed">{formatClock(d.aimed)}</s>}
+              {next?.id === d.id && <span className="aimed leave">{leaveText(next.leaveIn)}</span>}
             </span>
+          </>
+        );
+        const className = [
+          d.cancelled ? 'cancelled' : '',
+          showsAirport && isAirportBus(d) ? 'airport' : '',
+          missed.has(d.id) ? 'missed' : '',
+          next?.id === d.id ? 'next' : '',
+          onTrip ? 'trip-row' : '',
+        ].join(' ');
+        return (
+          <li key={d.id} data-key={d.id} className={className}>
+            {onTrip ? (
+              // Safari 12 ignores grid on a button, so the row layout is on the inner span.
+              <button
+                type="button"
+                className="dep-open"
+                onClick={() => onTrip(d)}
+                aria-label={`Linje ${d.line} mot ${d.destination}, ${time}. Vis stoppene`}
+              >
+                <span className="dep-row">{cells}</span>
+              </button>
+            ) : (
+              cells
+            )}
           </li>
         );
       })}
@@ -175,11 +239,14 @@ type FullProps = {
 
 /** All departures from one stop: two boards side by side, built like the main screen. */
 export function StopFull({ board, now, airportBus = false, onClose, onScooters }: FullProps) {
-  const { data, error, departures, showsAirport } = useStop(board, now, airportBus, STOP_FULL_COUNT);
+  const { data, error, departures, showsAirport, lastText } = useStop(board, now, airportBus, STOP_FULL_COUNT);
   const sides = splitSides(departures);
   const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
+  // A tapped row: its trip with every stop, in place of the boards.
+  const [trip, setTrip] = useState<Departure | null>(null);
+  const situations = data?.situations ?? [];
 
-  useAutoClose(onClose, STOP_AUTO_CLOSE_MS);
+  useAutoClose(onClose, STOP_AUTO_CLOSE_MS, trip);
 
   const head = (title: string) => (
     <>
@@ -219,27 +286,50 @@ export function StopFull({ board, now, airportBus = false, onClose, onScooters }
           <CloseButton onClick={onClose} />
         </div>
       </header>
-      <div className="boards stop-boards">
-        {phase !== 'done' &&
+      <div className={`boards stop-boards${trip ? ' trip-open' : ''}`}>
+        {trip && <TripView departure={trip} now={now} onBack={() => setTrip(null)} />}
+        {!trip &&
+          phase !== 'done' &&
           [0, 1].map((i) => (
             <SkeletonCard key={i} hold={phase === 'wait'} label={`Henter avganger fra ${board.title}`} />
           ))}
-        {phase === 'done' && sides.length === 0 && (
+        {!trip && phase === 'done' && sides.length === 0 && (
           <section className="card board">
             {head(board.title)}
             <p className="muted">{error ? 'Fikk ikke hentet avganger' : 'Ingen avganger'}</p>
             <p className="card-foot situations" />
           </section>
         )}
-        {phase === 'done' &&
+        {!trip &&
+          phase === 'done' &&
           sides.map((side) => (
             <section key={side.key} className="card board" aria-label={side.title}>
               {head(side.title)}
-              <DepartureRows departures={side.departures} now={now} showsAirport={showsAirport} />
-              <p className="card-foot situations">{data ? data.situations.join(' · ') : ''}</p>
+              <DepartureRows
+                departures={side.departures}
+                now={now}
+                showsAirport={showsAirport}
+                walkMinutes={board.walkMinutes}
+                onTrip={setTrip}
+              />
+              {/* The notices have their full text under the boards; here only the last bus. */}
+              <p className="card-foot situations">{lastText}</p>
             </section>
           ))}
       </div>
+      {!trip && situations.length > 0 && (
+        <section className="card notices" aria-label="Meldinger fra Ruter">
+          {situations.map((x) => (
+            <div key={x.summary} className="notice">
+              <Icon name="siren" className="notice-icon" />
+              <p>
+                <strong>{x.summary}</strong>
+                {x.description && <span>{x.description}</span>}
+              </p>
+            </div>
+          ))}
+        </section>
+      )}
       <p className="credit">Avganger fra Entur</p>
     </section>
   );
