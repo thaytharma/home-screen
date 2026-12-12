@@ -86,15 +86,25 @@ jobs:
             )
           }
 
+          failed=0
           while :; do
             if [ "$(newer_run)" != "0" ]; then
               echo "A newer run took over."
               exit 0
             fi
-            # A failed fetch or push does not stop the loop: the next round tries again.
+            # One failed fetch or push does not stop the loop: the next round tries again.
+            # Three in a row fail the run, so GitHub sends an email. No next run is started
+            # then: the schedule starts a new loop, and its failure always sends the email
+            # (a run started by this workflow's token emails nobody).
             if node --import ./scripts/ts-resolve.mjs scripts/fetch-calendar.ts && publish; then
               echo "Published at $(date -u +%H:%M)."
+              failed=0
             else
+              failed=$((failed + 1))
+              if [ "$failed" -ge 3 ]; then
+                echo "::error title=Calendar failed::Three rounds in a row failed."
+                exit 1
+              fi
               echo "::warning title=Calendar round failed::Trying again in 5 minutes."
             fi
             if [ $(( $(date +%s) + 300 )) -ge "$stop_at" ]; then
