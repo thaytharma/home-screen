@@ -20,6 +20,8 @@
   --shadow: rgba(0, 0, 0, 0.45);
   --overlay: rgba(14, 19, 26, 0.9);
   --card-glass: rgba(20, 26, 34, 0.85);
+  /* The card colour, fully clear: Safari 12 fades to transparent black through grey. */
+  --card-0: rgba(20, 26, 34, 0);
   --card-deep: #11161d;
   --line-strong: #2a3440;
   --text-hover: #d5dbe2;
@@ -1094,6 +1096,7 @@ html.light {
   --shadow: rgba(20, 30, 45, 0.18);
   --overlay: rgba(225, 230, 235, 0.94);
   --card-glass: rgba(225, 230, 235, 0.86);
+  --card-0: rgba(225, 230, 235, 0);
   --card-deep: #d8dee4;
   --line-strong: #bec6cf;
   --text-hover: #3a4552;
@@ -4771,4 +4774,30 @@ span.place-map {
 /* The Safari 12 gap fallback adds a top margin to every overlay child; not here. */
 .no-flex-gap .overlay > .calendar-foot {
   margin-top: calc(-1 * var(--gap));
+}
+
+/* Day list scrolled down: a soft fade from the card colour and a thin line under the heading,
+   so the rows going under it read as scrolled, not cut off. */
+.agenda .card-head {
+  position: relative;
+  z-index: 1;
+}
+
+.agenda .card-head::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: -16px;
+  left: -16px;
+  height: 18px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(var(--card), var(--card-0));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.agenda.scrolled .card-head::after {
+  opacity: 1;
 }

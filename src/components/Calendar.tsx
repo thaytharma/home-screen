@@ -216,13 +216,18 @@ export function Calendar({
   // takes over once its own heading has scrolled under the head.
   const scroller = useRef<HTMLDivElement>(null);
   const [topDay, setTopDay] = useState(selected);
+  // Scrolled down: the heading gets a soft edge, so rows do not look cut under it.
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     setTopDay(selected);
+    setScrolled(false);
     if (scroller.current) scroller.current.scrollTop = 0;
   }, [selected]);
   const onAgendaScroll = () => {
     const box = scroller.current;
     if (!box) return;
+    setScrolled(box.scrollTop > 2);
+    if (!ahead.length) return;
     const top = box.getBoundingClientRect().top;
     let day = selected;
     for (const h of Array.from(box.querySelectorAll<HTMLElement>('.agenda-day'))) {
@@ -451,7 +456,7 @@ export function Calendar({
           )}
           {/* The day, built like a departure board: a time badge, the title, the end time. */}
           <section
-            className="card board agenda"
+            className={`card board agenda${scrolled ? ' scrolled' : ''}`}
             hidden={Boolean(inlineEvent) || query !== null || Boolean(editing)}
             aria-label={heading ?? dayTitle.format(asDate(selected))}
           >
@@ -473,7 +478,7 @@ export function Calendar({
             {phase === 'done' && error && error !== NOT_SET_UP && !data && (
               <p className="stale">Fikk ikke hentet kalenderen.</p>
             )}
-            <div className="agenda-scroll" ref={scroller} onScroll={ahead.length ? onAgendaScroll : undefined}>
+            <div className="agenda-scroll" ref={scroller} onScroll={onAgendaScroll}>
               <HolidayLine day={selected} />
               {phase === 'done' && data && dayEvents.length === 0 && <p className="muted">Ingen avtaler</p>}
               <ol className="departures events" ref={list}>
