@@ -373,6 +373,13 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
     'dumbbell',
     'Trening',
   ],
+  // Films: a cinema in the title or place (after training: "SATS Colosseum" is the gym),
+  // or a film we watch at home. Before medicine: ODEON is in "Vitaminveien".
+  [
+    /kino\b|\bodeon\b|\bcolosseum\b(?!.*\b(roma?|rome|italia|italy)\b)|\bfilm(en)?\b|knives out|wake up dead man|\bjailer\b/i,
+    'clapperboard',
+    'Film',
+  ],
   // Forms and deadlines, before baby: "Frist barnehageplass-søknad" is paperwork.
   [
     /skattekort|skatteetaten|strømavtale|forsikring|sykemeld|dokumentasjon|printe|overføre feriedager|\b(avslutte|frist|registrere|søknad|pass|nav|visa)\b/i,
@@ -397,7 +404,7 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/massasje|massaje|massage|osteopat|kiropraktor|naprapat/i, 'hand-heart', 'Massasje'],
   [/frisør|hårinstitutt|hårklipp|\bklipp|\bhåret\b|barber|\bshave\b|skjegg/i, 'scissors', 'Frisør'],
   [/negler|voksing|microneedling|beauty|vipper|hudpleie|\bprp\b/i, 'sparkles', 'Velvære'],
-  [/vitamin|medisin|minox|tablett|\bpille|biotin|melatonin|lipitor|medskrin|apotek/i, 'pill', 'Medisin'],
+  [/\bvitamin|medisin|minox|tablett|\bpille|biotin|melatonin|lipitor|medskrin|apotek/i, 'pill', 'Medisin'],
   [/drikke (mye )?vann/i, 'glass-water', 'Vann'],
   // Flybussen is a bus and Flytoget a train, so those come before the plane.
   [/\bflybuss|\bbuss(en)?\b/i, 'bus', 'Buss'],
@@ -442,7 +449,7 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/møte\b|intervju|samtale|\bcall\b|workshop|siste jobbdag/i, 'briefcase', 'Møte'],
   [/hjemmekontor|\b(kontor|kontoret|jobb|office|dnb|ndc oslo)\b|s&i days|gathering/i, 'building', 'Kontoret'],
   [
-    /konsert|karpe|julemarked|pre-sales?|billett|\bticket|stand ?up|teater|\bkino\b|forestilling|musikal|festival|tusenfryd/i,
+    /konsert|karpe|julemarked|pre-sales?|billett|\bticket|stand ?up|teater|forestilling|musikal|festival|tusenfryd/i,
     'ticket',
     'Billetter',
   ],
@@ -467,7 +474,7 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/\bhenter?\b/i, 'package', 'Hente'],
   // Series to watch.
   [
-    /^\s*se\s|\bfilm(en)?\b|squid game|\bsilo\b|\bspillet\b|laste ned|forræder|netflix|\bhbo\b|\bserie(n)?\b/i,
+    /^\s*se\s|squid game|black mirror|severance|the last of us|\bsilo\b|\bspillet\b|laste ned|forræder|netflix|\bhbo\b|\bserie(n)?\b/i,
     'tv',
     'TV',
   ],

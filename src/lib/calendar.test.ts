@@ -218,6 +218,17 @@ describe('mapPlace', () => {
 describe('eventIcon', () => {
   const icon = (title: string, location?: string) => eventIcon({ title, location })?.icon ?? null;
 
+  it('knows films: a cinema in the title or place, or a film at home', () => {
+    expect(icon('Kino')).toBe('clapperboard');
+    expect(icon('En film', 'ODEON Oslo\nVitaminveien 27, 0485 Oslo')).toBe('clapperboard');
+    expect(icon('Noe', 'Nfkino Ringen')).toBe('clapperboard');
+    expect(icon('Noe', 'Colosseum\nFridtjof Nansens vei 8')).toBe('clapperboard');
+    expect(icon('Se filmen')).toBe('clapperboard');
+    expect(icon('HIIT Circuit', 'SATS Colosseum')).toBe('dumbbell');
+    expect(icon('Colosseum i Roma')).toBe(null);
+    expect(icon('Vitamin D')).toBe('pill');
+  });
+
   it('finds the kind of event in the title or the place', () => {
     expect(icon('Devika sin bursdag')).toBe('cake');
     expect(icon('Hente pakke')).toBe('package');
@@ -377,7 +388,8 @@ describe('eventIcon', () => {
     expect(icon('T&G: Preppe vinduer')).toBe('wrench');
     expect(icon('T&G: Montere kommode')).toBe('wrench');
     expect(icon('T&G: Withu sin reception')).toBe('party-popper');
-    expect(icon('T&G: Se Jailer del 1')).toBe('tv');
+    expect(icon('T&G: Se Jailer del 1')).toBe('clapperboard');
+    expect(icon('T&G: Black Mirror')).toBe('tv');
     expect(icon('Thay: Kry - Timeavtale')).toBe('stethoscope');
     expect(icon('T: Legetime')).toBe('stethoscope');
     // The full-name tag is removed before matching too.
