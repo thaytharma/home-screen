@@ -18,6 +18,7 @@ import {
 import { parseIcs } from '../src/lib/ics.ts';
 import {
   type Movie,
+  MATCH_VERSION,
   type MovieCache,
   MOVIES_URL,
   movieKey,
@@ -258,11 +259,12 @@ async function addMovies() {
     const pin = pinnedFilm(e.notes);
     const k = pin ? JSON.stringify(pin) : movieKey(query, year);
     const known = cache[k];
-    const stale = known && !known.movie && now.getTime() - Date.parse(known.checked) > MISS_RETRY_MS;
+    const stale =
+      known && !known.movie && (known.v !== MATCH_VERSION || now.getTime() - Date.parse(known.checked) > MISS_RETRY_MS);
     if ((!known || stale) && looked < MOVIE_LOOKUPS) {
       looked++;
       try {
-        cache[k] = { movie: await lookUpMovie(e, query, year), checked: now.toISOString() };
+        cache[k] = { movie: await lookUpMovie(e, query, year), checked: now.toISOString(), v: MATCH_VERSION };
       } catch (err) {
         console.warn(`::warning title=Film details skipped::${(err as Error).message}`);
         break;

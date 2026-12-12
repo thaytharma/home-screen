@@ -20,6 +20,8 @@ describe('movieQuery', () => {
     expect(movieQuery('Kino: Testfilm')).toBe('Testfilm');
     expect(movieQuery('Testfilm @ Kinoen')).toBe('Testfilm');
     expect(movieQuery('Testfilm på kino')).toBe('Testfilm');
+    expect(movieQuery('Kino')).toBe('');
+    expect(movieQuery('Film')).toBe('');
   });
 });
 
@@ -30,6 +32,8 @@ describe('queryVariants', () => {
       'Stille Sted day one',
       'A Stille Sted day 1',
       'The Stille Sted day 1',
+      'A Stille Sted day one',
+      'The Stille Sted day one',
     ]);
     expect(queryVariants('The Film')).toEqual(['The Film']);
   });
@@ -51,6 +55,8 @@ describe('pickMovie', () => {
     const list = [r(1, 'Testfilm', '1999-05-01'), r(2, 'Testfilm', '2025-04-10'), r(3, 'Testfilm', '2031-01-01')];
     expect(pickMovie(list, 'Testfilm', 2025)?.id).toBe(2);
     expect(pickMovie(list, 'Testfilm', 2010)?.id).toBe(1);
+    // Not a film that came out the year after.
+    expect(pickMovie([r(9, 'Testfilm', '2024-02-01')], 'Testfilm', 2023)).toBeNull();
   });
 
   it('allows a longer official name only for a new film', () => {

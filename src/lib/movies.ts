@@ -40,15 +40,17 @@ export function movieQuery(title: string): string {
     .replace(/\s+med\s+\S.*$/i, '')
     .replace(/\s+del\s+\d+$/i, '')
     .replace(/\s*[:\-–]\s*$/, '');
+  // A bare "Kino" or "Film" names no film.
+  if (/^(kino|kinoen|film|filmen|odeon|colosseum)$/i.test(t.trim())) return '';
   return t.trim();
 }
 
 /** Other ways to write the name, for when the first search finds nothing: "day 1" is "Day One". */
 export function queryVariants(query: string): string[] {
-  const out = [query];
   const words = query.replace(/\b\d\b/g, (d) => NUMBER_WORDS[Number(d)]);
-  if (words !== query) out.push(words);
-  if (!/^(the|a|an)\s/i.test(query)) out.push(`A ${query}`, `The ${query}`);
+  const bases = words === query ? [query] : [query, words];
+  const out = [...bases];
+  if (!/^(the|a|an)\s/i.test(query)) for (const b of bases) out.push(`A ${b}`, `The ${b}`);
   return out;
 }
 
@@ -78,7 +80,7 @@ const plain = (s = '') =>
 
 /**
  * The film we most likely saw: the same name (or one name inside the other), out
- * by the event (at most a year after it), the newest such film first. With no
+ * by the year of the event, the newest such film first. With no
  * close name, nothing: a wrong film is worse than none.
  */
 export function pickMovie(results: TmdbResult[], query: string, eventYear: number): TmdbResult | null {
@@ -87,7 +89,7 @@ export function pickMovie(results: TmdbResult[], query: string, eventYear: numbe
   const yearOf = (r: TmdbResult) => Number((r.release_date ?? '').slice(0, 4)) || null;
   const fits = (r: TmdbResult) => {
     const y = yearOf(r);
-    return y !== null && y <= eventYear + 1;
+    return y !== null && y <= eventYear;
   };
   const names = (r: TmdbResult) => [plain(r.title), plain(r.original_title)];
   const byYear = (a: TmdbResult, b: TmdbResult) => (yearOf(b) ?? 0) - (yearOf(a) ?? 0);
@@ -104,7 +106,10 @@ export function pickMovie(results: TmdbResult[], query: string, eventYear: numbe
 
 /** The sealed lookup cache the calendar job keeps next to the calendar, so it asks TMDB once per film. */
 export const MOVIES_URL = 'https://raw.githubusercontent.com/thaytharma/home-screen/calendar/movies.enc.json';
-export type MovieCache = Record<string, { movie: Movie | null; checked: string }>;
+export type MovieCache = Record<string, { movie: Movie | null; checked: string; v?: number }>;
+
+/** Raise when the matching changes: the misses are then looked up again at once. */
+export const MATCH_VERSION = 2;
 
 /** The cache key: the film name and the year of the event. */
 export const movieKey = (query: string, year: number) => `${query.toLowerCase()}|${year}`;
