@@ -2,6 +2,7 @@
 // User-Agent that MET asks for, so the Origin header identifies the site.
 // The complete set, for the UV index (compact has no UV).
 import type { IconName } from './icons';
+import { readItem, writeItem } from './storage';
 
 const ENDPOINT = 'https://api.met.no/weatherapi/locationforecast/2.0/complete';
 
@@ -135,8 +136,43 @@ function abortable<T>(p: Promise<T>, signal?: AbortSignal): Promise<T> {
   });
 }
 
+export type SeenDay = { date: string; min: number; max: number };
+
+/**
+ * MET starts at the current hour, so the hours of today that are gone are not in the file and
+ * "I dag" shows only the rest of the day. Keep the lowest and highest of today that we saw, and
+ * join them with the forecast. A new day starts again.
+ */
+export function withSeenToday(
+  f: Forecast,
+  seen: SeenDay | null,
+  now: Date,
+): { forecast: Forecast; seen: SeenDay | null } {
+  const today = day.format(now);
+  const fresh = f.days.find((d) => d.date === today);
+  if (!fresh) return { forecast: f, seen: seen?.date === today ? seen : null };
+  const old = seen?.date === today ? seen : null;
+  const min = Math.min(fresh.min, f.now.temperature, old?.min ?? Number.POSITIVE_INFINITY);
+  const max = Math.max(fresh.max, f.now.temperature, old?.max ?? Number.NEGATIVE_INFINITY);
+  return {
+    forecast: { ...f, days: f.days.map((d) => (d === fresh ? { ...d, min, max } : d)) },
+    seen: { date: today, min, max },
+  };
+}
+
 export async function fetchForecast(lat: number, lon: number, signal?: AbortSignal): Promise<Forecast> {
-  return parseForecast(await forecastSteps(lat, lon, signal), new Date(), 10);
+  const now = new Date();
+  const parsed = parseForecast(await forecastSteps(lat, lon, signal), now, 10);
+  const key = `weather-today:${lat.toFixed(2)},${lon.toFixed(2)}`;
+  let seen: SeenDay | null = null;
+  try {
+    seen = JSON.parse(readItem(key) ?? 'null');
+  } catch {
+    seen = null;
+  }
+  const result = withSeenToday(parsed, seen, now);
+  if (result.seen) writeItem(key, JSON.stringify(result.seen));
+  return result.forecast;
 }
 
 /** MET gives about 9 days. Past events and all-day events get no forecast. */

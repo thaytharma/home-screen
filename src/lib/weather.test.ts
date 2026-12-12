@@ -4,6 +4,7 @@ import {
   wantsEventWeather,
   daySummary,
   parseForecast,
+  withSeenToday,
   parseNowcast,
   precipitationNow,
   precipitationText,
@@ -49,6 +50,32 @@ describe('parseForecast', () => {
       ['2026-12-10', 2, 4],
       ['2026-12-11', -5, -1],
     ]);
+  });
+});
+
+describe('withSeenToday', () => {
+  const now = new Date('2026-12-10T15:30:00Z');
+  const f = parseForecast(
+    [step('2026-12-10T15:00:00Z', -3), step('2026-12-10T16:00:00Z', -3), step('2026-12-11T11:00:00Z', 1, false)],
+    now,
+  );
+
+  it('joins the hours seen earlier today with the forecast', () => {
+    const r = withSeenToday(f, { date: '2026-12-10', min: -6, max: 1 }, now);
+    expect([r.forecast.days[0].min, r.forecast.days[0].max]).toEqual([-6, 1]);
+    expect(r.forecast.days[1].min).toBe(1);
+    expect(r.seen).toEqual({ date: '2026-12-10', min: -6, max: 1 });
+  });
+
+  it('starts again on a new day', () => {
+    const r = withSeenToday(f, { date: '2026-12-09', min: -10, max: 5 }, now);
+    expect([r.forecast.days[0].min, r.forecast.days[0].max]).toEqual([-3, -3]);
+    expect(r.seen).toEqual({ date: '2026-12-10', min: -3, max: -3 });
+  });
+
+  it('keeps the seen values when nothing new comes', () => {
+    const r = withSeenToday(f, null, now);
+    expect(r.seen).toEqual({ date: '2026-12-10', min: -3, max: -3 });
   });
 });
 
