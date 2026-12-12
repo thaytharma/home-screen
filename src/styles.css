@@ -1902,6 +1902,77 @@ html.light {
   }
 }
 
+/* Stacked week: one card with the whole week. The open event, the form or search take its
+   place (the week card is hidden then), so there is one row. */
+.calendar-body.week-full {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.week-full .week-list > li {
+  flex: 1 0 auto;
+}
+
+.week-day.full {
+  align-items: flex-start;
+  cursor: default;
+}
+
+/* The date: a plain button that opens the day; the weekday hangs above it as before. */
+.week-day.full .week-date {
+  margin-top: 1.1em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.week-day.full .week-events {
+  overflow: visible;
+}
+
+/* Each event is its own button, with the soft hover tint of the agenda rows. */
+.week-open {
+  width: calc(100% + 12px);
+  min-height: 2em;
+  margin: 0 -6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease;
+}
+
+.week-none {
+  min-height: 2em;
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .week-day.full:hover {
+    background: none;
+  }
+
+  .week-day.full.selected:hover {
+    background: var(--line);
+  }
+
+  .week-open:hover {
+    background: var(--tint-3);
+  }
+}
+
+.month-nav .add-event {
+  margin-left: 6px;
+}
+
 /* Day view (stacked layouts only): the top card is only its head, the day list gets the rest. */
 .calendar-body.day-mode {
   grid-template-rows: auto minmax(0, 1fr);

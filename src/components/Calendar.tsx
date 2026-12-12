@@ -123,6 +123,9 @@ export function Calendar({
   // the day list is always there, so a saved day view shows the week.
   const stacked = useMedia('(orientation: portrait), (max-width: 599px)');
   const mode: CalendarMode = savedMode === 'day' && !stacked ? 'week' : savedMode;
+  // Stacked week: the whole week fills the view, with every event; a tap opens the event
+  // in place of the week, and its back arrow comes back to the week.
+  const weekFull = stacked && mode === 'week';
   const [week, setWeek] = useState(() => weekStart(selected));
   const { data, error } = calendar;
   const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
@@ -295,6 +298,11 @@ export function Calendar({
         : mode === 'year'
           ? year
           : `${monthName.format(asDate(`${month}-01`))} ${month.slice(0, 4)}`;
+  const openDay = (key: string) => {
+    pick(key);
+    setMode('day');
+    rememberCalendarMode('day');
+  };
   const openMonth = (key: string) => {
     setMode('month');
     rememberCalendarMode('month');
@@ -328,8 +336,12 @@ export function Calendar({
           </div>
         </header>
 
-        <div className={`calendar-body${mode === 'day' ? ' day-mode' : ''}`}>
-          <section className={`month mode-${mode}`} aria-label={title}>
+        <div className={`calendar-body${mode === 'day' ? ' day-mode' : ''}${weekFull ? ' week-full' : ''}`}>
+          <section
+            className={`month mode-${mode}`}
+            aria-label={title}
+            hidden={weekFull && (Boolean(inlineEvent) || query !== null || Boolean(editing))}
+          >
             <div className="month-head">
               {mode === 'day' ? (
                 <CalendarTitle
@@ -373,6 +385,11 @@ export function Calendar({
                 <button type="button" className="pill icon" onClick={() => step(1)} aria-label={`Neste ${unit}`}>
                   ›
                 </button>
+                {weekFull && data && (
+                  <button type="button" className="pill round add-event" onClick={() => setEditing('new')}>
+                    <Icon name="plus" label="Ny avtale" />
+                  </button>
+                )}
               </div>
             </div>
             {mode === 'day' ? null : mode === 'year' && stats ? (
@@ -389,6 +406,12 @@ export function Calendar({
                     selected={key === selected}
                     now={now}
                     onPick={() => pick(key)}
+                    full={weekFull}
+                    onDay={() => openDay(key)}
+                    onOpen={(id) => {
+                      pick(key);
+                      onOpenEvent(key, id);
+                    }}
                   />
                 ))}
               </ol>
@@ -488,7 +511,7 @@ export function Calendar({
           {/* The day, built like a departure board: a time badge, the title, the end time. */}
           <section
             className={`card board agenda${scrolled ? ' scrolled' : ''}`}
-            hidden={Boolean(inlineEvent) || query !== null || Boolean(editing)}
+            hidden={weekFull || Boolean(inlineEvent) || query !== null || Boolean(editing)}
             aria-label={heading ?? dayTitle.format(asDate(selected))}
           >
             <header className="card-head">
@@ -850,11 +873,66 @@ type WeekDayProps = {
   selected: boolean;
   now: Date;
   onPick: () => void;
+  /** The whole week fills the view: every event, each its own button. */
+  full?: boolean;
+  /** Full: the date opens the day view. */
+  onDay?: () => void;
+  /** Full: an event opens its details. */
+  onOpen?: (id: string) => void;
 };
 
 // One day of the week view: the date on the left, the first events (time and title) on the right.
-function WeekDay({ day, weekday, events, today, selected, now, onPick }: WeekDayProps) {
+function WeekDay({ day, weekday, events, today, selected, now, onPick, full, onDay, onOpen }: WeekDayProps) {
   const holiday = holidayOn(day);
+  if (full) {
+    return (
+      <li>
+        <div
+          className={[
+            'week-day full',
+            today ? 'today' : '',
+            selected ? 'selected' : '',
+            holiday?.red ? 'red' : '',
+          ].join(' ')}
+        >
+          <button
+            type="button"
+            className="week-date"
+            aria-label={`Vis ${dayTitle.format(asDate(day))}`}
+            onClick={onDay}
+          >
+            <span className="week-weekday">{weekday}</span>
+            <span className="day-number">{Number(day.slice(8))}</span>
+          </button>
+          <span className="week-events">
+            {holiday && (
+              <span className={`week-event week-holiday${holiday.red ? ' red' : ''}`}>
+                <Icon name={holiday.icon} className="week-icon" />
+                <span className="week-title">{holiday.name}</span>
+              </span>
+            )}
+            {events.map((e) => {
+              const { who, title } = whoOf(e.title);
+              const { badge } = rowTimes(e, day);
+              return (
+                <button
+                  type="button"
+                  key={e.id}
+                  className={`week-event week-open who-${who ?? 'other'}${isMaybe(e.title) ? ' maybe' : ''}${isPast(e, now) ? ' past' : ''}`}
+                  onClick={() => onOpen?.(e.id)}
+                >
+                  <span className="week-time">{badge === 'Dag' ? 'Hele dagen' : badge}</span>
+                  <EventIcon event={e} className="week-icon" />
+                  <span className="week-title">{title}</span>
+                </button>
+              );
+            })}
+            {!holiday && events.length === 0 && <span className="week-event week-none">Ingen avtaler</span>}
+          </span>
+        </div>
+      </li>
+    );
+  }
   // The holiday name takes one of the rows.
   const shown = events.slice(0, holiday ? WEEK_ROW_EVENTS - 1 : WEEK_ROW_EVENTS);
   const more = events.length - shown.length;
