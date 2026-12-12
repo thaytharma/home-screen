@@ -206,6 +206,13 @@ describe('mapPlace', () => {
     expect(mapPlace({ title: 'NOR: Norge - Italia', location: 'Ullevaal' })).toBe('Ullevaal');
     expect(mapPlace({ title: 'Legetime', location: 'Bislett' })).toBe('Bislett');
   });
+
+  it('gives no map place for home', () => {
+    for (const location of ['Hjem', ' hjemme ', 'Home', 'Hjem\nOslo'])
+      expect(mapPlace({ title: 'Middag', location })).toBeUndefined();
+    expect(mapPlace({ title: 'Lege', location: 'Ullevål sykehus' })).toBe('Ullevål sykehus');
+    expect(mapPlace({ title: 'Kino', location: 'Hjemmekino Majorstuen' })).toBe('Hjemmekino Majorstuen');
+  });
 });
 
 describe('eventIcon', () => {

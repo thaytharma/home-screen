@@ -649,8 +649,13 @@ export const CALENDAR_AUTO_CLOSE_MS = 2 * 60_000;
 export type Fact = { label: string; value: string };
 
 /** The place to show on a map. Man Utd matches have none: the stadium map adds nothing there. */
+/** "Hjem" or "Hjemme" as the whole place: not an address, so a map can only be wrong. */
+export function isHomePlace(location: string | undefined): boolean {
+  return !!location && /^\s*(hjem|hjemme|home)\s*$/i.test(location.split('\n')[0]);
+}
+
 export function mapPlace(e: Pick<CalendarEvent, 'title' | 'location'>): string | undefined {
-  return whoOf(e.title).who === 'mu' ? undefined : e.location;
+  return whoOf(e.title).who === 'mu' || isHomePlace(e.location) ? undefined : e.location;
 }
 
 /** Every detail the calendar app has, as label and text. Empty ones are left out. */

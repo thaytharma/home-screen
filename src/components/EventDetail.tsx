@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { useEventWeather, useJourney, useNow, usePlace } from '../hooks';
-import { ATTENDEE_STATUS, type CalendarEvent, eventFacts, isMaybe, mapPlace, WHO_LABEL, whoOf } from '../lib/calendar';
+import {
+  ATTENDEE_STATUS,
+  type CalendarEvent,
+  eventFacts,
+  isHomePlace,
+  isMaybe,
+  mapPlace,
+  WHO_LABEL,
+  whoOf,
+} from '../lib/calendar';
 import { type Journey, leaveIn } from '../lib/journey';
 import { mapsUrl, type Point, placeLines } from '../lib/places';
 import { formatClock } from '../lib/time';
@@ -39,7 +48,11 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
   // A match shows the full match view; the plain notes only when ESPN gives nothing.
   const [matchFailed, setMatchFailed] = useState(false);
   const showMatch = !!event.match && !matchFailed;
-  if (!location && event.location) facts.splice(1, 0, { label: 'Sted', value: placeLines(event.location)[0] });
+  if (!location && event.location)
+    facts.splice(1, 0, {
+      label: 'Sted',
+      value: isHomePlace(event.location) ? 'Hjemme' : placeLines(event.location)[0],
+    });
   const details = (
     <>
       {(weather || journey) && (

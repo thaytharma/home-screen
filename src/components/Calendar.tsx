@@ -36,6 +36,7 @@ import {
   fetchPast,
   pastNow,
   isMaybe,
+  isHomePlace,
   mapPlace,
   isPast,
   monthGrid,
@@ -778,7 +779,13 @@ function EventRow({ event: e, day, past, onOpen }: RowProps) {
   // Man Utd matches show the competition, not the stadium and its map.
   const place = mapPlace(e);
   const { point } = usePlace({ ...e, location: place, geo: place ? e.geo : undefined });
-  const sub = e.trip ? tripDayText(e, day) : place ? placeName(place) : e.categories?.join(', ');
+  const sub = e.trip
+    ? tripDayText(e, day)
+    : place
+      ? placeName(place)
+      : isHomePlace(e.location)
+        ? 'Hjemme'
+        : e.categories?.join(', ');
   const content = (
     <>
       <span className="line when-badge" title={who ? WHO_LABEL[who] : undefined}>
