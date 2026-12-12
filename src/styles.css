@@ -67,6 +67,13 @@
   pointer-events: none;
 }
 
+/* No double-tap zoom: a wall screen is tapped, never zoomed. Safari 12 honours
+   manipulation; the viewport meta covers the home-screen app. */
+html,
+body {
+  touch-action: manipulation;
+}
+
 body {
   margin: 0;
   min-height: var(--screen-h);
