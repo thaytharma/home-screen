@@ -2321,8 +2321,14 @@ a.place-map {
 }
 
 @media (hover: hover) {
+  /* A soft tint and an underlined link, not a heavy block. */
   .event-address:hover {
-    background: var(--line);
+    background: var(--tint-3);
+  }
+
+  .event-address:hover .event-maps {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   a.place-map:hover .place-open {
@@ -2468,9 +2474,12 @@ span.place-map {
 /* The place is a link to Google Maps. */
 .event-address {
   display: block;
-  margin: -8px -8px 0;
-  padding: 8px;
-  border-radius: 10px;
+  /* The padding gives the hover tint room around the text; the negative margin keeps the
+     text in line with the rest of the panel. */
+  margin: -10px -12px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  transition: background-color 0.15s ease;
   color: inherit;
   text-decoration: none;
   touch-action: manipulation;
@@ -3106,7 +3115,10 @@ span.place-map {
 .event-panel-body {
   flex: 1;
   min-height: 0;
-  margin-top: 14px;
+  /* Room at the sides for the address hover tint, which the scroll box would clip;
+     the negative margin keeps the content where it was. */
+  margin: 14px -12px 0;
+  padding: 0 12px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
