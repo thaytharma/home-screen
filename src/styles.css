@@ -588,6 +588,14 @@ ul {
   .login {
     justify-content: flex-end;
   }
+
+  /* The photo is taller than the screen and moved up, so the faces sit above the card. */
+  .login-backdrop img {
+    position: relative;
+    top: -32%;
+    height: 135%;
+    object-position: 50% 0;
+  }
 }
 
 @media (orientation: landscape) and (min-width: 700px) {
