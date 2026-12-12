@@ -3,6 +3,7 @@ import type { CalendarEvent } from './lib/calendar';
 import { fetchJourney, type Journey, wantsJourney } from './lib/journey';
 import { locate, type MapMove, type Point } from './lib/places';
 import { keepSame } from './lib/keepSame';
+import { livePending, onPending, type Pending, readPending } from './lib/calendarEdit';
 import { applyTheme, currentTheme, subscribeTheme, type Theme } from './lib/theme';
 import { fetchTripPages, savedTripPages, type TripPage } from './lib/trips';
 import { fetchEventWeather, type WeatherPoint, wantsEventWeather } from './lib/weather';
@@ -12,6 +13,20 @@ import { fetchEventWeather, type WeatherPoint, wantsEventWeather } from './lib/w
  * so the clock turns with the device clock, not up to a step late. Safari pauses timers in the
  * background and while the iPad sleeps, so the time also updates at once when the page shows again.
  */
+/** The local calendar changes the feed (made at `updated`) does not have yet. */
+export function usePending(updated: string | undefined): Pending[] {
+  const [list, setList] = useState(readPending);
+  useEffect(() => onPending(() => setList(readPending())), []);
+  // Each minute: old changes drop out on their own.
+  const minute = Math.floor(useNow(60_000).getTime() / 60_000);
+  const [live, setLive] = useState<Pending[]>([]);
+  useEffect(() => {
+    const next = livePending(list, updated, minute * 60_000 + 59_999);
+    setLive((prev) => (prev.length === next.length && prev.every((p, i) => p === next[i]) ? prev : next));
+  }, [list, updated, minute]);
+  return live;
+}
+
 export function useNow(intervalMs = 10_000): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {

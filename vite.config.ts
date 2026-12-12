@@ -96,7 +96,11 @@ export default defineConfig(({ command, mode }) => ({
     strictPort: true,
     open: '/hjem/',
     // The trip list lives on the live site (built by personal-trips).
-    proxy: { '/trips/trips.json': { target: 'https://tharmapalan.com', changeOrigin: true } },
+    proxy: {
+      '/trips/trips.json': { target: 'https://tharmapalan.com', changeOrigin: true },
+      // Calendar edits go to the live function (thay-web functions/calendar.js).
+      '/api/calendar': { target: 'https://tharmapalan.com', changeOrigin: true },
+    },
   },
   test: {
     globals: true,

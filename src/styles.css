@@ -4494,3 +4494,185 @@ span.place-map {
   right: -4px;
   left: -4px;
 }
+
+/* Calendar edit: the + in the day card, the pencil in the event, and the form in place of the day list. */
+.agenda .card-head .add-event {
+  flex: none;
+  margin-left: auto;
+}
+
+.edit-event {
+  flex: none;
+}
+
+.event-panel-head .edit-event {
+  margin-left: auto;
+}
+
+.overlay-actions .edit-event {
+  margin-right: 8px;
+}
+
+.no-flex-gap .overlay-actions > * + * {
+  margin-left: 8px;
+}
+
+.form-body {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 2px 8px;
+}
+
+.form-body > * + * {
+  margin-top: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.field > span:not(.sr-only) {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+}
+
+.field textarea {
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--muted);
+  outline: none;
+}
+
+/* Date and time on one line: the date grows, the time keeps its width. */
+.field-row {
+  display: flex;
+  align-items: flex-end;
+}
+
+.field-row > * + * {
+  margin-left: 10px;
+}
+
+.field.time {
+  flex: none;
+  width: 7.5em;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 0 10px 0 0;
+  accent-color: var(--text);
+}
+
+.form-who button {
+  min-height: 36px;
+}
+
+.form-error {
+  margin: 12px 0 0;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.form-note {
+  margin: 0 0 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tint-3);
+}
+
+.form-note a {
+  color: var(--thay);
+  font-weight: 600;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.form-actions > * + * {
+  margin-left: 8px;
+}
+
+.form-space {
+  flex: 1;
+}
+
+.form-actions .pill {
+  font-size: 1rem;
+}
+
+.pill.primary {
+  background: var(--text);
+  color: var(--bg);
+}
+
+@media (hover: hover) {
+  .pill.primary:hover:not(:disabled) {
+    background: var(--text);
+    opacity: 0.85;
+  }
+}
+
+.pill.danger {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 12px;
+  color: var(--red);
+}
+
+.pill.danger .icon {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 6px;
+}
+
+.pill.danger.armed {
+  background: var(--red);
+  color: #fff;
+}
+
+.pill:disabled {
+  opacity: 0.6;
+}
+
+.form-hint {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}

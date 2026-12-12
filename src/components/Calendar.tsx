@@ -7,6 +7,7 @@ import {
   useFlip,
   useMedia,
   useNow,
+  usePending,
   usePlace,
   useTripPages,
   useSkeleton,
@@ -21,6 +22,8 @@ import { type Memory, memoriesOn, yearsAgoText } from '../lib/memories';
 import { tripDayText, untilText } from '../lib/trips';
 import { allWithTrips, countsIndex, daysIndex, peopleIndex } from '../lib/calendarIndex';
 import { EventDetail } from './EventDetail';
+import { EventForm } from './EventForm';
+import { canEdit, withPending } from '../lib/calendarEdit';
 import { EventIcon } from './EventIcon';
 import { Icon } from './Icon';
 import { MapSkeleton, PlaceMap } from './PlaceMap';
@@ -31,7 +34,6 @@ import {
   type CalendarData,
   type CalendarEvent,
   dayKey,
-  eventsByDay,
   filterEvents,
   fetchPast,
   pastNow,
@@ -42,7 +44,6 @@ import {
   monthGrid,
   NOT_SET_UP,
   type Person,
-  peopleByDay,
   rangeText,
   shiftMonth,
   span,
@@ -158,7 +159,13 @@ export function Calendar({
   // Each trip (leg out to leg home) shows as one all-day event over its days.
   // The trip pages on tharmapalan.com/trips give the trips their name and link.
   const tripPages = useTripPages();
-  const withTrips = allWithTrips(past, data?.events ?? NO_EVENTS, tripPages);
+  // Own changes show at once, until the calendar job has them (lib/calendarEdit.ts).
+  const pending = usePending(data?.updated);
+  const recent = useMemo(() => withPending(data?.events ?? NO_EVENTS, pending), [data?.events, pending]);
+  const older = useMemo(() => withPending(past, pending, false), [past, pending]);
+  const withTrips = allWithTrips(older, recent, tripPages);
+  // The edit form, in place of the day list: a new event, or the open one.
+  const [editing, setEditing] = useState<'new' | CalendarEvent | null>(null);
   const events = useMemo(() => filterEvents(withTrips, only, sub), [withTrips, only, sub]);
   const people = peopleIndex(events);
   const byDay = daysIndex(events);
@@ -265,7 +272,7 @@ export function Calendar({
 
   return (
     <>
-      <section className="overlay calendar page" hidden={Boolean(eventId) && !wide} aria-label="Kalender">
+      <section className="overlay calendar page" hidden={Boolean(eventId) && !wide && !editing} aria-label="Kalender">
         <h1 className="sr-only">Kalender</h1>
         <header className="overlay-head">
           {/* The time as the title, like the main screen, with today's date under it.
@@ -393,8 +400,26 @@ export function Calendar({
             )}
           </section>
 
-          {inlineEvent && (
+          {editing && (
+            <EventForm
+              key={editing === 'new' ? 'new' : editing.id}
+              event={editing === 'new' ? undefined : editing}
+              day={selected}
+              onCancel={() => setEditing(null)}
+              onDone={(saved) => {
+                setEditing(null);
+                if (!saved) onCloseEvent(selected);
+                else {
+                  const first = span(saved)[0];
+                  if (first !== selected) pick(first);
+                  if (editing !== 'new') onOpenEvent(first, saved.id);
+                }
+              }}
+            />
+          )}
+          {inlineEvent && !editing && (
             <EventDetail
+              onEdit={canEdit(inlineEvent) ? () => setEditing(inlineEvent) : undefined}
               key={inlineEvent.id}
               event={inlineEvent}
               when={whenText(inlineEvent, selected, heading)}
@@ -404,7 +429,7 @@ export function Calendar({
               home={home}
             />
           )}
-          {query !== null && !inlineEvent && (
+          {query !== null && !inlineEvent && !editing && (
             <SearchPanel
               query={query}
               hits={hits}
@@ -427,12 +452,17 @@ export function Calendar({
           {/* The day, built like a departure board: a time badge, the title, the end time. */}
           <section
             className="card board agenda"
-            hidden={Boolean(inlineEvent) || query !== null}
+            hidden={Boolean(inlineEvent) || query !== null || Boolean(editing)}
             aria-label={heading ?? dayTitle.format(asDate(selected))}
           >
             <header className="card-head">
               <h2>{headWord ?? capitalFirst(dayTitle.format(asDate(headDay)))}</h2>
               {headWord && <span className="walk">{capitalFirst(dayTitle.format(asDate(headDay)))}</span>}
+              {data && (
+                <button type="button" className="pill round add-event" onClick={() => setEditing('new')}>
+                  <Icon name="plus" label="Ny avtale" />
+                </button>
+              )}
             </header>
             {phase !== 'done' && (
               <SkeletonRows count={6} badge="time" label="Henter kalenderen" hold={phase === 'wait'} />
@@ -487,8 +517,9 @@ export function Calendar({
           </section>
         </div>
       </section>
-      {opened && !wide && (
+      {opened && !wide && !editing && (
         <EventDetail
+          onEdit={canEdit(opened) ? () => setEditing(opened) : undefined}
           event={opened}
           when={whenText(opened, selected, heading)}
           onClose={() => onCloseEvent(selected)}

@@ -33,10 +33,12 @@ type Props = {
   inline?: boolean;
   /** Home, for the trip to the event. */
   home?: Point;
+  /** Opens the edit form; none for events that cannot be changed (football, trips). */
+  onEdit?: () => void;
 };
 
 /** One event: the details, and with a place a big map. The map and the place open Google Maps. */
-export function EventDetail({ event, when, onClose, onHome, inline = false, home }: Props) {
+export function EventDetail({ event, when, onClose, onHome, inline = false, home, onEdit }: Props) {
   const { who, title } = whoOf(event.title);
   // Man Utd matches get no map: the stadium only shows as a detail.
   const location = mapPlace(event) ?? '';
@@ -124,6 +126,12 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
     </a>
   );
 
+  const editButton = onEdit && (
+    <button type="button" className="pill round edit-event" onClick={onEdit}>
+      <Icon name="pencil" label="Endre avtalen" />
+    </button>
+  );
+
   if (inline) {
     return (
       <section className={`card event-panel who-${who ?? 'other'}`} aria-label={title}>
@@ -138,6 +146,7 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
             </h2>
             {subtitle}
           </div>
+          {editButton}
         </header>
         <div className="event-panel-body">
           {location &&
@@ -174,7 +183,10 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
           </h1>
           {subtitle}
         </div>
-        <CloseButton onClick={onClose} />
+        <div className="overlay-actions">
+          {editButton}
+          <CloseButton onClick={onClose} />
+        </div>
       </header>
       {location ? (
         <div className="event-detail-body">
