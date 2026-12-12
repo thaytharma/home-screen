@@ -35,11 +35,11 @@ describe('year stats', () => {
     expect(s.heat.has('2025-12-31')).toBe(false);
   });
 
-  it('lists trips, the busiest month, people and places', () => {
+  it('lists trips, the busiest month and people, not places', () => {
     const f = Object.fromEntries(s.facts.map((x) => [x.label, x.value]));
     expect(f.Reiser).toBe('1 (7 dager): Rom');
     expect(f['Travleste måned']).toBe('mars');
     expect(f['Per person']).toBe('Thay 2 · Thay & Gabbie 1 · Gabbie 1');
-    expect(f['Mest besøkt']).toBe('Legesenter (2)');
+    expect(f['Mest besøkt']).toBeUndefined();
   });
 });

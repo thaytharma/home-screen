@@ -1,5 +1,4 @@
 import { type CalendarEvent, span, WHO_LABEL, whoOf } from './calendar';
-import { placeName } from './places';
 
 // The year view: how busy each day was, and the year in a few numbers.
 
@@ -49,13 +48,5 @@ export function yearStats(events: CalendarEvent[], byDay: Map<string, CalendarEv
     .map((w) => `${WHO_LABEL[w]} ${own.filter((e) => whoOf(e.title).who === w).length}`)
     .join(' · ');
   facts.push({ label: 'Per person', value: people });
-  const places = new Map<string, number>();
-  for (const e of own) {
-    if (!e.location) continue;
-    const name = placeName(e.location);
-    places.set(name, (places.get(name) ?? 0) + 1);
-  }
-  const top = [...places].sort((a, b) => b[1] - a[1]).slice(0, 3);
-  if (top.length) facts.push({ label: 'Mest besøkt', value: top.map(([p, n]) => `${p} (${n})`).join(', ') });
   return { total: own.length, perMonth, heat, facts };
 }
