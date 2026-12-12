@@ -423,7 +423,7 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/\bMV (?!med\b)/, 'luggage', 'Jobbreise'],
   [/^\s*(bake|lage)\b|pepperkaker|\bcurry\b|appam/i, 'chef-hat', 'Lage mat'],
   [
-    /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|takeaway|tgtg|too good to go|\b(kfc|restaurant|pizza|sushi|taco|burger)\b/i,
+    /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|takeaway|tgtg|too good to go|\b(kfc|restaurant|pizza|sushi|taco|burger|døgnvill)\b/i,
     'utensils',
     'Mat',
   ],
@@ -461,7 +461,7 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/visning|nøkkel|nøklene|flytte|flytting|verdivurdering|overtakelse/i, 'key-round', 'Bolig'],
   [/\bbil(en)?\b|hertz|\bbolt\b|taxi|uber|leiebil/i, 'car', 'Bil'],
   [
-    /ikea|jollyroom|fargeri?rike|\b(power|hth|storo|strømmen|garderobe)\b|david andersen|kjøpe|bestille|handle|shopping|\bdress\b|boozt|\bretur\b/i,
+    /ikea|jollyroom|fargeri?rike|\b(power|hth|storo|strømmen|garderobe)\b|david andersen|kjøpe|bestille|handle|shopping|\bdress\b|boozt|\bretur\b|\b(princess|mill)\b/i,
     'shopping-bag',
     'Handle',
   ],

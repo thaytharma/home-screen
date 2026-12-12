@@ -227,6 +227,9 @@ describe('eventIcon', () => {
     expect(icon('HIIT Circuit', 'SATS Colosseum')).toBe('dumbbell');
     expect(icon('Colosseum i Roma')).toBe(null);
     expect(icon('Vitamin D')).toBe('pill');
+    expect(icon('G: Princess')).toBe('shopping-bag');
+    expect(icon('T&G: Mill')).toBe('shopping-bag');
+    expect(icon('Thay: Døgnvill')).toBe('utensils');
   });
 
   it('finds the kind of event in the title or the place', () => {
