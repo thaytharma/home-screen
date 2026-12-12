@@ -532,10 +532,9 @@ ul {
   height: 100%;
   object-fit: cover;
   object-position: 50% 20%;
-  /* Frosted: a soft blur on the photo itself (drawn once, then only moved by the zoom, so the
-     old iPad stays smooth). The zoom never goes under 1.05, so the soft edges stay outside. */
-  filter: blur(3px);
-  -webkit-filter: blur(3px);
+  /* Soft frost: only a trace of blur, so the faces stay sharp under the milky veil. */
+  filter: blur(0.4px);
+  -webkit-filter: blur(0.4px);
   /* Slow and calm: a zoom in with a small drift, then back again, 25 s each way. */
   transform-origin: 50% 35%;
   animation: login-zoom 25s ease-in-out infinite alternate;
@@ -572,7 +571,7 @@ ul {
   right: 0;
   bottom: 0;
   left: 0;
-  background: linear-gradient(rgba(200, 208, 220, 0.16), rgba(200, 208, 220, 0.16)), rgba(0, 0, 0, 0.3);
+  background: linear-gradient(rgba(220, 226, 234, 0.2), rgba(220, 226, 234, 0.2)), rgba(0, 0, 0, 0.25);
 }
 
 .login-when {
