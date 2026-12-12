@@ -1,3 +1,4 @@
+import type { Movie } from './movies';
 import type { TripPage } from './trips';
 import { formatClock } from './time';
 import type { IconName } from './icons';
@@ -27,6 +28,8 @@ export type CalendarEvent = {
   categories?: string[];
   /** A football match: ESPN's league and match id, for the match view. */
   match?: { league: string; id: string };
+  /** A film: details and cast from TMDB (lib/movies.ts). */
+  movie?: Movie;
   organizer?: string;
   /** Status: accepted, declined, tentative or needs-action. */
   attendees?: { name: string; status: string }[];

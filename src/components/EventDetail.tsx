@@ -20,6 +20,7 @@ import { MovableMap } from './MovableMap';
 import { MapSkeleton } from './PlaceMap';
 import { CloseButton } from './CloseButton';
 import { MatchView } from './MatchView';
+import { MovieView } from './MovieView';
 import { TripDetails } from './TripDetails';
 
 type Props = {
@@ -64,6 +65,7 @@ export function EventDetail({ event, when, onClose, onHome, inline = false, home
         </div>
       )}
       {event.tripPage && <TripDetails page={event.tripPage} />}
+      {event.movie && <MovieView movie={event.movie} />}
       {event.match && !matchFailed && (
         <MatchView league={event.match.league} id={event.match.id} onFail={() => setMatchFailed(true)} />
       )}

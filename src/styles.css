@@ -4850,3 +4850,167 @@ span.place-map {
 .agenda.scrolled .card-head::after {
   opacity: 1;
 }
+
+/* A film (MovieView): poster and facts side by side, the plot, then the cast in a row
+   that scrolls sideways. Margins, not gap: Safari 12 has no flex gap. */
+.movie {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.movie-head {
+  display: flex;
+  align-items: flex-start;
+}
+
+.movie-poster {
+  flex: none;
+  width: 5.75rem;
+  height: 8.6rem;
+  margin-right: 1rem;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--tint-3);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.movie-info {
+  min-width: 0;
+}
+
+.movie-info h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.movie-facts,
+.movie-rating,
+.movie-links {
+  margin: 4px 0 0;
+}
+
+.movie-facts {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.movie-rating {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+
+.movie-rating .icon {
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.35em;
+  color: #f5c518;
+  fill: #f5c518;
+}
+
+.movie-of {
+  margin-left: 0.3em;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.movie-links {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.movie-links a {
+  color: var(--thay);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.movie-links a + a {
+  margin-left: 14px;
+}
+
+/* IMDb's own yellow tag, so the link reads at a glance. */
+.movie-links .movie-imdb {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #f5c518;
+  color: #000;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.movie-overview {
+  margin: 12px 0 0;
+  line-height: 1.4;
+}
+
+.movie-cast {
+  display: flex;
+  margin: 14px -12px 0;
+  padding: 0 12px 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  list-style: none;
+}
+
+.movie-cast li {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 5.2rem;
+  text-align: center;
+}
+
+.movie-cast li + li {
+  margin-left: 10px;
+}
+
+.cast-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--tint-3);
+}
+
+.cast-photo.none {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.cast-name,
+.cast-role {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cast-name {
+  font-weight: 600;
+}
+
+.cast-role {
+  color: var(--muted);
+}
+
+.movie-credit {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+}

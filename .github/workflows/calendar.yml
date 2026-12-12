@@ -61,6 +61,7 @@ jobs:
         env:
           ICAL_URL: ${{ secrets.ICAL_URL }}
           HOME_DATA_KEY: ${{ secrets.HOME_DATA_KEY }}
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
           GH_TOKEN: ${{ github.token }}
           PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
@@ -79,8 +80,8 @@ jobs:
               git init -q -b calendar
               git config user.name "github-actions[bot]"
               git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-              # The photos file only exists when the football details ran.
-              git add calendar.enc.json calendar-past.enc.json $(ls photos.json 2>/dev/null)
+              # The photos and film files only exist when the football and film details ran.
+              git add calendar.enc.json calendar-past.enc.json $(ls photos.json movies.enc.json 2>/dev/null)
               git commit -q -m "chore: update the calendar"
               git push -q --force "$PUSH_URL" calendar
             )

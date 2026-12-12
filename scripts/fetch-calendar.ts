@@ -4,7 +4,7 @@
 // HOME_DATA_KEY are secrets: never printed.
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { type CalendarEvent, PAST_URL, type PastFile } from '../src/lib/calendar.ts';
+import { type CalendarEvent, eventIcon, PAST_URL, type PastFile, whoOf } from '../src/lib/calendar.ts';
 import {
   ESPN,
   type EspnEvent,
@@ -16,6 +16,19 @@ import {
   type Summary,
 } from '../src/lib/football.ts';
 import { parseIcs } from '../src/lib/ics.ts';
+import {
+  type Movie,
+  type MovieCache,
+  MOVIES_URL,
+  movieKey,
+  movieQuery,
+  pickMovie,
+  pinnedFilm,
+  queryVariants,
+  type TmdbResult,
+  toMovie,
+  TMDB_API,
+} from '../src/lib/movies.ts';
 import { type Photos, PHOTOS_URL, photoSearch, pickPhoto } from '../src/lib/photos.ts';
 import { isSealedFile, seal, unseal } from '../src/lib/vault.ts';
 
@@ -179,6 +192,93 @@ for (const [prefix, team] of [
 }
 await updatePhotos(footballSums);
 
+// Films (the clapperboard events): details and cast from TMDB, put on the event. The lookups
+// are kept in a sealed cache, so each film is looked up once; films not found are tried again
+// after a few days (a new film may not be on TMDB yet). No TMDB_KEY: no film details.
+const tmdbKey = process.env.TMDB_KEY?.trim();
+const MOVIE_LOOKUPS = 15;
+const MISS_RETRY_MS = 3 * 86_400_000;
+let writeMovies: MovieCache | null = null;
+
+async function tmdb<T>(path: string): Promise<T> {
+  // A v4 read token (a JWT) goes in the header; a v3 key in the query.
+  const bearer = tmdbKey?.startsWith('eyJ');
+  const sep = path.includes('?') ? '&' : '?';
+  const res = await fetch(`${TMDB_API}${path}${bearer ? '' : `${sep}api_key=${tmdbKey}`}`, {
+    headers: bearer ? { Authorization: `Bearer ${tmdbKey}` } : {},
+  });
+  if (!res.ok) throw new Error(`TMDB HTTP ${res.status}`);
+  return (await res.json()) as T;
+}
+
+async function lookUpMovie(e: CalendarEvent, query: string, year: number): Promise<Movie | null> {
+  const pin = pinnedFilm(e.notes);
+  let id: number | null = null;
+  if (pin && 'tmdb' in pin) id = pin.tmdb;
+  else if (pin) {
+    const found = await tmdb<{ movie_results?: TmdbResult[] }>(`/find/${pin.imdb}?external_source=imdb_id`);
+    id = found.movie_results?.[0]?.id ?? null;
+  } else {
+    for (const q of queryVariants(query)) {
+      const res = await tmdb<{ results?: TmdbResult[] }>(
+        `/search/movie?query=${encodeURIComponent(q)}&include_adult=false&language=en-US`,
+      );
+      const hit = pickMovie(res.results ?? [], q, year);
+      if (hit) {
+        id = hit.id;
+        break;
+      }
+    }
+  }
+  if (id === null) return null;
+  return toMovie(await tmdb(`/movie/${id}?append_to_response=credits,translations&language=en-US`));
+}
+
+async function addMovies() {
+  if (!tmdbKey) return;
+  let cache: MovieCache = {};
+  try {
+    const res = await fetch(MOVIES_URL, { cache: 'no-store' });
+    if (res.ok) {
+      const file = await res.json();
+      if (isSealedFile(file)) cache = await unseal<MovieCache>(file, key as string);
+    }
+  } catch {
+    // No cache yet, or another key: look them up again.
+  }
+  let looked = 0;
+  let found = 0;
+  let films = 0;
+  for (const e of events) {
+    if (eventIcon(e)?.icon !== 'clapperboard') continue;
+    const query = movieQuery(whoOf(e.title).title);
+    if (!query) continue;
+    films++;
+    const year = Number(e.start.slice(0, 4));
+    const pin = pinnedFilm(e.notes);
+    const k = pin ? JSON.stringify(pin) : movieKey(query, year);
+    const known = cache[k];
+    const stale = known && !known.movie && now.getTime() - Date.parse(known.checked) > MISS_RETRY_MS;
+    if ((!known || stale) && looked < MOVIE_LOOKUPS) {
+      looked++;
+      try {
+        cache[k] = { movie: await lookUpMovie(e, query, year), checked: now.toISOString() };
+      } catch (err) {
+        console.warn(`::warning title=Film details skipped::${(err as Error).message}`);
+        break;
+      }
+    }
+    const movie = cache[k]?.movie;
+    if (movie) {
+      e.movie = movie;
+      found++;
+    }
+  }
+  writeMovies = cache;
+  console.log(`Films: details for ${found} of ${films}, ${looked} looked up.`);
+}
+await addMovies();
+
 events.sort((a, b) => a.start.localeCompare(b.start));
 
 // Player photos for the match view, from TheSportsDB (free key 123, about 30
@@ -255,4 +355,5 @@ mkdirSync('out', { recursive: true });
 writeFileSync('out/calendar.enc.json', `${JSON.stringify(file)}\n`);
 writeFileSync('out/calendar-past.enc.json', `${JSON.stringify(pastSealed)}\n`);
 if (writePhotos) writeFileSync('out/photos.json', `${JSON.stringify(writePhotos)}\n`);
+if (writeMovies) writeFileSync('out/movies.enc.json', `${JSON.stringify(await seal(writeMovies, key))}\n`);
 console.log(`Sealed ${recent.length} events, and ${past.length} past events (version ${pastSealed.version}).`);
