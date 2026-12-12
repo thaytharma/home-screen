@@ -4693,3 +4693,38 @@ span.place-map {
   margin-top: 8px;
   font-size: 0.85rem;
 }
+
+/* Settings and log out under the calendar: small, muted, on the right. */
+.calendar-foot {
+  display: flex;
+  justify-content: flex-end;
+  flex: none;
+  /* The links' own tap padding gives the room, so pull them into the gap around them. */
+  margin: calc(-1 * var(--gap)) -10px calc(-1 * var(--gap) / 2);
+}
+
+.foot-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  /* The size and colour of the source line ("Avganger fra Entur"). */
+  font-size: 0.7rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .foot-link:hover {
+    color: var(--text);
+  }
+}
+
+/* The Safari 12 gap fallback adds a top margin to every overlay child; not here. */
+.no-flex-gap .overlay > .calendar-foot {
+  margin-top: calc(-1 * var(--gap));
+}

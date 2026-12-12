@@ -58,6 +58,9 @@ import {
   whoOf,
 } from '../lib/calendar';
 
+// Settings live on the main site; local dev has no copy of the page.
+const SETTINGS_HREF = import.meta.env.DEV ? 'https://tharmapalan.com/innstillinger/' : '/innstillinger/';
+
 const monthName = new Intl.DateTimeFormat('nb-NO', { month: 'long', timeZone: 'UTC' });
 const yearName = new Intl.DateTimeFormat('nb-NO', { year: 'numeric', timeZone: 'UTC' });
 const NO_EVENTS: CalendarEvent[] = [];
@@ -293,11 +296,6 @@ export function Calendar({
             >
               <Icon name="search" label="Søk i kalenderen" />
             </button>
-            {onLogout && (
-              <button type="button" className="pill subtle" onClick={onLogout}>
-                Logg ut
-              </button>
-            )}
             <CloseButton onClick={onClose} />
           </div>
         </header>
@@ -516,6 +514,17 @@ export function Calendar({
             </div>
           </section>
         </div>
+        {onLogout && (
+          // Quiet links at the bottom right, out of the way of the calendar.
+          <footer className="calendar-foot">
+            <a className="foot-link" href={SETTINGS_HREF}>
+              Innstillinger
+            </a>
+            <button type="button" className="foot-link" onClick={onLogout}>
+              Logg ut
+            </button>
+          </footer>
+        )}
       </section>
       {opened && !wide && !editing && (
         <EventDetail
