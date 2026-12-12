@@ -125,12 +125,14 @@ export function Calendar({
   const [touched, setTouched] = useState(0);
   useEffect(() => {
     const onTap = () => setTouched((n) => n + 1);
+    // Typing in the search keeps it open too. Not Escape: the restart renders at once and
+    // swaps the Escape listener of useAutoClose before that listener gets the key.
+    const onKey = (e: KeyboardEvent) => e.key !== 'Escape' && onTap();
     document.addEventListener('pointerdown', onTap);
-    // Typing in the search keeps it open too.
-    document.addEventListener('keydown', onTap);
+    document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('pointerdown', onTap);
-      document.removeEventListener('keydown', onTap);
+      document.removeEventListener('keydown', onKey);
     };
   }, []);
   useAutoClose(onClose, CALENDAR_AUTO_CLOSE_MS, touched);
