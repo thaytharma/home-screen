@@ -1,5 +1,5 @@
 import { CloseButton } from './CloseButton';
-import { type CSSProperties, type ReactNode, useRef } from 'react';
+import { type CSSProperties, memo, type ReactNode, useRef } from 'react';
 import { Icon } from './Icon';
 import { type Polled, SKELETON_DELAY_MS, useAutoClose, useFlip, useSkeleton } from '../hooks';
 import { SkeletonCard, SkeletonRows } from './Skeleton';
@@ -261,7 +261,15 @@ type PanelProps = {
 
 // The weather card on the main screen, built like a departure board: one row
 // for now, then one row per hour. Tap it for the full forecast.
-export function WeatherPanel({ weather, nowcast, now, place, onOpen, skeleton = false }: PanelProps) {
+// Memoised like the boards: a view opening over it does not render it again.
+export const WeatherPanel = memo(function WeatherPanel({
+  weather,
+  nowcast,
+  now,
+  place,
+  onOpen,
+  skeleton = false,
+}: PanelProps) {
   const { data, error } = weather;
   const nc = nowcast.data;
   const list = useRef<HTMLOListElement>(null);
@@ -353,7 +361,7 @@ export function WeatherPanel({ weather, nowcast, now, place, onOpen, skeleton = 
       </p>
     </section>
   );
-}
+});
 
 // The weather as a line icon, in a fixed-width slot so the words line up.
 function SymbolIcon({ symbol }: { symbol: string | null }) {

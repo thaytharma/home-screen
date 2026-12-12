@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { particles } from '../lib/precipitation';
 import type { PrecipitationNow } from '../lib/weather';
 
 /** A quiet rain or snow layer behind the boards, only while it falls now. */
-export function Precipitation({ now }: { now: PrecipitationNow | null }) {
+export const Precipitation = memo(function Precipitation({ now }: { now: PrecipitationNow | null }) {
   const kind = now?.kind;
   const level = now?.level;
   const list = useMemo(() => (kind && level ? particles(kind, level) : []), [kind, level]);
@@ -26,4 +26,4 @@ export function Precipitation({ now }: { now: PrecipitationNow | null }) {
       ))}
     </div>
   );
-}
+});

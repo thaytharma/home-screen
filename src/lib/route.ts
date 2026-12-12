@@ -165,6 +165,8 @@ export function useRoute() {
   /** Back to the main screen: back over all our steps, so the browser's Back stays in line. */
   const home = useCallback(() => {
     const depth = ownDepth();
+    // Show the main screen at once; history.go is async and slow on old iPads.
+    setRoute({ view: 'home' });
     if (depth > 0) window.history.go(-depth);
     else {
       window.history.replaceState(null, '', routePath({ view: 'home' }));
@@ -174,8 +176,10 @@ export function useRoute() {
 
   /** One step back (an event back to its calendar), or to `fallback` when we did not open it. */
   const back = useCallback((fallback: Route) => {
-    if (ownDepth() > 1) window.history.back();
-    else {
+    if (ownDepth() > 1) {
+      setRoute(fallback);
+      window.history.back();
+    } else {
       window.history.replaceState(window.history.state, '', routePath(fallback));
       setRoute(fallback);
     }

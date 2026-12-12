@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BoardConfig } from '../config';
 import { refresh } from '../config';
 import { type Departure, fetchDepartures, fetchLastDeparture, type Situation } from '../lib/entur';
@@ -74,7 +74,15 @@ const LAST_POLL_MS = 5 * 60_000;
 const footText = (lastText: string, situations: Situation[] = []) =>
   [lastText, ...situations.map((x) => x.summary)].filter(Boolean).join(' · ');
 
-export function Board({ board, now, airportBus = false, onOpen, skeleton = false, onSettled }: Props) {
+// Memoised: opening or closing a view renders the app again, but the cards behind it need not.
+export const Board = memo(function Board({
+  board,
+  now,
+  airportBus = false,
+  onOpen,
+  skeleton = false,
+  onSettled,
+}: Props) {
   // The list shows as many rows as fit on the screen (see styles.css).
   const { data, error, departures, showsAirport, lastText } = useStop(board, now, airportBus, board.departures);
   const settled = Boolean(data || error);
@@ -128,7 +136,7 @@ export function Board({ board, now, airportBus = false, onOpen, skeleton = false
       <p className="card-foot situations">{data && !loading ? footText(lastText, data.situations) : ''}</p>
     </section>
   );
-}
+});
 
 type RowsProps = {
   departures: Departure[];

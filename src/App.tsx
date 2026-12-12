@@ -39,9 +39,10 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
   // The calendar decides when the Flybussen lines show on the boards.
   const loadCalendar = useCallback((signal: AbortSignal) => fetchCalendar(dataKey, signal), [dataKey]);
   const calendar = usePolling(loadCalendar, refresh.calendarMs);
-  const airportBus = airportBusActive(calendar.data?.events ?? [], now);
+  const events = calendar.data?.events;
+  const airportBus = useMemo(() => airportBusActive(events ?? [], now), [events, now]);
   // Match day for Man Utd or Norway: a bouncing football next to the clock.
-  const teams = matchDay(calendar.data?.events ?? [], now);
+  const teams = useMemo(() => matchDay(events ?? [], now), [events, now]);
   const teamNames = { mu: 'Manchester United', nor: 'Herrelandslaget' };
   // Get the older events ready in the background, so the calendar opens with them.
   const pastInfo = calendar.data?.past;
@@ -90,6 +91,19 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
     (title: string) => setSettledBoards((s) => (s.includes(title) ? s : [...s, title])),
     [],
   );
+  // Stable handlers, so the memoised cards do not render again when a view opens or closes.
+  const boardHandlers = useMemo(
+    () =>
+      new Map(
+        config.boards.map((b) => [
+          b.title,
+          { open: () => go({ view: 'stop', stop: slug(b.title) }), settled: () => boardSettled(b.title) },
+        ]),
+      ),
+    [config.boards, go, boardSettled],
+  );
+  const openWeather = useCallback(() => go({ view: 'weather' }), [go]);
+  const rain = useMemo(() => (nowcast.data ? precipitationNow(nowcast.data, now) : null), [nowcast.data, now]);
   const weatherSettled = Boolean(weather.data || weather.error) && Boolean(nowcast.data || nowcast.error);
   const allSettled = weatherSettled && config.boards.every((b) => settledBoards.includes(b.title));
   const skeleton = useSkeleton(!allSettled, { maxMs: SKELETON_MAX_MS }) !== 'done';
@@ -138,7 +152,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
             </div>
           </div>
         </header>
-        <Precipitation now={nowcast.data ? precipitationNow(nowcast.data, now) : null} />
+        <Precipitation now={rain} />
         <div className="boards">
           {config.boards.map((b) => (
             <Board
@@ -146,9 +160,9 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
               board={b}
               now={now}
               airportBus={airportBus}
-              onOpen={() => go({ view: 'stop', stop: slug(b.title) })}
+              onOpen={boardHandlers.get(b.title)?.open}
               skeleton={skeleton}
-              onSettled={() => boardSettled(b.title)}
+              onSettled={boardHandlers.get(b.title)?.settled}
             />
           ))}
           <WeatherPanel
@@ -156,7 +170,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
             nowcast={nowcast}
             now={now}
             place={config.home.name}
-            onOpen={() => go({ view: 'weather' })}
+            onOpen={openWeather}
             skeleton={skeleton}
           />
         </div>
