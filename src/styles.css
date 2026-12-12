@@ -1065,9 +1065,11 @@ html.light .legend-x {
 
 html.light {
   --login-frost: rgba(255, 255, 255, 0.32);
-  --bg: #eef1f5;
-  --card: #ffffff;
-  --line: #e1e6ec;
+  /* Soft grey, not white: the wall iPad stays bright all day, so the page is toned down
+     about as much as the night cover dims it, but without a grey film over the colours. */
+  --bg: #cfd5dc;
+  --card: #e1e6eb;
+  --line: #cbd2da;
   --text: #121821;
   --muted: #5d6976;
   --warn: #b26a00;
@@ -1078,16 +1080,16 @@ html.light {
   --tint-4: rgba(15, 25, 40, 0.08);
   --tint-5: rgba(15, 25, 40, 0.16);
   --shadow: rgba(20, 30, 45, 0.18);
-  --overlay: rgba(255, 255, 255, 0.94);
-  --card-glass: rgba(255, 255, 255, 0.86);
-  --card-deep: #f4f6f9;
-  --line-strong: #d3dae2;
+  --overlay: rgba(225, 230, 235, 0.94);
+  --card-glass: rgba(225, 230, 235, 0.86);
+  --card-deep: #d8dee4;
+  --line-strong: #bec6cf;
   --text-hover: #3a4552;
   --red: #d93636;
-  --map-bg: #e6e9ed;
-  --tile-filter: none;
-  --bg-fade: rgba(238, 241, 245, 0.55);
-  --bg-fade-0: rgba(238, 241, 245, 0);
+  --map-bg: #d6dbe0;
+  --tile-filter: brightness(0.9);
+  --bg-fade: rgba(207, 213, 220, 0.55);
+  --bg-fade-0: rgba(207, 213, 220, 0);
   --rain: rgba(60, 110, 170, 0.75);
   --rain-0: rgba(60, 110, 170, 0);
   --flake: #9fb2c6;

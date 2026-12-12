@@ -13,7 +13,7 @@ export function themeAt(now: Date): Theme {
 }
 
 // The status bar and browser chrome follow the page background.
-const THEME_COLOR: Record<Theme, string> = { light: '#eef1f5', dark: '#0b0f14' };
+const THEME_COLOR: Record<Theme, string> = { light: '#cfd5dc', dark: '#0b0f14' };
 
 // One timer for the whole page, however many maps ask: it runs only while someone listens.
 let current: Theme = themeAt(new Date());
