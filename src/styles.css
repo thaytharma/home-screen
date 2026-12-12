@@ -1004,7 +1004,15 @@ ul {
 .overlay-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+
+/* Round actions sit as close as the filter chips: only the 6px gap, no own margins. */
+.overlay-actions .close-button,
+.overlay-actions .search-button,
+.overlay-actions .edit-event {
+  margin-left: 0;
+  margin-right: 0;
 }
 
 /* Calendar title: the clock, with today's date under it. */
@@ -1018,10 +1026,6 @@ ul {
 .calendar-date {
   color: var(--muted);
   font-size: max(0.85rem, min(1.5vw, 1.05rem));
-}
-
-.overlay-actions .legend {
-  margin-right: 8px;
 }
 
 .pill {
@@ -1998,7 +2002,7 @@ html.light {
 }
 
 .no-flex-gap .overlay-actions > * + * {
-  margin-left: 8px;
+  margin-left: 6px;
 }
 
 .no-flex-gap .calendar-when > * + * {
@@ -2007,6 +2011,11 @@ html.light {
 
 .no-flex-gap .legend > * {
   margin: 0 6px 4px 0;
+}
+
+/* In the header the last chip's right margin would double the gap before the round buttons. */
+.no-flex-gap .overlay-actions .legend {
+  margin-right: -6px;
 }
 
 /* The label is a bare text node, so the space goes on the dot or the X before it. */
@@ -4640,12 +4649,8 @@ span.place-map {
   margin: -9px -6px 0 auto;
 }
 
-.overlay-actions .edit-event {
-  margin-right: 8px;
-}
-
 .no-flex-gap .overlay-actions > * + * {
-  margin-left: 8px;
+  margin-left: 6px;
 }
 
 .form-body {
