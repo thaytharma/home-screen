@@ -227,7 +227,7 @@ const MODE_LABEL: Record<string, string> = {
   coach: 'Buss',
 };
 
-/** When to leave home: one line, with the rides as line badges like the bus boards. The walks are in the total time. */
+/** When to leave home: a board row with the leave time, the arrival and the rides as line badges. */
 function JourneyBlock({ journey }: { journey: Journey }) {
   const now = useNow(30_000);
   const late = journey.leave.getTime() <= now.getTime();
@@ -235,12 +235,18 @@ function JourneyBlock({ journey }: { journey: Journey }) {
   const rides = journey.legs.filter((l) => l.mode !== 'foot');
   return (
     <div className={`event-plan-row journey${late ? ' late' : ''}`}>
-      <Icon name={rides.length ? 'bus' : 'footprints'} className="event-plan-icon" />
-      <p className="journey-head">
-        <span className="journey-leave">Dra {formatClock(journey.leave)}</span>
-        {left && <span className="journey-in">{left}</span>}
-        <span className="muted">fram {formatClock(journey.arrive)}</span>
-      </p>
+      <span className="plan-tile">
+        <Icon name={rides.length ? 'bus' : 'footprints'} />
+      </span>
+      <span className="plan-text">
+        <span className="plan-main">
+          Dra {formatClock(journey.leave)}
+          {left && <span className="journey-in">{left}</span>}
+        </span>
+        <span className="plan-sub">
+          Fram {formatClock(journey.arrive)} · {journey.minutes} min
+        </span>
+      </span>
       {rides.length > 0 ? (
         <ol className="journey-legs" aria-label="Reisen">
           {rides.map((l, i) => (
@@ -253,12 +259,12 @@ function JourneyBlock({ journey }: { journey: Journey }) {
               >
                 {l.line ?? MODE_LABEL[l.mode] ?? l.mode}
               </span>
-              <span className="journey-stop">fra {l.from}</span>
+              <span className="journey-stop">{l.from}</span>
             </li>
           ))}
         </ol>
       ) : (
-        <span className="journey-legs muted">Gå {journey.minutes} min</span>
+        <span className="journey-walk">Gå hele veien</span>
       )}
     </div>
   );
@@ -275,10 +281,15 @@ function EventWeather({ point }: { point: WeatherPoint }) {
     point.wind >= WINDY_MS ? `${windName(point.wind).toLowerCase()} ${Math.round(point.wind)} m/s` : null,
   ].filter(Boolean);
   return (
-    <p className="event-plan-row event-weather">
-      {icon && <Icon name={icon} className="event-plan-icon" />}
-      <span className="event-weather-temp">{temp(point.temperature)}</span>
-      <span className="muted">{parts.join(' · ')}</span>
-    </p>
+    <div className="event-plan-row event-weather">
+      <span className="plan-tile">{icon && <Icon name={icon} />}</span>
+      <span className="plan-text">
+        <span className="plan-main">
+          <span className="event-weather-temp">{temp(point.temperature)}</span>
+          {word && <span className="event-weather-word">{word}</span>}
+        </span>
+        <span className="plan-sub">{[`Kl. ${formatClock(point.time)}`, ...parts.slice(1)].join(' · ')}</span>
+      </span>
+    </div>
   );
 }
