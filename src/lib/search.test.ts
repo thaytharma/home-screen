@@ -35,6 +35,11 @@ describe('search', () => {
     expect(searchEvents(events, 'g', today)).toEqual([]);
   });
 
+  it('shows a football feed without its tag when that filter is on', () => {
+    expect(searchEvents(events, 'arsenal', today)).toHaveLength(0);
+    expect(searchEvents(events, 'arsenal', today, ['mu'])).toHaveLength(1);
+  });
+
   it('puts coming events first, then the newest past', () => {
     expect(searchEvents(events, 'tannlege', today).map((h) => h.day)).toEqual([
       '2027-01-10',

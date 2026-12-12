@@ -4239,6 +4239,34 @@ span.place-map {
   outline: none;
 }
 
+/* The filter chips under the search field: the same chips as the top bar, moved here
+   while the search is open, so the filter that applies sits next to the results. */
+.search-filters {
+  flex: none;
+  margin: 2px 0 10px;
+}
+
+/* Also on phones, where the top bar has no room for the chips. */
+.search-filters .legend {
+  display: flex;
+}
+
+.no-flex-gap .search-filters .legend > * {
+  margin: 0 6px 4px 0;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--thay);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
 /* Date | icon | title: the date badge is wider than a time. */
 .search-panel .event-row {
   grid-template-columns: 6.6em 1.3em minmax(0, 1fr);

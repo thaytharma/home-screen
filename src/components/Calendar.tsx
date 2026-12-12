@@ -1,5 +1,5 @@
 import { CloseButton } from './CloseButton';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   type Polled,
   SKELETON_DELAY_MS,
@@ -139,6 +139,7 @@ export function Calendar({
     setOnly((o) => (o === p ? null : p));
     setSub(null);
   };
+  const pickSub = (s: SubFilter) => setSub((o) => (o === s ? null : s));
   // The older events come from their own file, cached per version. The recent
   // ones show at once; the past fills in when it is ready.
   const pastInfo = data?.past;
@@ -163,9 +164,13 @@ export function Calendar({
   const byDay = daysIndex(events);
   const eventsOn = (key: string) => byDay.get(key) ?? NO_EVENTS;
   const counts = countsIndex(withTrips);
-  // Search, in place of the day list. It looks in all events, not only the filtered ones.
+  // Search, in place of the day list. It uses the same filter as the calendar, and the
+  // filter chips move into the search panel, so what you see is what is searched.
   const [query, setQuery] = useState<string | null>(null);
-  const hits = useMemo(() => (query ? searchEvents(withTrips, query, today) : []), [withTrips, query, today]);
+  const hits = useMemo(
+    () => (query ? searchEvents(events, query, today, sub === 'mu' || sub === 'nor' ? [sub] : []) : []),
+    [events, query, today, sub],
+  );
   const memories = memoriesOn(selected, (key) => byDay.get(key) ?? NO_EVENTS, counts);
   const weeks = useMemo(() => monthGrid(month), [month]);
   const dayEvents = eventsOn(selected);
@@ -272,33 +277,7 @@ export function Calendar({
             <span className="calendar-date">{capitalFirst(todayTitle.format(now))}</span>
           </button>
           <div className="overlay-actions">
-            <div className="legend" role="group" aria-label="Vis bare">
-              {PEOPLE.map((w) => (
-                <button
-                  type="button"
-                  key={w}
-                  className={`who-${w}${only && only !== w ? ' off' : ''}`}
-                  aria-pressed={only === w}
-                  onClick={() => pickPerson(w)}
-                >
-                  {only === w ? <Icon name="x" className="legend-x" /> : <i aria-hidden />}
-                  {WHO_LABEL[w]}
-                </button>
-              ))}
-              {only &&
-                SUB_FILTERS[only].map((s) => (
-                  <button
-                    type="button"
-                    key={s}
-                    className={`sub who-${s === 'sats' ? 'gabbie' : s}${sub && sub !== s ? ' off' : ''}`}
-                    aria-pressed={sub === s}
-                    onClick={() => setSub((o) => (o === s ? null : s))}
-                  >
-                    {sub === s ? <Icon name="x" className="legend-x" /> : <i aria-hidden />}
-                    {SUB_LABEL[s]}
-                  </button>
-                ))}
-            </div>
+            {query === null && <FilterChips only={only} sub={sub} onPerson={pickPerson} onSub={pickSub} />}
             <button
               type="button"
               className="pill round search-button"
@@ -430,6 +409,12 @@ export function Calendar({
               query={query}
               hits={hits}
               searched={past.length > 0 || !pastInfo}
+              filters={<FilterChips only={only} sub={sub} onPerson={pickPerson} onSub={pickSub} />}
+              filtered={only !== null}
+              onClearFilter={() => {
+                setOnly(null);
+                setSub(null);
+              }}
               onQuery={setQuery}
               onOpen={(day, id) => {
                 setQuery(null);
@@ -538,10 +523,64 @@ type SearchProps = {
   onQuery: (q: string) => void;
   onOpen: (day: string, id: string) => void;
   onClose: () => void;
+  filters: ReactNode;
+  filtered: boolean;
+  onClearFilter: () => void;
 };
 
-/** The search: a field, then the hits as board rows (date | icon | title and place). */
-function SearchPanel({ query, hits, searched, onQuery, onOpen, onClose }: SearchProps) {
+type ChipsProps = {
+  only: Person | null;
+  sub: SubFilter | null;
+  onPerson: (p: Person) => void;
+  onSub: (s: SubFilter) => void;
+};
+
+/** The filter chips: a person, then that person's narrower filters. One state, shown in the
+    top bar, or in the search panel while it is open. */
+function FilterChips({ only, sub, onPerson, onSub }: ChipsProps) {
+  return (
+    <div className="legend" role="group" aria-label="Vis bare">
+      {PEOPLE.map((w) => (
+        <button
+          type="button"
+          key={w}
+          className={`who-${w}${only && only !== w ? ' off' : ''}`}
+          aria-pressed={only === w}
+          onClick={() => onPerson(w)}
+        >
+          {only === w ? <Icon name="x" className="legend-x" /> : <i aria-hidden />}
+          {WHO_LABEL[w]}
+        </button>
+      ))}
+      {only &&
+        SUB_FILTERS[only].map((s) => (
+          <button
+            type="button"
+            key={s}
+            className={`sub who-${s === 'sats' ? 'gabbie' : s}${sub && sub !== s ? ' off' : ''}`}
+            aria-pressed={sub === s}
+            onClick={() => onSub(s)}
+          >
+            {sub === s ? <Icon name="x" className="legend-x" /> : <i aria-hidden />}
+            {SUB_LABEL[s]}
+          </button>
+        ))}
+    </div>
+  );
+}
+
+/** The search: a field, the filter chips, then the hits as board rows (date | icon | title and place). */
+function SearchPanel({
+  query,
+  hits,
+  searched,
+  filters,
+  filtered,
+  onClearFilter,
+  onQuery,
+  onOpen,
+  onClose,
+}: SearchProps) {
   return (
     <section className="card board agenda search-panel" aria-label="Søk">
       <header className="card-head">
@@ -549,8 +588,8 @@ function SearchPanel({ query, hits, searched, onQuery, onOpen, onClose }: Search
           type="search"
           className="search-input"
           value={query}
-          placeholder="Søk i alle avtaler"
-          aria-label="Søk i alle avtaler"
+          placeholder={filtered ? 'Søk i avtalene som vises' : 'Søk i alle avtaler'}
+          aria-label={filtered ? 'Søk i avtalene som vises' : 'Søk i alle avtaler'}
           // biome-ignore lint/a11y/noAutofocus: the field is what the user just opened
           autoFocus
           enterKeyHint="search"
@@ -567,9 +606,20 @@ function SearchPanel({ query, hits, searched, onQuery, onOpen, onClose }: Search
           <Icon name="x" label="Lukk søket" />
         </button>
       </header>
+      <div className="search-filters">{filters}</div>
       <div className="agenda-scroll">
         {query.trim().length >= 2 && hits.length === 0 && (
-          <p className="muted">{searched ? 'Fant ingen avtaler' : 'Søker …'}</p>
+          <p className="muted">
+            {searched ? 'Fant ingen avtaler' : 'Søker …'}
+            {searched && filtered && (
+              <>
+                {' '}
+                <button type="button" className="link-button" onClick={onClearFilter}>
+                  Søk i alle
+                </button>
+              </>
+            )}
+          </p>
         )}
         <ol className="departures events search-hits">
           {hits.map(({ event: e, day }) => {
