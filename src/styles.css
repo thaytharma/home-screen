@@ -4252,6 +4252,16 @@ span.place-map {
   color: var(--bg);
 }
 
+/* Open search: the hover keeps the dark fill and the light icon (the plain pill hover
+   gave a light fill under a light icon), only a little softer. */
+@media (hover: hover) {
+  .search-button[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--text);
+    color: var(--bg);
+    opacity: 0.85;
+  }
+}
+
 .search-panel .card-head .pill.round {
   flex: none;
   margin-left: 8px;
