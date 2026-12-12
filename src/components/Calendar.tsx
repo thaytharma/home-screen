@@ -93,7 +93,7 @@ type Props = {
   onOpenEvent: (day: string, id: string) => void;
   onCloseEvent: (day: string) => void;
   onClose: () => void;
-  /** Only in local dev. In prod, log out on the shared login page (/login?logout=1). */
+  /** Logs out of all the apps (clears the shared keys); shows the Innstillinger and Logg ut links. */
   onLogout?: () => void;
   /** Home, for the trip to an event. */
   home?: Point;

@@ -182,7 +182,7 @@ function Dashboard({ config, dataKey, onLogout }: DashboardProps) {
           onOpenEvent={openEvent}
           onCloseEvent={closeEvent}
           onClose={home}
-          onLogout={import.meta.env.DEV ? onLogout : undefined}
+          onLogout={onLogout}
           home={config.home}
         />
       )}
