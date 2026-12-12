@@ -28,9 +28,16 @@ export function EventForm({ event, day, onDone, onCancel }: Props) {
     setForm((f) => ({ ...f, ...patch }));
     setError('');
   };
-  const signedIn = canSignIn();
+  // No sign-in on this device (or it ran out): the form is read-only until the user logs in again.
+  const [loginLost, setLoginLost] = useState(false);
+  const locked = loginLost || !canSignIn();
+  const failed = (e: unknown) => {
+    if (e instanceof Error && e.message === 'login') setLoginLost(true);
+    else setError(editErrorText(e));
+  };
 
   const save = async () => {
+    if (locked) return;
     const input = formInput(form);
     if (typeof input === 'string') {
       setError(input);
@@ -42,13 +49,13 @@ export function EventForm({ event, day, onDone, onCancel }: Props) {
     try {
       onDone(event ? await updateEvent(event, input) : await createEvent(input));
     } catch (e) {
-      setError(editErrorText(e));
+      failed(e);
       setBusy(null);
     }
   };
 
   const remove = async () => {
-    if (!event) return;
+    if (!event || locked) return;
     if (!confirmDelete) {
       setConfirmDelete(true);
       return;
@@ -58,7 +65,7 @@ export function EventForm({ event, day, onDone, onCancel }: Props) {
       await deleteEvent(event);
       onDone(null);
     } catch (e) {
-      setError(editErrorText(e));
+      failed(e);
       setBusy(null);
       setConfirmDelete(false);
     }
@@ -92,78 +99,89 @@ export function EventForm({ event, day, onDone, onCancel }: Props) {
           save();
         }}
       >
-        {!signedIn && (
-          <p className="form-note">
-            Logg inn på nytt på denne enheten for å endre kalenderen. <a href={`${LOGIN_HREF}&logout=1`}>Logg inn</a>
-          </p>
+        {locked && (
+          <div className="form-lock" role="status">
+            <span className="form-lock-icon" aria-hidden="true">
+              <Icon name="lock" />
+            </span>
+            <span className="form-lock-text">
+              <strong>Logg inn for å endre</strong>
+              <span>Denne enheten må logge inn på nytt før du kan lagre eller slette.</span>
+            </span>
+            <a className="pill primary" href={`${LOGIN_HREF}&logout=1`}>
+              Logg inn
+            </a>
+          </div>
         )}
-        <div className="legend form-who" role="group" aria-label="Hvem">
-          {WHO.map((w) => (
-            <button
-              type="button"
-              key={w}
-              className={`who-${w}${form.who && form.who !== w ? ' off' : ''}`}
-              aria-pressed={form.who === w}
-              onClick={() => set({ who: w })}
-            >
-              <i aria-hidden />
-              {WHO_LABEL[w]}
-            </button>
-          ))}
-        </div>
-        <label className="field">
-          <span>Tittel</span>
-          <input
-            value={form.title}
-            onChange={(e) => set({ title: e.target.value })}
-            maxLength={200}
-            enterKeyHint="done"
-            // biome-ignore lint/a11y/noAutofocus: a new event starts with its title
-            autoFocus={!event}
-          />
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={form.allDay} onChange={(e) => set({ allDay: e.target.checked })} />
-          <span>Hele dagen</span>
-        </label>
-        <div className="field-row">
+        <fieldset className="form-fields" disabled={locked}>
+          <div className="legend form-who" role="group" aria-label="Hvem">
+            {WHO.map((w) => (
+              <button
+                type="button"
+                key={w}
+                className={`who-${w}${form.who && form.who !== w ? ' off' : ''}`}
+                aria-pressed={form.who === w}
+                onClick={() => set({ who: w })}
+              >
+                <i aria-hidden />
+                {WHO_LABEL[w]}
+              </button>
+            ))}
+          </div>
           <label className="field">
-            <span>Fra</span>
-            <input type="date" value={form.fromDay} onChange={(e) => setFromDay(e.target.value)} required />
-          </label>
-          {!form.allDay && (
-            <label className="field time">
-              <span className="sr-only">Starttid</span>
-              <input type="time" value={form.fromTime} onChange={(e) => setFromTime(e.target.value)} required />
-            </label>
-          )}
-        </div>
-        <div className="field-row">
-          <label className="field">
-            <span>Til</span>
+            <span>Tittel</span>
             <input
-              type="date"
-              value={form.toDay}
-              min={form.fromDay}
-              onChange={(e) => set({ toDay: e.target.value })}
-              required
+              value={form.title}
+              onChange={(e) => set({ title: e.target.value })}
+              maxLength={200}
+              enterKeyHint="done"
+              // biome-ignore lint/a11y/noAutofocus: a new event starts with its title
+              autoFocus={!event}
             />
           </label>
-          {!form.allDay && (
-            <label className="field time">
-              <span className="sr-only">Sluttid</span>
-              <input type="time" value={form.toTime} onChange={(e) => set({ toTime: e.target.value })} required />
+          <label className="check">
+            <input type="checkbox" checked={form.allDay} onChange={(e) => set({ allDay: e.target.checked })} />
+            <span>Hele dagen</span>
+          </label>
+          <div className="field-row">
+            <label className="field">
+              <span>Fra</span>
+              <input type="date" value={form.fromDay} onChange={(e) => setFromDay(e.target.value)} required />
             </label>
-          )}
-        </div>
-        <label className="field">
-          <span>Sted</span>
-          <input value={form.location} onChange={(e) => set({ location: e.target.value })} maxLength={300} />
-        </label>
-        <label className="field">
-          <span>Notater</span>
-          <textarea value={form.notes} onChange={(e) => set({ notes: e.target.value })} rows={3} maxLength={4000} />
-        </label>
+            {!form.allDay && (
+              <label className="field time">
+                <span className="sr-only">Starttid</span>
+                <input type="time" value={form.fromTime} onChange={(e) => setFromTime(e.target.value)} required />
+              </label>
+            )}
+          </div>
+          <div className="field-row">
+            <label className="field">
+              <span>Til</span>
+              <input
+                type="date"
+                value={form.toDay}
+                min={form.fromDay}
+                onChange={(e) => set({ toDay: e.target.value })}
+                required
+              />
+            </label>
+            {!form.allDay && (
+              <label className="field time">
+                <span className="sr-only">Sluttid</span>
+                <input type="time" value={form.toTime} onChange={(e) => set({ toTime: e.target.value })} required />
+              </label>
+            )}
+          </div>
+          <label className="field">
+            <span>Sted</span>
+            <input value={form.location} onChange={(e) => set({ location: e.target.value })} maxLength={300} />
+          </label>
+          <label className="field">
+            <span>Notater</span>
+            <textarea value={form.notes} onChange={(e) => set({ notes: e.target.value })} rows={3} maxLength={4000} />
+          </label>
+        </fieldset>
         {error && (
           <p className="form-error" role="alert">
             {error}
@@ -175,7 +193,7 @@ export function EventForm({ event, day, onDone, onCancel }: Props) {
               type="button"
               className={`pill subtle danger${confirmDelete ? ' armed' : ''}`}
               onClick={remove}
-              disabled={busy !== null}
+              disabled={busy !== null || locked}
             >
               <Icon name="trash" />
               {busy === 'delete' ? 'Sletter …' : confirmDelete ? 'Ja, slett' : 'Slett'}
@@ -185,7 +203,7 @@ export function EventForm({ event, day, onDone, onCancel }: Props) {
           <button type="button" className="pill subtle" onClick={onCancel} disabled={busy !== null}>
             Avbryt
           </button>
-          <button type="submit" className="pill primary" disabled={busy !== null}>
+          <button type="submit" className="pill primary" disabled={busy !== null || locked}>
             {busy === 'save' ? 'Lagrer …' : 'Lagre'}
           </button>
         </div>
