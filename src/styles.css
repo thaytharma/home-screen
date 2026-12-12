@@ -5012,6 +5012,9 @@ span.place-map {
 .agenda .card-head {
   position: relative;
   z-index: 1;
+  /* The same space under the head as the card padding above it, so the round + button sits
+     in the middle between the card top and the line. */
+  margin-bottom: 14px;
 }
 
 .agenda .card-head::after {
@@ -5021,7 +5024,7 @@ span.place-map {
   right: -16px;
   left: -16px;
   height: 18px;
-  margin-top: 8px;
+  margin-top: 14px;
   border-top: 1px solid var(--line);
   background: linear-gradient(var(--card), var(--card-0));
   opacity: 0;
