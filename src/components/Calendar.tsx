@@ -73,6 +73,8 @@ const todayTitle = new Intl.DateTimeFormat('nb-NO', {
 // Days shown after the picked one on large desktops.
 const AHEAD_DAYS = 6;
 const dayTitle = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const weekdayName = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', timeZone: 'UTC' });
+const dayDate = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'];
 // Rows shown per day in the week view; the rest is "+n til".
 const WEEK_ROW_EVENTS = 3;
@@ -116,7 +118,11 @@ export function Calendar({
   const list = useRef<HTMLOListElement>(null);
   useFlip(list);
   const [month, setMonth] = useState(selected.slice(0, 7));
-  const [mode, setMode] = useState<CalendarMode>(calendarMode);
+  const [savedMode, setMode] = useState<CalendarMode>(calendarMode);
+  // Stacked cards (portrait, phone): a day view as well, with only the day list. Side by side
+  // the day list is always there, so a saved day view shows the week.
+  const stacked = useMedia('(orientation: portrait), (max-width: 599px)');
+  const mode: CalendarMode = savedMode === 'day' && !stacked ? 'week' : savedMode;
   const [week, setWeek] = useState(() => weekStart(selected));
   const { data, error } = calendar;
   const phase = useSkeleton(!data && !error, { delay: SKELETON_DELAY_MS });
@@ -239,11 +245,13 @@ export function Calendar({
   const headWord = near[headDay] ?? null;
   const onToday =
     selected === today &&
-    (mode === 'week'
-      ? week === weekStart(today)
-      : mode === 'year'
-        ? month.slice(0, 4) === today.slice(0, 4)
-        : month === today.slice(0, 7));
+    (mode === 'day'
+      ? true
+      : mode === 'week'
+        ? week === weekStart(today)
+        : mode === 'year'
+          ? month.slice(0, 4) === today.slice(0, 4)
+          : month === today.slice(0, 7));
   const year = month.slice(0, 4);
   const stats = useMemo(() => (mode === 'year' ? yearStats(events, byDay, year) : null), [mode, events, byDay, year]);
   const days = weekDays(week);
@@ -260,20 +268,33 @@ export function Calendar({
   const switchMode = (next: CalendarMode) => {
     setMode(next);
     rememberCalendarMode(next);
+    // The day view starts on today.
+    if (next === 'day' && mode !== 'day' && selected !== today) {
+      onDay(today);
+      setMonth(today.slice(0, 7));
+      setWeek(weekStart(today));
+      return;
+    }
     // Open the other view on the picked day.
     setMonth(selected.slice(0, 7));
     setWeek(weekStart(selected));
   };
 
   const step = (n: number) =>
-    mode === 'week' ? setWeek(addDays(week, n * 7)) : setMonth(shiftMonth(month, mode === 'year' ? n * 12 : n));
-  const unit = mode === 'week' ? 'uke' : mode === 'year' ? 'år' : 'måned';
+    mode === 'day'
+      ? pick(addDays(selected, n))
+      : mode === 'week'
+        ? setWeek(addDays(week, n * 7))
+        : setMonth(shiftMonth(month, mode === 'year' ? n * 12 : n));
+  const unit = mode === 'day' ? 'dag' : mode === 'week' ? 'uke' : mode === 'year' ? 'år' : 'måned';
   const title =
-    mode === 'week'
-      ? `Uke ${weekNumber(week)}`
-      : mode === 'year'
-        ? year
-        : `${monthName.format(asDate(`${month}-01`))} ${month.slice(0, 4)}`;
+    mode === 'day'
+      ? (heading ?? dayTitle.format(asDate(selected)))
+      : mode === 'week'
+        ? `Uke ${weekNumber(week)}`
+        : mode === 'year'
+          ? year
+          : `${monthName.format(asDate(`${month}-01`))} ${month.slice(0, 4)}`;
   const openMonth = (key: string) => {
     setMode('month');
     rememberCalendarMode('month');
@@ -307,10 +328,15 @@ export function Calendar({
           </div>
         </header>
 
-        <div className="calendar-body">
+        <div className={`calendar-body${mode === 'day' ? ' day-mode' : ''}`}>
           <section className={`month mode-${mode}`} aria-label={title}>
             <div className="month-head">
-              {mode === 'week' ? (
+              {mode === 'day' ? (
+                <CalendarTitle
+                  main={heading ?? capitalFirst(weekdayName.format(asDate(selected)))}
+                  sub={dayDate.format(asDate(selected))}
+                />
+              ) : mode === 'week' ? (
                 <CalendarTitle main={`Uke ${weekNumber(week)}`} sub={rangeText(days[0], days[6])} />
               ) : mode === 'year' ? (
                 <CalendarTitle main={year} sub={stats ? `${stats.total} avtaler` : ''} />
@@ -322,6 +348,11 @@ export function Calendar({
               )}
               <div className="month-nav">
                 <div className="mode-switch" role="group" aria-label="Visning">
+                  {stacked && (
+                    <button type="button" aria-pressed={mode === 'day'} onClick={() => switchMode('day')}>
+                      Dag
+                    </button>
+                  )}
                   <button type="button" aria-pressed={mode === 'week'} onClick={() => switchMode('week')}>
                     Uke
                   </button>
@@ -344,7 +375,7 @@ export function Calendar({
                 </button>
               </div>
             </div>
-            {mode === 'year' && stats ? (
+            {mode === 'day' ? null : mode === 'year' && stats ? (
               <YearView year={year} stats={stats} today={today} selected={selected} onMonth={openMonth} />
             ) : mode === 'week' ? (
               <ol className="week-list">

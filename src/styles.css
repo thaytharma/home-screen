@@ -1883,6 +1883,34 @@ html.light {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr);
   }
+
+  /* A full week does not fit in the top half: each day keeps the height of its rows and the
+     list scrolls, so the days never run into each other. */
+  .week-list {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .week-list > li {
+    flex: 1 0 auto;
+  }
+
+  /* Room above the date for the weekday label, so it stays off the row line. */
+  .week-day {
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+}
+
+/* Day view (stacked layouts only): the top card is only its head, the day list gets the rest. */
+.calendar-body.day-mode {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.day-mode .month-head {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 /* Phone: one page that scrolls, not cards that scroll inside a view. The cards

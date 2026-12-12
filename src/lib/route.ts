@@ -98,13 +98,13 @@ export function lastCalendarDay(maxAgeMs: number, now = Date.now()): string | nu
   return DAY.test(day) && now - Number(time) <= maxAgeMs ? day : null;
 }
 
-export type CalendarMode = 'month' | 'week' | 'year';
+export type CalendarMode = 'month' | 'week' | 'year' | 'day';
 
-/** Week, month or year view. Kept on the device, so the wall iPad keeps the choice. */
+/** Day, week, month or year view. Kept on the device, so the wall iPad keeps the choice. */
 export function calendarMode(): CalendarMode {
   try {
     const mode = localStorage.getItem(MODE_KEY);
-    return mode === 'week' || mode === 'year' ? mode : 'month';
+    return mode === 'week' || mode === 'year' || mode === 'day' ? mode : 'month';
   } catch {
     return 'month';
   }
