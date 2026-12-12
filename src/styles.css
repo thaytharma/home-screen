@@ -2261,6 +2261,18 @@ html.light {
   touch-action: manipulation;
 }
 
+/* Hover: the same soft tint as the place button in the event, on the whole row. */
+.agenda .event-open {
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .agenda .event-open:hover {
+    background: var(--tint-3);
+  }
+}
+
 /* The row layout lives here, not on the button (see Calendar.tsx). */
 .agenda .event-row {
   display: grid;
