@@ -1968,6 +1968,16 @@ html.light {
   margin-top: 2px;
 }
 
+/* One line: Safari 12 can wrap the title even with room to spare (it measures it before the
+   web font loads). A title that is really too long ends in an ellipsis. */
+.card-head h2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .no-flex-gap .card-head > * + * {
   margin-left: 8px;
 }
