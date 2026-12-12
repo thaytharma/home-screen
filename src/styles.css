@@ -3147,7 +3147,7 @@ span.place-map {
 
 /* The back arrow sits in the corner: the chevron lines up with the map and the text below,
    and its middle with the title line. Plain, with a hover circle, so no ring touches the edge. */
-.event-panel .event-panel-head .pill.round {
+.event-panel .event-panel-head .pill.round:not(.edit-event) {
   margin: -9px -4px 0 -19px;
   background: none;
   box-shadow: none;
@@ -4617,8 +4617,9 @@ span.place-map {
   flex: none;
 }
 
+/* The pencil: a filled round button in the top-right corner, its middle on the title line. */
 .event-panel-head .edit-event {
-  margin-left: auto;
+  margin: -9px -6px 0 auto;
 }
 
 .overlay-actions .edit-event {
