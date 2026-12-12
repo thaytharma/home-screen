@@ -4967,12 +4967,13 @@ span.place-map {
   line-height: 1.4;
 }
 
+/* The cast wraps into rows. Each person has a right and bottom space (no flex gap on iOS 12);
+   the list's negative right margin takes back the last space in a row. */
 .movie-cast {
   display: flex;
-  margin: 14px -12px 0;
-  padding: 0 12px 4px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  flex-wrap: wrap;
+  margin: 14px -10px -10px 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -4985,8 +4986,33 @@ span.place-map {
   text-align: center;
 }
 
-.movie-cast li + li {
-  margin-left: 10px;
+.movie-cast li {
+  margin: 0 10px 10px 0;
+}
+
+.cast-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cast-more .cast-photo {
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .cast-more:hover .cast-photo {
+    background: var(--tint-4);
+  }
 }
 
 .cast-photo {

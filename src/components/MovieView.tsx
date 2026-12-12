@@ -1,4 +1,5 @@
-import { imdbUrl, type Movie, runtimeText, TMDB_SITE, tmdbImage, tmdbUrl } from '../lib/movies';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { type CastMember, imdbUrl, type Movie, runtimeText, TMDB_SITE, tmdbImage, tmdbUrl } from '../lib/movies';
 import { Icon } from './Icon';
 
 const initials = (name: string) =>
@@ -44,33 +45,56 @@ export function MovieView({ movie }: { movie: Movie }) {
         </div>
       </div>
       {movie.overview && <p className="movie-overview">{movie.overview}</p>}
-      {movie.cast.length > 0 && (
-        <ul className="movie-cast" aria-label="Skuespillere">
-          {movie.cast.map((c) => (
-            <li key={`${c.name}-${c.character ?? ''}`}>
-              {c.photo ? (
-                <img
-                  className="cast-photo"
-                  src={tmdbImage(c.photo, 'w185')}
-                  alt=""
-                  width={56}
-                  height={56}
-                  loading="lazy"
-                />
-              ) : (
-                <span className="cast-photo none" aria-hidden="true">
-                  {initials(c.name)}
-                </span>
-              )}
-              <span className="cast-name">{c.name}</span>
-              {c.character && <span className="cast-role">{c.character}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
+      {movie.cast.length > 0 && <Cast cast={movie.cast} />}
       <a className="movie-credit" href={TMDB_SITE} target="_blank" rel="noreferrer">
         Filmdata fra TMDB
       </a>
     </section>
+  );
+}
+
+/** Cast width per person: 5.2rem and a 10px space (see .movie-cast li). */
+const perRowFor = (ul: HTMLElement) => {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return Math.max(1, Math.floor((ul.clientWidth + 10) / (5.2 * rem + 10)));
+};
+
+/** One row of the cast; the last place is "+N" when more do not fit. A tap shows them all, in rows. */
+function Cast({ cast }: { cast: CastMember[] }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const [perRow, setPerRow] = useState(6);
+  const [open, setOpen] = useState(false);
+  useLayoutEffect(() => {
+    const measure = () => ref.current && setPerRow(perRowFor(ref.current));
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+  const folded = !open && cast.length > perRow;
+  const shown = folded ? cast.slice(0, perRow - 1) : cast;
+  return (
+    <ul ref={ref} className="movie-cast" aria-label="Skuespillere">
+      {shown.map((c) => (
+        <li key={`${c.name}-${c.character ?? ''}`}>
+          {c.photo ? (
+            <img className="cast-photo" src={tmdbImage(c.photo, 'w185')} alt="" width={56} height={56} loading="lazy" />
+          ) : (
+            <span className="cast-photo none" aria-hidden="true">
+              {initials(c.name)}
+            </span>
+          )}
+          <span className="cast-name">{c.name}</span>
+          {c.character && <span className="cast-role">{c.character}</span>}
+        </li>
+      ))}
+      {folded && (
+        <li>
+          <button type="button" className="cast-more" onClick={() => setOpen(true)}>
+            <span className="cast-photo">+{cast.length - shown.length}</span>
+            <span className="cast-name">Vis alle</span>
+          </button>
+        </li>
+      )}
+    </ul>
   );
 }
