@@ -9,7 +9,7 @@ const initials = (name: string) =>
     .map((w) => w[0])
     .join('');
 
-/** A film: poster, year, length, score, plot, the cast with photos, and links to IMDb and TMDB. */
+/** A film: poster, year, length, score, plot, the cast with photos, and a link to IMDb (TMDB when IMDb is missing). */
 export function MovieView({ movie }: { movie: Movie }) {
   const facts = [movie.year, movie.runtime ? runtimeText(movie.runtime) : null, movie.genres?.slice(0, 3).join(', ')]
     .filter(Boolean)
@@ -31,14 +31,15 @@ export function MovieView({ movie }: { movie: Movie }) {
             </p>
           )}
           <p className="movie-links">
-            {movie.imdb && (
+            {movie.imdb ? (
               <a className="movie-imdb" href={imdbUrl(movie.imdb)} target="_blank" rel="noreferrer">
                 IMDb
               </a>
+            ) : (
+              <a href={tmdbUrl(movie.id)} target="_blank" rel="noreferrer">
+                TMDB ›
+              </a>
             )}
-            <a href={tmdbUrl(movie.id)} target="_blank" rel="noreferrer">
-              TMDB ›
-            </a>
           </p>
         </div>
       </div>

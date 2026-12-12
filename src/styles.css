@@ -4243,19 +4243,37 @@ span.place-map {
   text-transform: uppercase;
 }
 
+/* Hover tint like the agenda rows: it reaches 8px past the text, the negative margin keeps
+   the text in line. */
 .memory-event {
   display: flex;
   align-items: center;
-  width: 100%;
+  width: calc(100% + 16px);
   min-height: 2em;
-  padding: 0;
+  margin: 0 -8px;
+  padding: 4px 8px;
   border: 0;
+  border-radius: 8px;
   background: none;
   color: var(--text);
   font: inherit;
   font-size: 0.95rem;
   text-align: left;
+  cursor: pointer;
   touch-action: manipulation;
+  transition: background-color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .memory-event:hover {
+    background: var(--tint-3);
+  }
+}
+
+/* Title on top, whose it was under it. */
+.memory-text {
+  display: block;
+  min-width: 0;
 }
 
 .memory-icon {
@@ -4267,17 +4285,17 @@ span.place-map {
 }
 
 .memory-title {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Whose it was, with a dot like the legend. It never shrinks; a long title gets the ellipsis. */
+/* Whose it was, with a dot like the legend, on its own line under the title. */
 .memory-who {
-  flex: none;
-  margin-left: 0.75em;
+  display: block;
   color: var(--muted);
-  font-size: 0.85em;
+  font-size: 0.8em;
   white-space: nowrap;
 }
 

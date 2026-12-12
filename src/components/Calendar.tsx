@@ -772,8 +772,10 @@ function Memories({ memories, onOpen }: { memories: Memory[]; onOpen: (m: Memory
             return (
               <button key={e.id} type="button" className="memory-event" onClick={() => onOpen(m, e.id)}>
                 <EventIcon event={e} className="memory-icon" />
-                <span className="memory-title">{title}</span>
-                {who && <span className={`memory-who who-${who}`}>{WHO_LABEL[who]}</span>}
+                <span className="memory-text">
+                  <span className="memory-title">{title}</span>
+                  {who && <span className={`memory-who who-${who}`}>{WHO_LABEL[who]}</span>}
+                </span>
               </button>
             );
           })}
