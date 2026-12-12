@@ -243,7 +243,11 @@ describe('eventIcon', () => {
     expect(icon('Hente bilen')).toBe('car');
     expect(icon('Hente mat (Jaffna)')).toBe('utensils');
     expect(icon('Pakke bager til sykehuset')).toBe('luggage');
-    expect(icon('Gabbie: MV Stavanger')).toBe('luggage');
+    expect(icon('Gabbie: MV Stavanger')).toBe('briefcase-business');
+    expect(icon('G: MV: Tromsø')).toBe('briefcase-business');
+    expect(icon('Gabbie: MV Gardermoen-Bodø')).toBe('briefcase-business');
+    expect(icon('T&G: MV Lofoten')).toBe('luggage');
+    expect(icon('Gabbie MV Bodø')).toBe('briefcase-business');
     expect(icon('MV med kontoret')).toBe('building');
     expect(icon('Thay&Gabbie: Cabin trip', 'Kragerø')).toBe('luggage');
     expect(icon('T&G: Squid Game')).toBe('tv');

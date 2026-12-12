@@ -406,6 +406,8 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   [/negler|voksing|microneedling|beauty|vipper|hudpleie|\bprp\b/i, 'sparkles', 'Velvære'],
   [/\bvitamin|medisin|minox|tablett|\bpille|biotin|melatonin|lipitor|medskrin|apotek/i, 'pill', 'Medisin'],
   [/drikke (mye )?vann/i, 'glass-water', 'Vann'],
+  // MV trips together (Gabbie's own are work trips, see iconOf). Not "MV med kontoret".
+  [/\bMV:? (?!med\b)/, 'luggage', 'Reise'],
   // Flybussen is a bus and Flytoget a train, so those come before the plane.
   [/\bflybuss|\bbuss(en)?\b/i, 'bus', 'Buss'],
   [/\bflytog|\b(tog|toget|train)\b/i, 'train', 'Tog'],
@@ -419,8 +421,6 @@ const EVENT_ICONS: [RegExp, IconName, string][] = [
   // The route needs the capitals, so it has no i flag; the words below do.
   [/^\s*[A-ZÆØÅ][a-zæøå]+ ?- ?[A-ZÆØÅ][a-zæøå]+\s*$|\([A-Z]{3}\) - |\b[A-Z]{3} to [A-Z]{3}\b/, 'luggage', 'Reise'],
   [/\b(ferry|ferge|båttur|opphold på|tilbake fra)\b/i, 'luggage', 'Reise'],
-  // Gabbie's work trips ("MV Stavanger"), but not "MV med kontoret".
-  [/\bMV (?!med\b)/, 'luggage', 'Jobbreise'],
   [/^\s*(bake|lage)\b|pepperkaker|\bcurry\b|appam/i, 'chef-hat', 'Lage mat'],
   [
     /frokost|lunsj|brunsj|middag|grød|julebord|kebab|grilling|\bbbq\b|sjømat|\bspise|kjøtt|takeaway|tgtg|too good to go|\b(kfc|restaurant|pizza|sushi|taco|burger|døgnvill)\b/i,
@@ -506,11 +506,17 @@ export function eventIcon(
   return hit;
 }
 
+const WORK_TRIP = /\bMV:? (?!med\b)/;
+
 function iconOf(e: Pick<CalendarEvent, 'title' | 'location' | 'trip'>): { icon: IconName; label: string } | null {
   if (e.trip) return { icon: 'luggage', label: 'Reise' };
   const { who, title } = whoOf(e.title);
   if (who === 'mu') return { icon: 'football', label: 'Manchester United-kamp' };
   if (who === 'nor') return { icon: 'football', label: 'Fotballkamp' };
+  // Gabbie's MV trips are work trips ("MV Stavanger", "MV: Gardermoen"), also by plane.
+  // "Gabbie MV …" without the colon has no who tag, so check the name too.
+  if ((who === 'gabbie' || /^\s*gabbie\b/i.test(e.title)) && WORK_TRIP.test(title))
+    return { icon: 'briefcase-business', label: 'Jobbreise' };
   const text = `${title} ${e.location ?? ''}`;
   const picked = /\bhenter?\b(.*)/i.exec(title)?.[1];
   const hit =
