@@ -4326,12 +4326,17 @@ span.place-map {
 
 .year-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Three months a row, four rows that share the free height: the days grow taller,
+     so the year fills the card. On a low card the rows keep a minimum and it scrolls. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(7.5rem, 1fr));
   gap: 10px 14px;
+  flex: 1 0 auto;
 }
 
 .year-month {
   display: block;
+  position: relative;
   min-width: 0;
   padding: 6px;
   border: 0;
@@ -4346,7 +4351,12 @@ span.place-map {
 .year-month-head {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 4px;
+  /* Placed at the top: a button centres its content, and the days are placed too. */
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  left: 6px;
+  line-height: 1.3;
   font-size: 0.85rem;
   font-weight: 600;
   text-transform: capitalize;
@@ -4355,12 +4365,20 @@ span.place-map {
 .year-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  /* Placed, not sized by %: Safari 12 does not resolve a % height inside a grid row.
+     Top: the padding and the month heading. */
+  position: absolute;
+  top: calc(10px + 0.85rem * 1.3);
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
 }
 
 .year-days i {
   display: block;
-  height: 0.62rem;
+  min-height: 0.62rem;
   border-radius: 2px;
   background: var(--tint-2);
 }
@@ -4429,7 +4447,15 @@ span.place-map {
 
 @media (max-width: 599px) {
   .year-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, 6.5rem);
+  }
+}
+
+/* Low screens (the iPad in landscape): four months a row, so the year needs less height. */
+@media (min-width: 600px) and (orientation: landscape) and (max-height: 820px) {
+  .year-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(6.5rem, 1fr));
   }
 }
 
