@@ -122,7 +122,10 @@ export function Calendar({
   // Stacked cards (portrait, phone): a day view as well, with only the day list. Side by side
   // the day list is always there, so a saved day view shows the week.
   const stacked = useMedia('(orientation: portrait), (max-width: 599px)');
-  const mode: CalendarMode = savedMode === 'day' && !stacked ? 'week' : savedMode;
+  // The year view needs a large screen; smaller ones show the month instead.
+  const roomy = useMedia('(min-width: 1280px) and (min-height: 720px)');
+  const mode: CalendarMode =
+    savedMode === 'day' && !stacked ? 'week' : savedMode === 'year' && !roomy ? 'month' : savedMode;
   // Stacked week: the whole week fills the view, with every event; a tap opens the event
   // in place of the week, and its back arrow comes back to the week.
   const weekFull = stacked && mode === 'week';
@@ -371,9 +374,11 @@ export function Calendar({
                   <button type="button" aria-pressed={mode === 'month'} onClick={() => switchMode('month')}>
                     Måned
                   </button>
-                  <button type="button" aria-pressed={mode === 'year'} onClick={() => switchMode('year')}>
-                    År
-                  </button>
+                  {roomy && (
+                    <button type="button" aria-pressed={mode === 'year'} onClick={() => switchMode('year')}>
+                      År
+                    </button>
+                  )}
                 </div>
                 {/* Always shown (only disabled), so the grid never moves when you pick a day. */}
                 <button type="button" className="pill small" onClick={() => pick(today)} disabled={onToday}>
