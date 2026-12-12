@@ -316,6 +316,11 @@ ul {
   .boards {
     grid-auto-rows: auto;
   }
+
+  /* Cards are as tall as their rows here, so an empty footer is only empty space. */
+  .boards .card-foot:empty {
+    display: none;
+  }
 }
 
 /* Login */
@@ -2019,6 +2024,10 @@ html.light {
    There the rows keep their natural height instead of sharing the spare room. */
 .no-flex-gap .departures > li {
   flex: none;
+  /* The rows do not grow here, so they are as low as the badge allows: on the iPad in
+     landscape 8 rows fit, not 7, and no empty band stays under the last row. */
+  min-height: 1.5em;
+  padding: 0;
 }
 
 /* Weather card on the main screen: the same rows as a departure board. */
