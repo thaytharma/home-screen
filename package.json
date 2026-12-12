@@ -12,7 +12,8 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check .",
-    "config:encrypt": "node scripts/encrypt-config.ts",
+    "config:encrypt": "node --import ./scripts/ts-resolve.mjs scripts/encrypt-config.ts",
+    "check:scripts": "node --import ./scripts/ts-resolve.mjs scripts/check-scripts.mjs",
     "icons": "ICON_CHECK=1 vitest run src/lib/icons-real",
     "icons:save": "ICON_CHECK=save vitest run src/lib/icons-real"
   },

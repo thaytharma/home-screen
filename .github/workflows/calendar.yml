@@ -92,7 +92,7 @@ jobs:
               exit 0
             fi
             # A failed fetch or push does not stop the loop: the next round tries again.
-            if node scripts/fetch-calendar.ts && publish; then
+            if node --import ./scripts/ts-resolve.mjs scripts/fetch-calendar.ts && publish; then
               echo "Published at $(date -u +%H:%M)."
             else
               echo "::warning title=Calendar round failed::Trying again in 5 minutes."
