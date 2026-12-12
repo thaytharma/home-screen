@@ -1722,6 +1722,10 @@ html.light {
 .agenda-scroll {
   flex: 1;
   min-height: 0;
+  /* Room for the row hover tint, which reaches 8px past the text; the scroller clips at its
+     padding edge, and the negative margin keeps the content in line with the heading. */
+  margin: 0 -8px;
+  padding: 0 8px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -2278,8 +2282,12 @@ html.light {
   touch-action: manipulation;
 }
 
-/* Hover: the same soft tint as the place button in the event, on the whole row. */
+/* Hover: the same soft tint as the place button in the event, on the whole row. The tint
+   reaches 8px past the text on each side; the negative margin keeps the text in line. */
 .agenda .event-open {
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 0 8px;
   border-radius: 8px;
   transition: background-color 0.15s ease;
 }
